@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 
 import {
   LOCALE_FLAG_EMOJI,
@@ -16,7 +16,7 @@ const listClass =
   "absolute right-0 z-[100] mt-1 min-w-[8.5rem] rounded-md border border-line bg-surface py-1 shadow-lg";
 
 const optionClass =
-  "flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-subtle";
+  "flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-offset-[-2px]";
 
 const optionActiveClass =
   "bg-accent-soft font-medium text-accent";
@@ -32,6 +32,8 @@ function LanguageFlagMenu({
   const { locale, setLocale, t } = useI18n();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const listId = `${idPrefix}-listbox`;
   const btnId = `${idPrefix}-trigger`;
 
@@ -41,24 +43,47 @@ function LanguageFlagMenu({
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
+    // Keyboard users land on the current language when the menu opens.
+    const current = SUPPORTED_LOCALES.indexOf(locale);
+    optionRefs.current[current >= 0 ? current : 0]?.focus();
     document.addEventListener("mousedown", onDoc);
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDoc);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- focus once per open
 
   const pick = (l: Locale) => {
     setLocale(l);
     setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  /** Listbox keyboard pattern: arrows / Home / End move focus; Tab leaves and closes. */
+  const onListKeyDown = (e: ReactKeyboardEvent<HTMLUListElement>) => {
+    const items = optionRefs.current.filter(Boolean) as HTMLButtonElement[];
+    const i = items.indexOf(document.activeElement as HTMLButtonElement);
+    const move = (n: number) => {
+      e.preventDefault();
+      items[(n + items.length) % items.length]?.focus();
+    };
+    if (e.key === "ArrowDown") move(i + 1);
+    else if (e.key === "ArrowUp") move(i - 1);
+    else if (e.key === "Home") move(0);
+    else if (e.key === "End") move(items.length - 1);
+    else if (e.key === "Tab") setOpen(false);
   };
 
   return (
     <div className={`relative ${className}`.trim()} ref={wrapRef}>
       <button
+        ref={triggerRef}
         id={btnId}
         type="button"
         className={triggerClass}
@@ -68,6 +93,12 @@ function LanguageFlagMenu({
         aria-label={`${t("lang.label")}: ${t(`lang.${locale}`)}`}
         title={`${t("lang.label")}: ${t(`lang.${locale}`)}`}
         onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
       >
         <span className="select-none" aria-hidden>
           {LOCALE_FLAG_EMOJI[locale]}
@@ -86,10 +117,14 @@ function LanguageFlagMenu({
           role="listbox"
           aria-labelledby={btnId}
           className={listClass}
+          onKeyDown={onListKeyDown}
         >
-          {SUPPORTED_LOCALES.map((l) => (
+          {SUPPORTED_LOCALES.map((l, i) => (
             <li key={l} role="presentation">
               <button
+                ref={(el) => {
+                  optionRefs.current[i] = el;
+                }}
                 type="button"
                 role="option"
                 aria-selected={l === locale ? "true" : "false"}

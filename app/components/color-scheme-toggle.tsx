@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore, type KeyboardEvent } from "react";
 
 import {
   getColorSchemeIsDarkServerSnapshot,
@@ -33,16 +33,30 @@ function SunMoonToggle({ className = "" }: { className?: string }) {
   const { setPreference } = useColorScheme();
   const { t } = useI18n();
   const isDark = useResolvedColorSchemeIsDark();
+  const lightRef = useRef<HTMLButtonElement>(null);
+  const darkRef = useRef<HTMLButtonElement>(null);
+
+  /** Radio group pattern: one Tab stop; arrow keys switch theme and move focus. */
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    const nextDark = !isDark;
+    setPreference(nextDark ? "dark" : "light");
+    (nextDark ? darkRef : lightRef).current?.focus();
+  };
 
   return (
     <div
       className={`${trackClass} ${className}`.trim()}
       role="radiogroup"
       aria-label={t("a11y.colorTheme")}
+      onKeyDown={onKeyDown}
     >
       <button
         type="button"
         role="radio"
+        ref={lightRef}
+        tabIndex={!isDark ? 0 : -1}
         className={`${segmentClass} ${!isDark ? segmentActiveClass : segmentInactiveClass}`}
         aria-checked={!isDark}
         aria-label={t("a11y.lightTheme")}
@@ -54,6 +68,8 @@ function SunMoonToggle({ className = "" }: { className?: string }) {
       <button
         type="button"
         role="radio"
+        ref={darkRef}
+        tabIndex={isDark ? 0 : -1}
         className={`${segmentClass} ${isDark ? segmentActiveClass : segmentInactiveClass}`}
         aria-checked={isDark}
         aria-label={t("a11y.darkTheme")}
