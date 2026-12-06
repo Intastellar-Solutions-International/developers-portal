@@ -1,0 +1,45 @@
+---
+title: Authentication
+description: How Intastellar APIs authenticate requests — API keys from the developer portal and Bearer tokens from Intastellar Accounts.
+order: 1
+lastUpdated: "2026-12-06"
+---
+
+# Authentication
+
+Intastellar uses two kinds of credentials:
+
+| Credential | Where you get it | Used for |
+| --- | --- | --- |
+| **API key** | [Developer portal → API keys](/account/api-keys) | Identifying your site or backend to Intastellar |
+| **Access token** | Returned to your page after a visitor signs in with Intastellar Accounts | Calling Accounts endpoints on behalf of that visitor |
+
+## API keys
+
+API keys start with `inta_live_` followed by 64 hexadecimal characters:
+
+```text
+inta_live_3f6c…e91a
+```
+
+- Create, label, and revoke keys under [API keys](/account/api-keys). Revoking a key stops it immediately.
+- Keep keys on your **server**. Never ship them in browser code, mobile apps, or public repositories.
+- Each key can carry an optional **sign-in domain** and **logo URL** used by Sign in with Intastellar ([Accounts for partner sites](/docs/accounts-sign-in/web/partner-sites)).
+
+> **TODO (Felix):** which product APIs accept an API key, and in which header (for example `Authorization: Bearer inta_live_…` or `X-Api-Key`)? The portal creates and stores keys, but the services that check them live outside this repository.
+
+## Access tokens (Intastellar Accounts)
+
+After sign-in, send the visitor's token as a Bearer token:
+
+```http
+GET https://apis.intastellaraccounts.com/verify
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+See [Intastellar Accounts endpoints](/docs/api/accounts).
+
+## Public endpoints
+
+The [Status API](/docs/api/status) needs no authentication and allows cross-origin requests (`Access-Control-Allow-Origin: *`).

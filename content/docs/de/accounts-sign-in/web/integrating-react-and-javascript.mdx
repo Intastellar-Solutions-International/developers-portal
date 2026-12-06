@@ -67,7 +67,7 @@ function Example() {
 
 **Abmeldung (globale API):** Intastellar stellt **`Intastellar.accounts.signout()`** bereit; damit wird das **`inta_account`**-Cookie auf Ihrer Origin entfernt. In React-Apps **`logout`** aus **`useIntastellar`** nutzen; auf Vanilla-Seiten mit globalem Accounts-API nach dem Laden des Skripts **`signout()`** aufrufen.
 
-Anmeldung läuft typischerweise **per Popup**: Das SDK öffnet Intastellars UI, verifiziert anschließend und führt Ihre Callbacks aus. Das ist **nicht** dasselbe wie manuell gebauter OAuth-**Authorization-Code**-Redirect und Token-`POST`; dafür siehe [Authorization-Code-Flow](/docs/accounts-sign-in/web/authorization-code-flow).
+Anmeldung läuft typischerweise **per Popup**: Das SDK öffnet Intastellars UI, verifiziert anschließend und führt Ihre Callbacks aus.
 
 ## Plain HTML und JavaScript
 
@@ -90,6 +90,22 @@ Das SDK kann **First-Party**-Cookies auf dem Origin Ihrer Site setzen, um den An
 ## Angemeldete Funktionen auf Dokumentations-Sites
 
 Eine Developer-Docs-Property kann nach Anmeldung **zusätzliche Tools** anbieten (z. B. API-Zugangsdaten verwalten). Wie diese konfiguriert sind (Datenbank, Geheimnisse, Schlüsselaufbewahrung), ist **umgebungsspezifisch** und gehört in **Ihre** internen Runbooks, nicht in diesen generischen Leitfaden.
+
+## Prüfen, ob es funktioniert
+
+{/* TODO(translate): section below is an English placeholder */}
+
+Open your app in a private window and check each step:
+
+| Step | Expected result |
+| --- | --- |
+| Page load | The **Sign in with Intastellar** button renders (or your own button calling `signin()`). |
+| Click | A popup opens on `www.intastellaraccounts.com` showing the Intastellar sign-in. |
+| Sign in | The popup closes and `loginCallback` receives the account; with the hook, `isSignedIn` becomes `true`. |
+| Reload | You stay signed in: the SDK stored its first-party `inta_acc` cookie on your domain. |
+| Sign out | `logout()` clears the session and the button shows again. |
+
+If the popup closes without signing in, check that your origin is registered for the client ([Redirect URIs and callbacks](/docs/accounts-sign-in/web/redirect-uris)) and that popups aren't blocked. More fixes: [Logout, errors, and troubleshooting](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Nächste Schritte
 

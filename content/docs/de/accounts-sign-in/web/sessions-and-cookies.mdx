@@ -27,18 +27,10 @@ Siehe [React und JavaScript integrieren](/docs/accounts-sign-in/web/integrating-
 
 Während der Nutzer sich bei Intastellar anmeldet, kann der **Identity-Host** **eigene** Cookies setzen (SSO, Sitzung). Diese sind aus JavaScript Ihres Origins **nicht** lesbar. Vertrauen Sie auf **Tokens**, **Ihre Sitzung** oder das **SDK**, nicht auf das Auslesen von IdP-Cookies cross-site.
 
-## ID-Token vs. Access-Token
-
-Bei OAuth-ähnlichen **Token**-Antworten (manueller Code-Flow):
-
-- **ID-Token** — JWT zum Authentifizierungsereignis; `iss`, `aud`, `exp`, Signatur (und `nonce` falls genutzt) validieren.
-- **Access-Token** — API-Aufrufe; als opak behandeln, sofern Sie es nicht parsen müssen.
-
 ## Abmeldung
 
-**`Intastellar.accounts.signout()`** aufrufen, um Intastellars **`inta_account`**-Cookie auf Ihrer Origin zu entfernen, danach **Ihre** App-Sitzung (Cookies + Serverzustand) löschen. Ist eine **End-Session**-URL Teil Ihres Flows, leitet ein Redirect dorthin IdP-SSO-Cookies auf der Identity-Domain ab. Siehe [Abmeldung, Fehler und Fehlersuche](/docs/accounts-sign-in/web/logout-and-errors).
+**`Intastellar.accounts.signout()`** aufrufen, um Intastellars **`inta_account`**-Cookie auf Ihrer Origin zu entfernen, danach **Ihre** App-Sitzung (Cookies + Serverzustand) löschen. Siehe [Abmeldung, Fehler und Fehlersuche](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Weiter
 
-- [SPAs und JavaScript-Clients](/docs/accounts-sign-in/web/spa-and-javascript) — PKCE und SDK-Überblick.
-- [Serverseitig (vertrauliche Clients)](/docs/accounts-sign-in/web/backend-exchange) — Code-Austausch ohne Geheimnisse im Browser.
+- [SPAs und JavaScript-Clients](/docs/accounts-sign-in/web/spa-and-javascript) — SDK-Popup-Flow und sicherer Umgang mit Tokens.

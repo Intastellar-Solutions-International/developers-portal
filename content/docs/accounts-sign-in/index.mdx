@@ -1,8 +1,8 @@
 ---
 title: Intastellar Accounts
-description: Web sign-in with Intastellar Accounts — React SDK, plain JS, OAuth-style flows, PKCE, redirects, and sessions.
+description: Web sign-in with Intastellar Accounts — React SDK, plain JS, redirects, and sessions.
 hub_order: 20
-hub_tagline: Web sign-in — React & JS SDK, OAuth-style flows, PKCE, redirects, and sessions.
+hub_tagline: Web sign-in — React & JS SDK, redirects, and sessions.
 order: 0
 ---
 
@@ -14,19 +14,17 @@ order: 0
 
 **In your own sites and apps:**
 
-1. Use the **React SDK** ([integrating React and JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript)) or **plain HTML, CSS, and JS** ([Plain HTML, CSS, and JavaScript](/docs/accounts-sign-in/web/plain-html-css-js)) for browser sign-in, **or**
-2. Implement an **OAuth-style authorization code** flow (often with **PKCE**) for custom stacks—see the web guides below.
+- Use the **React SDK** ([integrating React and JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript)) or **plain HTML, CSS, and JS** ([Plain HTML, CSS, and JavaScript](/docs/accounts-sign-in/web/plain-html-css-js)) for browser sign-in.
 
 ## Guides (Sign in — Web)
 
 - [Intastellar Accounts — React SDK and plain JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript) — copy-ready **React** components and hooks, plus the [npm package](https://www.npmjs.com/package/@intastellar/signin-sdk-react?activeTab=readme).
 - [Plain HTML, CSS, and JavaScript](/docs/accounts-sign-in/web/plain-html-css-js) — static sites, script tags, optional bundler appendix with `IntastellarAPI`.
-- [Getting started](/docs/accounts-sign-in/web/getting-started) — register a client, choose public vs confidential, plan redirects and sessions.
-- [Authorization code flow](/docs/accounts-sign-in/web/authorization-code-flow) — auth URL, `state`, PKCE, and code exchange (custom integrations).
-- [Redirect URIs and callbacks](/docs/accounts-sign-in/web/redirect-uris) — allowed URLs, validation, and common mistakes.
+- [Accounts for partner sites](/docs/accounts-sign-in/web/partner-sites) — API key, allowed host, Sign in with Intastellar, and token verification.
+- [Getting started](/docs/accounts-sign-in/web/getting-started) — how the popup sign-in works, what you need, and planning sessions.
+- [Login and redirect URIs](/docs/accounts-sign-in/web/redirect-uris) — registering exact login URIs and avoiding mismatches.
 - [Sessions, cookies, and tokens](/docs/accounts-sign-in/web/sessions-and-cookies) — your origin, SDK, and your session model.
-- [SPAs and JavaScript clients](/docs/accounts-sign-in/web/spa-and-javascript) — PKCE and SDK path.
-- [Server-side (confidential) clients](/docs/accounts-sign-in/web/backend-exchange) — exchanging the code on your backend.
+- [SPAs and JavaScript clients](/docs/accounts-sign-in/web/spa-and-javascript) — SDK popup flow and keeping tokens safe.
 - [Logout, errors, and troubleshooting](/docs/accounts-sign-in/web/logout-and-errors) — ending sessions and typical issues.
 
 ## Related

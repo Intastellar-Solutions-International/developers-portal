@@ -1,8 +1,8 @@
 ---
 title: Shopify
-description: Add Intastellar Consents to a Shopify store by editing your theme’s Liquid layout (no app required).
+description: Install Intastellar Consents on Shopify with the official app, or add it manually to your theme’s Liquid layout.
 order: 70
-lastUpdated: "2026-04-06"
+lastUpdated: "2026-12-06"
 related:
   - title: Get Started (JavaScript)
     href: /docs/cookie-banner/javascript/getting-started
@@ -12,9 +12,19 @@ related:
 
 # Shopify
 
-There is **no public Shopify App Store listing yet**. You can still run **Intastellar Consents** on a Shopify store by adding the same **JavaScript snippet** you would use on any site—placed in your theme’s **Liquid** layout so it loads on every storefront page.
+Intastellar Consents is available as an **official Shopify app**. Use the app for the quickest install; edit your theme manually only if you need full control over the snippet.
 
-## Add the snippet in `theme.liquid`
+## Install the Shopify app (recommended)
+
+1. Open [Intastellar Consents on the Shopify App Store](https://apps.shopify.com/intastellar-consents).
+2. Choose **Install** and approve the app for your store.
+3. Follow the setup in the app to enter your privacy policy URL and banner settings.
+
+> **TODO (Felix):** add the exact in-app setup steps (for example whether merchants enable an **App embed** under **Online Store → Themes → Customize**, and which settings the app exposes).
+
+Use **either** the app **or** the manual snippet below — not both. Two copies of `uc.js` on a page make the consent choice reset.
+
+## Manual install (`theme.liquid`)
 
 1. In Shopify admin go to **Online Store → Themes**.
 2. On your live theme, choose **⋯ → Edit code**.
@@ -51,11 +61,13 @@ Shopify often serves assets from `cdn.shopify.com`; your **logo** can be a file 
 
 ## Checkout and customer accounts
 
+> **TODO (Felix):** confirm whether the Shopify app covers checkout and customer account pages, and update this section.
+
 Shopify **checkout** and **customer account** domains differ from your storefront host. The standard **`theme.liquid`** snippet covers the **Online Store** theme only. If you need the banner on checkout or new customer account UI, you will need **additional** placement or configuration where Shopify allows scripts for those surfaces (and may require Shopify Plus or supported checkout extensions)—treat that as a separate integration.
 
-## Shopify app (coming later)
+## Verify it works
 
-A **Shopify app** is planned for easier install and configuration from the admin. Until it is published, **theme editing** is the supported path.
+Open your storefront in a private window. The banner should appear, and DevTools → Network should show `uc.js` loading from `cdn.intastellar.eu` once (not twice). Accept or reject, then reload: the choice should persist.
 
 ## Privacy policy
 

@@ -51,7 +51,13 @@ Une fois la balise script sur la page, ces événements se déclenchent sans con
 
 Consultez [Événements automatiquement suivis](/docs/analytics/v1/auto-tracked-events) pour la référence complète des payloads de chaque événement.
 
-## Vérifier l'installation
+## Consentement et confidentialité
+
+L'embed lit l'état du consentement depuis le cookie Intastellar Consents automatiquement — aucune configuration supplémentaire n'est nécessaire si vous utilisez déjà Intastellar Consents. Au consentement minimal, seules les données anonymes de pages vues sont collectées. Au consentement complet (catégorie Statistiques accordée), les ID de session, les paramètres UTM et les données de conversion sont inclus.
+
+Consultez [Niveaux de consentement & confidentialité](/docs/analytics/v1/consent-tiers) pour la ventilation complète.
+
+## Vérifier que tout fonctionne
 
 Ouvrez le **Flux d'événements en direct** dans votre tableau de bord. Quelques secondes après le chargement d'une page suivie, un événement `pageview` devrait apparaître.
 
@@ -62,9 +68,3 @@ Si rien n'apparaît :
 3. Vérifiez qu'aucune extension de navigateur, bloqueur de publicités ou règle de Content Security Policy ne bloque la requête.
 
 Consultez [Dépannage](/docs/analytics/v1/troubleshooting) pour une liste de contrôle de diagnostic complète.
-
-## Consentement et confidentialité
-
-L'embed lit l'état du consentement depuis le cookie Intastellar Consents automatiquement — aucune configuration supplémentaire n'est nécessaire si vous utilisez déjà Intastellar Consents. Au consentement minimal, seules les données anonymes de pages vues sont collectées. Au consentement complet (catégorie Statistiques accordée), les ID de session, les paramètres UTM et les données de conversion sont inclus.
-
-Consultez [Niveaux de consentement & confidentialité](/docs/analytics/v1/consent-tiers) pour la ventilation complète.

@@ -74,6 +74,14 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link
+                  to={docHref(locale, "api", getDefaultVersionSlug("api"))}
+                  className={linkClass}
+                >
+                  {t("nav.apiReference")}
+                </Link>
+              </li>
+              <li>
                 <button
                   type="button"
                   onClick={() => requestOpenSearch()}

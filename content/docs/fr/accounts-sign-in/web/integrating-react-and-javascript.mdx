@@ -67,7 +67,7 @@ Configurez **`clientId`** (et les champs optionnels requis par votre intégratio
 
 **Déconnexion (API globale) :** Intastellar expose **`Intastellar.accounts.signout()`**, qui supprime le cookie **`inta_account`** sur votre origine. Dans les apps React, utilisez **`logout`** de **`useIntastellar`** ; sur les pages vanilla qui chargent le global accounts, appelez **`signout()`** une fois le script disponible.
 
-La connexion repose en général sur une **popup** : le SDK ouvre l’UI Intastellar, puis termine la vérification et exécute vos callbacks. Ce chemin **n’est pas** le même que de câbler à la main la redirection OAuth **code d’autorisation** et le `POST` token ; pour cela, voir [Flux code d’autorisation](/docs/accounts-sign-in/web/authorization-code-flow).
+La connexion repose en général sur une **popup** : le SDK ouvre l’UI Intastellar, puis termine la vérification et exécute vos callbacks.
 
 ## HTML et JavaScript simples
 
@@ -90,6 +90,22 @@ Le SDK peut définir des cookies **first-party** sur l’origine de votre site p
 ## Fonctionnalités connectées sur les sites de documentation
 
 Un site de documentation développeur peut proposer des **outils supplémentaires** après connexion (par ex. gestion des identifiants API). La configuration de ces fonctionnalités (base de données, secrets, stockage des clés) est **spécifique à l’environnement** et relève de **vos** runbooks internes, pas de ce guide générique.
+
+## Vérifier que tout fonctionne
+
+{/* TODO(translate): section below is an English placeholder */}
+
+Open your app in a private window and check each step:
+
+| Step | Expected result |
+| --- | --- |
+| Page load | The **Sign in with Intastellar** button renders (or your own button calling `signin()`). |
+| Click | A popup opens on `www.intastellaraccounts.com` showing the Intastellar sign-in. |
+| Sign in | The popup closes and `loginCallback` receives the account; with the hook, `isSignedIn` becomes `true`. |
+| Reload | You stay signed in: the SDK stored its first-party `inta_acc` cookie on your domain. |
+| Sign out | `logout()` clears the session and the button shows again. |
+
+If the popup closes without signing in, check that your origin is registered for the client ([Redirect URIs and callbacks](/docs/accounts-sign-in/web/redirect-uris)) and that popups aren't blocked. More fixes: [Logout, errors, and troubleshooting](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Étapes suivantes
 

@@ -27,18 +27,10 @@ See [integrating React and JavaScript](/docs/accounts-sign-in/web/integrating-re
 
 While the user signs in at Intastellar, the **identity host** may set **its own** cookies (SSO, session). Those are **not** readable from your origin’s JavaScript. Rely on **tokens**, **your session**, or the **SDK**, not on reading IdP cookies cross-site.
 
-## ID token vs access token
-
-When you use OAuth-style **token** responses (manual code flow):
-
-- **ID token** — JWT about the authentication event; validate `iss`, `aud`, `exp`, signature (and `nonce` if used).
-- **Access token** — call APIs; treat as opaque unless you need to parse it.
-
 ## Logout
 
-Call **`Intastellar.accounts.signout()`** to clear Intastellar’s **`inta_account`** cookie on your origin, then clear **your** app session (cookies + server state). If an **end-session** URL is part of your flow, redirecting there clears IdP SSO cookies on the identity domain. See [Logout, errors, and troubleshooting](/docs/accounts-sign-in/web/logout-and-errors).
+Call **`Intastellar.accounts.signout()`** to clear Intastellar’s **`inta_account`** cookie on your origin, then clear **your** app session (cookies + server state). See [Logout, errors, and troubleshooting](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Next
 
-- [SPAs and JavaScript clients](/docs/accounts-sign-in/web/spa-and-javascript) — PKCE and SDK overview.
-- [Server-side (confidential) clients](/docs/accounts-sign-in/web/backend-exchange) — code exchange without exposing secrets.
+- [SPAs and JavaScript clients](/docs/accounts-sign-in/web/spa-and-javascript) — SDK popup flow and keeping tokens safe.

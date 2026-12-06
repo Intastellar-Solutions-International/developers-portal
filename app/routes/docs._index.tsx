@@ -50,48 +50,22 @@ export default function DocsIndex() {
   const vCb = getDefaultVersionSlug("cookie-banner");
   const vAcc = getDefaultVersionSlug("accounts-sign-in");
 
+  const vAna = getDefaultVersionSlug("analytics");
+  const vApi = getDefaultVersionSlug("api");
+
+  /** Ordered by product; pairs render side by side on wide screens. */
   const quickLinks = [
-    {
-      labelKey: "docs.ql1Label" as const,
-      hintKey: "docs.ql1Hint" as const,
-      href: docHref(locale, "cookie-banner", vCb, "javascript/getting-started"),
-    },
-    {
-      labelKey: "docs.ql2Label" as const,
-      hintKey: "docs.ql2Hint" as const,
-      href: docHref(locale, "cookie-banner", vCb, "wordpress/getting-started"),
-    },
-    {
-      labelKey: "docs.ql3Label" as const,
-      hintKey: "docs.ql3Hint" as const,
-      href: docHref(
-        locale,
-        "accounts-sign-in",
-        vAcc,
-        "web/integrating-react-and-javascript",
-      ),
-    },
-    {
-      labelKey: "docs.ql4Label" as const,
-      hintKey: "docs.ql4Hint" as const,
-      href: docHref(locale, "accounts-sign-in", vAcc, "web/plain-html-css-js"),
-    },
-    {
-      labelKey: "docs.ql5Label" as const,
-      hintKey: "docs.ql5Hint" as const,
-      href: docHref(locale, "accounts-sign-in", vAcc, "web/getting-started"),
-    },
-    {
-      labelKey: "docs.ql6Label" as const,
-      hintKey: "docs.ql6Hint" as const,
-      href: docHref(
-        locale,
-        "accounts-sign-in",
-        vAcc,
-        "web/authorization-code-flow",
-      ),
-    },
-  ];
+    { labelKey: "docs.ql1Label", hintKey: "docs.ql1Hint", href: docHref(locale, "cookie-banner", vCb, "javascript/getting-started") },
+    { labelKey: "docs.ql8Label", hintKey: "docs.ql8Hint", href: docHref(locale, "cookie-banner", vCb, "frameworks/nextjs") },
+    { labelKey: "docs.ql9Label", hintKey: "docs.ql9Hint", href: docHref(locale, "cookie-banner", vCb, "google-tag-manager") },
+    { labelKey: "docs.ql10Label", hintKey: "docs.ql10Hint", href: docHref(locale, "cookie-banner", vCb, "shopify") },
+    { labelKey: "docs.ql2Label", hintKey: "docs.ql2Hint", href: docHref(locale, "cookie-banner", vCb, "wordpress/getting-started") },
+    { labelKey: "docs.ql7Label", hintKey: "docs.ql7Hint", href: docHref(locale, "analytics", vAna, "getting-started") },
+    { labelKey: "docs.ql3Label", hintKey: "docs.ql3Hint", href: docHref(locale, "accounts-sign-in", vAcc, "web/integrating-react-and-javascript") },
+    { labelKey: "docs.ql11Label", hintKey: "docs.ql11Hint", href: docHref(locale, "accounts-sign-in", vAcc, "web/partner-sites") },
+    { labelKey: "docs.ql4Label", hintKey: "docs.ql4Hint", href: docHref(locale, "accounts-sign-in", vAcc, "web/plain-html-css-js") },
+    { labelKey: "docs.ql12Label", hintKey: "docs.ql12Hint", href: docHref(locale, "api", vApi) },
+  ] as const;
 
   const debuggingHref = docHref(locale, "cookie-banner", vCb, "debugging");
   const faq = [

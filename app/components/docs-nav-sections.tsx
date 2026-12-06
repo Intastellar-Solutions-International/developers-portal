@@ -13,6 +13,7 @@ const PRODUCT_NAME_KEYS: Record<string, string> = {
   "cookie-banner": "nav.intastellarConsents",
   analytics: "nav.intastellarAnalytics",
   "accounts-sign-in": "nav.intastellarAccounts",
+  api: "nav.apiReference",
 };
 
 function formatProductTitle(slug: string) {

@@ -69,6 +69,14 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     );
   }
 
+  /** Guides for an authorization code flow that Intastellar Accounts doesn't offer (removed). */
+  if (
+    product === "accounts-sign-in" &&
+    (docPath === "web/authorization-code-flow" || docPath === "web/backend-exchange")
+  ) {
+    throw redirect(docHref(locale, product, version, "web/getting-started"), 301);
+  }
+
   const doc = await loadDoc(product, docPath, locale);
   if (!doc) throw data("Not found", { status: 404 });
   const pathname = new URL(request.url).pathname;

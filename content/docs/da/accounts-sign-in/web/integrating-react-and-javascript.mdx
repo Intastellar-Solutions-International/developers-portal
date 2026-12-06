@@ -67,7 +67,7 @@ Konfigurér **`clientId`** (og valgfrie felter din integration kræver, f.eks. v
 
 **Log ud (global API):** Intastellar tilbyder **`Intastellar.accounts.signout()`**, som fjerner cookien **`inta_account`** på din origin. Brug **`logout`** fra **`useIntastellar`** i React-apps; på vanilla-sider med det globale accounts-API, kald **`signout()`**, når scriptet er indlæst.
 
-Login kører typisk **popup-baseret**: SDK åbner Intastellars UI, fuldfører verifikation og kører dine callbacks. Den sti er **ikke** den samme som håndbygget OAuth **authorization code**-redirect og token-`POST`; for det, se [Authorization code-flow](/docs/accounts-sign-in/web/authorization-code-flow).
+Login kører typisk **popup-baseret**: SDK åbner Intastellars UI, fuldfører verifikation og kører dine callbacks.
 
 ## Ren HTML og JavaScript
 
@@ -90,6 +90,22 @@ SDK’et kan sætte **first-party**-cookies på dit sites origin for at huske lo
 ## Loggede funktioner på dokumentationssites
 
 En developer-docs-property kan tilbyde **ekstra værktøjer** efter login (f.eks. håndtering af API-legitimation). Hvordan de er konfigureret (database, hemmeligheder, nøgleopbevaring) er **miljøspecifikt** og hører til i **dine** interne runbooks, ikke i denne generiske guide.
+
+## Bekræft, at det virker
+
+{/* TODO(translate): section below is an English placeholder */}
+
+Open your app in a private window and check each step:
+
+| Step | Expected result |
+| --- | --- |
+| Page load | The **Sign in with Intastellar** button renders (or your own button calling `signin()`). |
+| Click | A popup opens on `www.intastellaraccounts.com` showing the Intastellar sign-in. |
+| Sign in | The popup closes and `loginCallback` receives the account; with the hook, `isSignedIn` becomes `true`. |
+| Reload | You stay signed in: the SDK stored its first-party `inta_acc` cookie on your domain. |
+| Sign out | `logout()` clears the session and the button shows again. |
+
+If the popup closes without signing in, check that your origin is registered for the client ([Redirect URIs and callbacks](/docs/accounts-sign-in/web/redirect-uris)) and that popups aren't blocked. More fixes: [Logout, errors, and troubleshooting](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Næste skridt
 

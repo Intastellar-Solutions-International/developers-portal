@@ -1,0 +1,90 @@
+---
+title: Accounts for partner sites
+description: Add Sign in with Intastellar to a partner site — create an API key, register your host and redirect URIs, add the button, and verify the token before you release user info.
+sidebar_label: Partner sites
+order: 5
+lastUpdated: "2026-12-06"
+related:
+  - title: Redirect URIs and callbacks
+    href: /docs/accounts-sign-in/web/redirect-uris
+  - title: Intastellar Accounts — React SDK and plain JavaScript
+    href: /docs/accounts-sign-in/web/integrating-react-and-javascript
+  - title: API reference — Intastellar Accounts
+    href: /docs/api/accounts
+---
+
+# Accounts for partner sites
+
+This guide is for partners who want visitors to sign in on **their own site** with an Intastellar account. You'll set up four things:
+
+1. An **API key** with your site's **sign-in domain**.
+2. Your **redirect / login URIs**.
+3. The **Sign in with Intastellar** button.
+4. **Token verification** on your server before you show or store any user data.
+
+## 1. Create an API key and set your sign-in domain
+
+1. Sign in to the [developer portal](/account/login) and open [API keys](/account/api-keys).
+2. Create a key with a **label** that names the site (for example `shop.example.com production`).
+3. Set the **sign-in domain** to the hostname that shows the button, for example `shop.example.com` (no `https://`, no path).
+4. Optionally add an **HTTPS logo URL**. It's shown in the Intastellar sign-in window.
+
+Store the key on your **server** (for example in an environment variable). Never put it in client-side code or commit it to source control.
+
+> **TODO (Felix):** clarify how the API key relates to the `clientId` used by the SDK, and whether the sign-in domain is enforced as an allowlist (requests from other hosts rejected) or only used for branding.
+
+## 2. Register your redirect and login URIs
+
+Intastellar only returns visitors to **pre-registered** URLs. Register the exact URLs for each environment (local, staging, production) — scheme, host, and path must match. Details and common mistakes: [Redirect URIs and callbacks](/docs/accounts-sign-in/web/redirect-uris).
+
+## 3. Add the Sign in with Intastellar button
+
+With React, use the SDK component:
+
+```jsx
+import { IntastellarButton } from "@intastellar/signin-sdk-react";
+
+export function SignIn() {
+  return (
+    <IntastellarButton
+      clientId="your-client-id"
+      loginCallback={async (account) => {
+        // Send the token to your server for verification (step 4) before trusting it.
+      }}
+    />
+  );
+}
+```
+
+Without React, follow [Plain HTML, CSS, and JavaScript](/docs/accounts-sign-in/web/plain-html-css-js): open the hosted sign-in in a popup, wait for the token via `postMessage`, and acknowledge it.
+
+When the visitor signs in, your page receives a **token**. Treat it as untrusted until your server has verified it.
+
+## 4. Verify the token before releasing user info
+
+Send the token to **your backend**, then verify it with Intastellar Accounts before you create a session, show profile data, or store anything:
+
+```http
+GET https://apis.intastellaraccounts.com/verify
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+Only continue if verification succeeds. Then create **your own** session (for example an HttpOnly cookie) — see [Sessions, cookies, and tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
+
+> **TODO (Felix):** document the `/verify` success and error response bodies (status codes and fields), and whether the request must also carry the API key (header name).
+
+Also check, on every request:
+
+- The `event.origin` of the `postMessage` matches the Intastellar origins you expect.
+- The token is not reused after sign-out.
+
+## Verify it works
+
+| Check | Expected result |
+| --- | --- |
+| Button | Renders on your sign-in domain; clicking opens the Intastellar popup. |
+| Branding | The popup shows your logo, if you set one on the key. |
+| Callback | After sign-in, your page receives a token and sends it to your server. |
+| Verification | Your server's call to `/verify` succeeds, and only then is the user signed in. |
+| Bad token | Sending a modified token to your server results in **no** session. |

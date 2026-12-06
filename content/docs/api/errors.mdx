@@ -1,0 +1,33 @@
+---
+title: Errors
+description: Error response format and HTTP status codes used by Intastellar APIs.
+order: 3
+lastUpdated: "2026-12-06"
+---
+
+# Errors
+
+## Status API error format
+
+Endpoints on `inta.dev/api` that accept input return JSON with an `ok` flag:
+
+```json
+{ "ok": false, "error": "Method not allowed" }
+```
+
+| Status | Meaning |
+| --- | --- |
+| `200` | Success (`"ok": true`) |
+| `400` | Invalid input, for example a malformed email address |
+| `405` | Wrong HTTP method |
+| `502` | An upstream service (such as the email provider) failed |
+
+## Product APIs
+
+> **TODO (Felix):** document the error format of the Consents, Analytics, and Accounts APIs: the JSON shape, machine-readable error codes, and the status codes used for invalid or expired tokens and revoked or unknown API keys.
+
+## Handling errors
+
+- Treat any non-`2xx` status as a failure, even if the body parses.
+- Retry only `429` and `5xx` responses, with backoff. Don't retry `4xx` errors without changing the request.
+- Log the status code and response body; include them when you contact support.

@@ -75,20 +75,7 @@ Hvis I bruger **GA4 eller Google Ads** og vil have CMP’en til at matche **Goog
 
 Udelad `gtagId`, indtil Google-tags findes. Fuld konfiguration: [`window.INTA` (JSON Schema)](/docs/cookie-banner/javascript/inta-schema).
 
-## Trin 3 — Tjek (2 minutter)
-
-Brug et **privat/inkognito-vindue**, så gamle samtykke-cookies ikke forstyrrer.
-
-| Tjekpunkt | Forventning |
-| --- | --- |
-| **Banner** | Samtykke-UI vises (banner eller overlay, afhængigt af produkt). |
-| **Netværk** | `uc.js` indlæses **tidligt** fra `cdn.intastellar.eu`. |
-| **Før accept** | Ikke-nødvendige tags (GA4, Meta osv.) bør **ikke** opføre sig som **fuldt samtykket**—præcis mønster afhænger af GTM/`gtag` ([Sådan virker det](/docs/cookie-banner/how-it-works)). |
-| **Efter accept** | Samtykkeafhængige tags må affyre eller skifte til normale / samtykkebevidste tilstande (fx Google Consent Mode). |
-
-**Afvis** (eller minimalt samtykke), genindlæs én gang: Valget bør **bestå**. Nulstilles det hver gang, se [Fejlfinding](/docs/cookie-banner/debugging) (dobbelt snippet / forkert `rootDomain`).
-
-## Trin 4 — Næste skridt (produktion)
+## Trin 3 — Næste skridt (produktion)
 
 | Hvis I bruger… | Dernæst |
 | --- | --- |
@@ -101,5 +88,18 @@ Brug et **privat/inkognito-vindue**, så gamle samtykke-cookies ikke forstyrrer.
 ## Produktionsklar (læs én gang)
 
 CMP’en **implementerer de dokumenterede samtykkemekanismer** (UI + beskrevet integration), når I holder indlæsningsrækkefølge og tag-mønstre. **I** er ansvarlige for: policy-tekster, leverandøroplysninger, retsgrundlag og hver tag-trigger. Vi lover ikke automatisk „fuld GDPR-overholdelse“—vi dokumenterer **forudsigelig** adfærd, så I kan verificere i DevTools og GTM Preview.
+
+## Bekræft, at det virker
+
+Brug et **privat/inkognito-vindue**, så gamle samtykke-cookies ikke forstyrrer.
+
+| Tjekpunkt | Forventning |
+| --- | --- |
+| **Banner** | Samtykke-UI vises (banner eller overlay, afhængigt af produkt). |
+| **Netværk** | `uc.js` indlæses **tidligt** fra `cdn.intastellar.eu`. |
+| **Før accept** | Ikke-nødvendige tags (GA4, Meta osv.) bør **ikke** opføre sig som **fuldt samtykket**—præcis mønster afhænger af GTM/`gtag` ([Sådan virker det](/docs/cookie-banner/how-it-works)). |
+| **Efter accept** | Samtykkeafhængige tags må affyre eller skifte til normale / samtykkebevidste tilstande (fx Google Consent Mode). |
+
+**Afvis** (eller minimalt samtykke), genindlæs én gang: Valget bør **bestå**. Nulstilles det hver gang, se [Fejlfinding](/docs/cookie-banner/debugging) (dobbelt snippet / forkert `rootDomain`).
 
 [← Dokumentationsstart](/docs/cookie-banner)

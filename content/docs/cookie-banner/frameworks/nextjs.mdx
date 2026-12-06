@@ -1,0 +1,86 @@
+---
+title: Next.js
+description: Load Intastellar Consents from your Next.js root layout (App Router or Pages Router) so the banner runs before analytics on every route.
+sidebar_label: Next.js
+order: 10
+lastUpdated: "2026-12-06"
+related:
+  - title: SPAs and SSR
+    href: /docs/cookie-banner/javascript/spa-and-ssr
+  - title: Quickstart
+    href: /docs/cookie-banner/quickstart
+  - title: Google Consent Mode v2
+    href: /docs/cookie-banner/google-consent-mode
+---
+
+# Next.js
+
+Add the two Intastellar Consents scripts to the **root layout** so they are part of the server-rendered HTML on every route. Background on why order matters in hydrated apps: [SPAs and SSR](/docs/cookie-banner/javascript/spa-and-ssr).
+
+## App Router (`app/layout.tsx`)
+
+```tsx
+// app/layout.tsx
+const intaConfig = {
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: {
+    rootDomain: "YOURDOMAIN.com",
+    company: "Your company name",
+  },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: `window.INTA = ${JSON.stringify(intaConfig)};` }}
+        />
+        <script src="https://cdn.intastellar.eu/uc.js" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+Keep these two tags **above** any analytics, ads, or pixel scripts. If you use `next/script` for analytics, it runs after this inline order in the document.
+
+## Pages Router (`pages/_document.tsx`)
+
+```tsx
+// pages/_document.tsx
+import { Head, Html, Main, NextScript } from "next/document";
+
+const intaConfig = {
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: { rootDomain: "YOURDOMAIN.com", company: "Your company name" },
+};
+
+export default function Document() {
+  return (
+    <Html lang="en">
+      <Head>
+        <script
+          dangerouslySetInnerHTML={{ __html: `window.INTA = ${JSON.stringify(intaConfig)};` }}
+        />
+        <script src="https://cdn.intastellar.eu/uc.js" />
+      </Head>
+      <body>
+        <Main />
+        <NextScript />
+      </body>
+    </Html>
+  );
+}
+```
+
+## Common mistakes
+
+- **Loading the banner in a page component.** Client components mount after hydration, so trackers in the layout can run first. Always use the root layout or `_document`.
+- **Adding it twice.** A second copy (for example from a GTM tag) makes the consent choice reset. Keep exactly one.
+- **Client-side navigation.** You don't need to re-run the scripts on route changes; the banner stays loaded for the whole session.
+
+## Verify it works
+
+Open a private window and load any route. You should see the banner, and in DevTools → Network, `uc.js` should load from `cdn.intastellar.eu` before your analytics requests. Navigate to another route: the banner state must not reset. More checks: [Quickstart → Verify it works](/docs/cookie-banner/quickstart).

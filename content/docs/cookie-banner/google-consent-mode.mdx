@@ -1,8 +1,9 @@
 ---
-title: Google Consent Mode
+title: Google Consent Mode v2
+sidebar_label: Google Consent Mode v2
 description: Google Consent Mode v2 and Advanced Mode with Intastellar Consents.
 order: 50
-lastUpdated: "2026-04-08"
+lastUpdated: "2026-12-06"
 related:
   - title: Quickstart
     href: /docs/cookie-banner/quickstart
@@ -16,7 +17,7 @@ related:
     href: /docs/cookie-banner/integrations-overview
 ---
 
-# Google Consent Mode
+# Google Consent Mode v2
 
 **Google Consent Mode** lets Google tags (Analytics, Ads, etc.) adjust behaviour based on the user’s consent choices—so you can limit data collection when consent is denied while still getting **aggregated / modeled** insights where Google supports it.
 
@@ -38,10 +39,50 @@ window.INTA = {
 
 Use the full snippet from [Get started](/docs/cookie-banner/javascript/getting-started). Field details: [`window.INTA` reference](/docs/cookie-banner/javascript/inta-schema).
 
-## v2 and Advanced Mode
+## The v2 consent signals
 
-- **v2** extends consent types (e.g. ad storage, analytics storage, ad user data, personalization) so tags map cleanly to GDPR-style categories.
-- **Advanced Mode** sends **consent pings** without cookies when the user has not consented, so Google can apply conversion modeling while identifiers stay restricted—subject to Google’s policies and your legal review.
+Consent Mode v2 added two signals to the original two. Google tags read all four:
+
+| Signal | Controls |
+| --- | --- |
+| `ad_storage` | Cookies and storage for advertising |
+| `analytics_storage` | Cookies and storage for analytics (for example GA4 client IDs) |
+| `ad_user_data` | Whether user data may be sent to Google for advertising (**new in v2**) |
+| `ad_personalization` | Whether data may be used for personalized ads / remarketing (**new in v2**) |
+
+Since March 2024, Google requires `ad_user_data` and `ad_personalization` for EEA traffic if you use Google Ads audiences or measurement.
+
+### How banner choices map to signals
+
+> **TODO (Felix):** confirm which Intastellar Consents categories set which signal, so this table can be filled in. The repo does not document the mapping:
+>
+> | Intastellar category | `analytics_storage` | `ad_storage` | `ad_user_data` | `ad_personalization` |
+> | --- | --- | --- | --- | --- |
+> | Necessary | TODO | TODO | TODO | TODO |
+> | Statistics | TODO | TODO | TODO | TODO |
+> | Marketing | TODO | TODO | TODO | TODO |
+
+## Defaults and updates
+
+1. **Before the visitor chooses**, the banner sets Consent Mode **defaults** (denied for non-essential signals) when `settings.gtagId` is configured. This must happen before any Google tag fires, which is why the snippet goes at the top of `<head>`.
+2. **When the visitor chooses**, the banner sends a Consent Mode **update** with the granted or denied state, and Google tags adjust immediately.
+3. On later visits, the stored choice is applied again on page load.
+
+## Basic vs Advanced Mode
+
+- **Basic Mode:** Google tags don't load at all until consent is granted. No data reaches Google before the choice.
+- **Advanced Mode:** Google tags load immediately with denied defaults and send **cookieless pings**, so Google can model conversions while identifiers stay restricted. This is subject to Google’s policies and your legal review.
+
+Intastellar Consents supports both.
+
+> **TODO (Felix):** confirm whether Advanced vs Basic Mode is a banner setting or depends only on how Google tags are triggered (GTM triggers vs a direct `gtag` snippet).
+
+## Verify it works
+
+1. Open [Google Tag Assistant](https://tagassistant.google.com/) and connect it to your site in a private window.
+2. Before you click anything in the banner, the **Consent** tab should show **Default** with `analytics_storage`, `ad_storage`, `ad_user_data`, and `ad_personalization` set to **denied**.
+3. Accept in the banner. The Consent tab should show an **Update** event with the accepted signals set to **granted**.
+4. Reload: the granted state should be applied again without a new choice.
 
 ## GTM
 

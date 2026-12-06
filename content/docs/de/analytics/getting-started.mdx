@@ -51,7 +51,13 @@ Sobald das Script-Tag auf der Seite ist, werden diese Events ohne weitere Konfig
 
 Siehe [Automatisch getrackte Events](/docs/analytics/v1/auto-tracked-events) für die vollständige Payload-Referenz zu jedem Event.
 
-## Installation überprüfen
+## Einwilligung und Datenschutz
+
+Das Embed liest den Einwilligungsstatus automatisch aus dem Intastellar-Consents-Cookie — keine zusätzliche Konfiguration ist nötig, wenn Sie bereits Intastellar Consents verwenden. Bei minimaler Einwilligung werden nur anonyme Seitenaufruf-Daten erfasst. Bei vollständiger Einwilligung (Statistik-Kategorie erteilt) werden Sitzungs-IDs, UTM-Parameter und Konversionsdaten eingeschlossen.
+
+Siehe [Einwilligungsstufen & Datenschutz](/docs/analytics/v1/consent-tiers) für die vollständige Übersicht.
+
+## Prüfen, ob es funktioniert
 
 Öffnen Sie den **Live-Event-Feed** in Ihrem Dashboard. Innerhalb weniger Sekunden nach dem Laden einer getrackte Seite sollte ein `pageview`-Event erscheinen.
 
@@ -62,9 +68,3 @@ Falls nichts erscheint:
 3. Überprüfen Sie, dass keine Browser-Erweiterung, kein Ad-Blocker oder keine Content-Security-Policy-Regel die Anfrage blockiert.
 
 Siehe [Fehlerbehebung](/docs/analytics/v1/troubleshooting) für eine vollständige Diagnose-Checkliste.
-
-## Einwilligung und Datenschutz
-
-Das Embed liest den Einwilligungsstatus automatisch aus dem Intastellar-Consents-Cookie — keine zusätzliche Konfiguration ist nötig, wenn Sie bereits Intastellar Consents verwenden. Bei minimaler Einwilligung werden nur anonyme Seitenaufruf-Daten erfasst. Bei vollständiger Einwilligung (Statistik-Kategorie erteilt) werden Sitzungs-IDs, UTM-Parameter und Konversionsdaten eingeschlossen.
-
-Siehe [Einwilligungsstufen & Datenschutz](/docs/analytics/v1/consent-tiers) für die vollständige Übersicht.

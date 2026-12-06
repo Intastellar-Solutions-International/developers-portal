@@ -67,7 +67,7 @@ Configure **`clientId`** (and any optional fields your integration needs, such a
 
 **Sign-out (global API):** Intastellar exposes **`Intastellar.accounts.signout()`**, which removes the **`inta_account`** cookie on your origin. The React hook’s **`logout`** should be used in React apps; for vanilla pages that load the accounts global, call **`signout()`** after the script is available.
 
-Sign-in is typically **popup-based**: the SDK opens Intastellar’s UI, then completes verification and runs your callbacks. That path is **not** the same as hand-rolling the OAuth **authorization code** redirect and token `POST`; for that, see [Authorization code flow](/docs/accounts-sign-in/web/authorization-code-flow).
+Sign-in is typically **popup-based**: the SDK opens Intastellar’s UI, then completes verification and runs your callbacks.
 
 ## Plain HTML and JavaScript
 
@@ -90,6 +90,20 @@ The SDK may set **first-party** cookies on your site’s origin to persist sign-
 ## Signed-in features on documentation sites
 
 A developer documentation property might offer **extra tools** after sign-in (for example, managing API credentials). How those features are configured (database, secrets, key storage) is **environment-specific** and belongs in **your** internal runbooks, not in this generic guide.
+
+## Verify it works
+
+Open your app in a private window and check each step:
+
+| Step | Expected result |
+| --- | --- |
+| Page load | The **Sign in with Intastellar** button renders (or your own button calling `signin()`). |
+| Click | A popup opens on `www.intastellaraccounts.com` showing the Intastellar sign-in. |
+| Sign in | The popup closes and `loginCallback` receives the account; with the hook, `isSignedIn` becomes `true`. |
+| Reload | You stay signed in: the SDK stored its first-party `inta_acc` cookie on your domain. |
+| Sign out | `logout()` clears the session and the button shows again. |
+
+If the popup closes without signing in, check that your origin is registered for the client ([Redirect URIs and callbacks](/docs/accounts-sign-in/web/redirect-uris)) and that popups aren't blocked. More fixes: [Logout, errors, and troubleshooting](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Next steps
 

@@ -27,18 +27,10 @@ Veja [integrar React e JavaScript](/docs/accounts-sign-in/web/integrating-react-
 
 Enquanto o usuário entra na Intastellar, o **host de identidade** pode definir **próprios** cookies (SSO, sessão). Eles **não** são legíveis pelo JavaScript da sua origem. Confie em **tokens**, **sua sessão** ou o **SDK**, não em ler cookies do IdP entre sites.
 
-## ID token vs access token
-
-Quando você usa respostas **token** estilo OAuth (fluxo de código manual):
-
-- **ID token** — JWT sobre o evento de autenticação; valide `iss`, `aud`, `exp`, assinatura (e `nonce` se usado).
-- **Access token** — chamar APIs; trate como opaco salvo necessidade de parse.
-
 ## Logout
 
-Chame **`Intastellar.accounts.signout()`** para remover o cookie **`inta_account`** da Intastellar na sua origem e, em seguida, limpe **sua** sessão de app (cookies + estado no servidor). Se uma URL de **end-session** fizer parte do fluxo, o redirecionamento limpa cookies SSO no domínio de identidade. Veja [Logout, erros e solução de problemas](/docs/accounts-sign-in/web/logout-and-errors).
+Chame **`Intastellar.accounts.signout()`** para remover o cookie **`inta_account`** da Intastellar na sua origem e, em seguida, limpe **sua** sessão de app (cookies + estado no servidor). Veja [Logout, erros e solução de problemas](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Próximo
 
-- [SPAs e clientes JavaScript](/docs/accounts-sign-in/web/spa-and-javascript) — PKCE e visão geral do SDK.
-- [Lado do servidor (clientes confidenciais)](/docs/accounts-sign-in/web/backend-exchange) — troca de código sem expor segredos.
+- [SPAs e clientes JavaScript](/docs/accounts-sign-in/web/spa-and-javascript) — fluxo de pop-up do SDK e proteção de tokens.

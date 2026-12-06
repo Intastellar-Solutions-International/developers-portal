@@ -1,0 +1,156 @@
+---
+title: Status
+description: Public inta.dev status API — current service status, uptime percentage, embeddable uptime badge, RSS feed, and email notifications.
+order: 40
+lastUpdated: "2026-12-06"
+related:
+  - title: System status page
+    href: /status
+---
+
+# Status API
+
+Public endpoints behind the [status page](/status). No authentication; responses allow cross-origin requests (`Access-Control-Allow-Origin: *`) and are CDN-cached (see [Rate limits](/docs/api/rate-limits)).
+
+Base URL: `https://inta.dev`
+
+OpenAPI: [`status.openapi.json`](/openapi/status.openapi.json)
+
+## Get current status
+
+```http
+GET /api/status.json
+```
+
+Latest probe results, upcoming maintenance, the most recent deploy, and operator notices.
+
+```json
+{
+  "snapshot": {
+    "checkedAt": "2026-12-06T10:59:22.032Z",
+    "overallOk": true,
+    "results": [
+      {
+        "id": "consents-uc",
+        "name": "Consents CDN (uc.js)",
+        "url": "https://cdn.intastellar.eu/uc.js",
+        "ok": true,
+        "statusCode": 200,
+        "latencyMs": 152,
+        "error": null,
+        "regions": { "primary": { "ok": true, "latencyMs": 152, "statusCode": 200, "error": null } }
+      }
+    ]
+  },
+  "maintenance": [],
+  "deploy": {
+    "commitShort": "653aafc",
+    "commitRef": "production",
+    "commitMessage": "chore: minify production CMP bundles and locale files [skip ci]"
+  },
+  "manualIncidents": [
+    {
+      "id": "69e4e7f728815e5d305aa200",
+      "title": "Intastellar Consents Platform: Issue accessing the platform when logged in",
+      "severity": "resolved",
+      "createdAt": "2026-04-19T14:34:31.149Z",
+      "resolvedAt": "2026-04-20T08:50:35.040Z",
+      "affectedTargetIds": ["consents-login"]
+    }
+  ]
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `snapshot.overallOk` | `true` when every probe passed in the latest run |
+| `snapshot.results[]` | One entry per monitored service: `id`, `name`, `url`, `ok`, `statusCode`, `latencyMs`, `error`, per-region results |
+| `maintenance[]` | Current and upcoming maintenance windows |
+| `deploy` | Latest Intastellar Consents deploy (commit, branch, message) |
+| `manualIncidents[]` | Up to 25 operator notices, newest first |
+
+## Get uptime
+
+```http
+GET /api/status/uptime?locale=en
+```
+
+| Query | Description |
+| --- | --- |
+| `locale` | Optional. `en`, `de`, `da`, `fr`, `nl`, or `pt-br`. Falls back to `Accept-Language`. Localizes `widgetTitle` and `widgetDescription`. |
+
+```json
+{
+  "ok": true,
+  "locale": "en",
+  "computedAt": "2026-12-06T10:59:36.472Z",
+  "source": "history",
+  "uptimePercent": 100,
+  "displayPercent": "100%",
+  "passedRuns": 4999,
+  "totalRuns": 5000,
+  "windowHours": 2160,
+  "displayWindowHours": 42,
+  "windowMaxRuns": 5000,
+  "statusPageUrl": "https://inta.dev/status",
+  "badgeEmbedUrl": "https://inta.dev/api/status/uptime/badge?locale=en",
+  "widgetTitle": "Service reliability: 100% uptime (last 1 day)",
+  "widgetDescription": "In the last 42 hours we stored 5000 scheduled runs; 4999 count as fully up (all probes OK, no applying operator notice or maintenance at that time)."
+}
+```
+
+When no history is stored yet, `source` is `"no_history"` and the percentage fields are `null`.
+
+## Embed the uptime badge
+
+```http
+GET /api/status/uptime/badge?locale=en&theme=light
+```
+
+Returns a small HTML page for an `<iframe>`:
+
+```html
+<iframe src="https://inta.dev/api/status/uptime/badge?locale=en" title="Intastellar uptime" width="320" height="200" style="border:0;border-radius:10px;max-width:100%"></iframe>
+```
+
+| Query | Description |
+| --- | --- |
+| `locale` | Optional. Same values as above. |
+| `theme` | Optional. `light` or `dark`. Omit to follow the visitor's `prefers-color-scheme`. |
+
+## Subscribe to the RSS feed
+
+```http
+GET /api/status/feed.xml?topics=maintenance,incidents
+```
+
+RSS 2.0 feed of maintenance windows and operator notices.
+
+| Query | Description |
+| --- | --- |
+| `topics` | Optional. Comma-separated: `maintenance`, `incidents`. Omit (or pass neither) for both. |
+
+## Subscribe to email notifications
+
+```http
+POST /api/status/subscribe
+Content-Type: application/x-www-form-urlencoded
+
+email=dev%40example.com&notifyMaintenance=true&notifyIncidents=true
+```
+
+Sends a confirmation email. Responses:
+
+```json
+{ "ok": true, "kind": "verify_sent" }
+```
+
+| Status | Body |
+| --- | --- |
+| `200` | `{ "ok": true, "kind": "verify_sent" }` — confirmation email sent |
+| `200` | `{ "ok": true, "kind": "updated" }` — existing subscription updated |
+| `400` | `{ "ok": false, "error": "…" }` — invalid input |
+| `405` | `{ "ok": false, "error": "Method not allowed" }` |
+| `502` | `{ "ok": false, "error": "…" }` — sending the email failed |
+
+The links in the emails call `GET /api/status/notify/verify?token=…` and `GET /api/status/notify/unsubscribe?token=…`, which redirect to the status page.

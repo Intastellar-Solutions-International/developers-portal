@@ -75,20 +75,7 @@ Si vous utilisez **GA4 ou Google Ads** et souhaitez que la CMP aligne **Google C
 
 Omettez `gtagId` tant qu’il n’y a pas de balises Google. Configuration complète : [`window.INTA` (schéma JSON)](/docs/cookie-banner/javascript/inta-schema).
 
-## Étape 3 — Vérifier (2 minutes)
-
-Utilisez une **fenêtre privée / navigation privée** pour éviter les anciens cookies de consentement.
-
-| Point à vérifier | Attendu |
-| --- | --- |
-| **Bannière** | L’UI de consentement s’affiche (bannière ou overlay selon le produit). |
-| **Réseau** | `uc.js` se charge **tôt** depuis `cdn.intastellar.eu`. |
-| **Avant acceptation** | Les balises non nécessaires (GA4, Meta, etc.) ne doivent **pas** se comporter comme **pleinement consenties**—le détail dépend de GTM / `gtag` ([Fonctionnement](/docs/cookie-banner/how-it-works)). |
-| **Après acceptation** | Les balises liées au consentement peuvent se déclencher ou passer en modes normaux / sensibles au consentement (ex. Google Consent Mode). |
-
-**Refusez** (ou consentement minimal), rechargez une fois : le choix doit **persister**. S’il se réinitialise à chaque fois, voir [Dépannage](/docs/cookie-banner/debugging) (double extrait / mauvais `rootDomain`).
-
-## Étape 4 — Étapes suivantes (production)
+## Étape 3 — Étapes suivantes (production)
 
 | Si vous utilisez… | Ensuite |
 | --- | --- |
@@ -101,5 +88,18 @@ Utilisez une **fenêtre privée / navigation privée** pour éviter les anciens 
 ## Prêt pour la production (à lire une fois)
 
 La CMP **met en œuvre les mécanismes de consentement documentés** (UI + intégration décrite) lorsque vous respectez l’ordre de chargement et les modèles de balises. **Vous** restez responsables des : textes de politique, mentions fournisseurs, base juridique et chaque déclencheur de balise. Nous ne promettons pas une « conformité RGPD automatique »—nous documentons un comportement **prévisible** pour que vous puissiez vérifier dans DevTools et GTM Preview.
+
+## Vérifier que tout fonctionne
+
+Utilisez une **fenêtre privée / navigation privée** pour éviter les anciens cookies de consentement.
+
+| Point à vérifier | Attendu |
+| --- | --- |
+| **Bannière** | L’UI de consentement s’affiche (bannière ou overlay selon le produit). |
+| **Réseau** | `uc.js` se charge **tôt** depuis `cdn.intastellar.eu`. |
+| **Avant acceptation** | Les balises non nécessaires (GA4, Meta, etc.) ne doivent **pas** se comporter comme **pleinement consenties**—le détail dépend de GTM / `gtag` ([Fonctionnement](/docs/cookie-banner/how-it-works)). |
+| **Après acceptation** | Les balises liées au consentement peuvent se déclencher ou passer en modes normaux / sensibles au consentement (ex. Google Consent Mode). |
+
+**Refusez** (ou consentement minimal), rechargez une fois : le choix doit **persister**. S’il se réinitialise à chaque fois, voir [Dépannage](/docs/cookie-banner/debugging) (double extrait / mauvais `rootDomain`).
 
 [← Accueil documentation](/docs/cookie-banner)

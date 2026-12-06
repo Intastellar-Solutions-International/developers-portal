@@ -1,0 +1,51 @@
+---
+title: Intastellar Consents
+description: Integration surface for Intastellar Consents — the banner script, window.INTA configuration, and the cookie_consent_update event. HTTP endpoints pending.
+order: 10
+lastUpdated: "2026-12-06"
+related:
+  - title: window.INTA (JSON Schema)
+    href: /docs/cookie-banner/javascript/inta-schema
+  - title: Events and API
+    href: /docs/cookie-banner/javascript/events-and-api
+---
+
+# Intastellar Consents
+
+Intastellar Consents runs in the browser. Today you integrate it through a script, a configuration object, and a `dataLayer` event, not an HTTP API.
+
+## Banner script
+
+```http
+GET https://cdn.intastellar.eu/uc.js
+```
+
+Load it once, at the top of `<head>`, right after `window.INTA` ([Quickstart](/docs/cookie-banner/quickstart)).
+
+## Configuration: `window.INTA`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `policy_link` | string | Privacy policy URL (required, must be reachable) |
+| `settings.rootDomain` | string | Cookie domain, e.g. `example.com` |
+| `settings.company` | string | Name shown in the banner |
+| `settings.gtagId` | string | Google tag ID for [Consent Mode v2](/docs/cookie-banner/google-consent-mode) |
+| `settings.color`, `settings.logo`, `settings.design`, `settings.arrange` | string | Appearance |
+| `settings.requiredCookies` | string[] | Strictly necessary cookie names |
+| `settings.keepInLocalStorage` | string[] | localStorage keys preserved across consent flows |
+
+Full reference, with a downloadable JSON Schema: [`window.INTA`](/docs/cookie-banner/javascript/inta-schema).
+
+## Event: `cookie_consent_update`
+
+Pushed to `window.dataLayer` whenever the visitor changes consent:
+
+```js
+window.dataLayer.push({ event: "cookie_consent_update", /* consent fields */ });
+```
+
+Use it as a GTM **Custom Event** trigger. Field details: [Events and API](/docs/cookie-banner/javascript/events-and-api).
+
+## HTTP endpoints
+
+> **TODO (Felix):** list any server-side Consents endpoints (for example consent log export, banner configuration, or domain management), each with method, path, authentication, request, and response. None are defined in this repository.

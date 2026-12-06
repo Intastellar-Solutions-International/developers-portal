@@ -75,20 +75,7 @@ If you use **GA4 or Google Ads** and want the CMP to coordinate **Google Consent
 
 Skip `gtagId` until Google tags exist. Full config reference: [`window.INTA` (JSON Schema)](/docs/cookie-banner/javascript/inta-schema).
 
-## Step 3 — Verify (2 minutes)
-
-Use a **private/incognito** window so no old consent cookie interferes.
-
-| Check | What you should see |
-| --- | --- |
-| **Banner** | Consent UI appears (banner or overlay, per product settings). |
-| **Network** | `uc.js` loads **early** from `cdn.intastellar.eu`. |
-| **Before accept** | Non-essential tags (GA4, Meta, etc.) should **not** behave as **fully consented**—exact network pattern depends on how you wired GTM/`gtag` ([How it works](/docs/cookie-banner/how-it-works)). |
-| **After accept** | Tags you tied to consent may fire or switch to normal / consent-aware modes (e.g. Google Consent Mode). |
-
-**Reject** (or minimal consent), reload once: the choice should **persist**. If it resets every load, see [Debugging](/docs/cookie-banner/debugging) (duplicate snippet / wrong `rootDomain`).
-
-## Step 4 — Next wiring (production)
+## Step 3 — Next wiring (production)
 
 | If you use… | Do this next |
 | --- | --- |
@@ -101,5 +88,18 @@ Use a **private/incognito** window so no old consent cookie interferes.
 ## Production readiness (read once)
 
 The CMP **enforces consent mechanics** (UI + documented integration behaviour) when you follow load order and tag patterns. **You** remain responsible for: privacy copy, vendor disclosure, legal basis, and every tag’s trigger configuration. We do not claim automatic “full GDPR compliance”—we document **predictable** behaviour so you can audit in DevTools and GTM Preview.
+
+## Verify it works
+
+Use a **private/incognito** window so no old consent cookie interferes.
+
+| Check | What you should see |
+| --- | --- |
+| **Banner** | Consent UI appears (banner or overlay, per product settings). |
+| **Network** | `uc.js` loads **early** from `cdn.intastellar.eu`. |
+| **Before accept** | Non-essential tags (GA4, Meta, etc.) should **not** behave as **fully consented**—exact network pattern depends on how you wired GTM/`gtag` ([How it works](/docs/cookie-banner/how-it-works)). |
+| **After accept** | Tags you tied to consent may fire or switch to normal / consent-aware modes (e.g. Google Consent Mode). |
+
+**Reject** (or minimal consent), reload once: the choice should **persist**. If it resets every load, see [Debugging](/docs/cookie-banner/debugging) (duplicate snippet / wrong `rootDomain`).
 
 [← Documentation home](/docs/cookie-banner)

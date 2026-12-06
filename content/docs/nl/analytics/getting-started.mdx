@@ -51,7 +51,13 @@ Zodra het script-tag op de pagina staat, worden deze events verstuurd zonder ver
 
 Zie [Automatisch bijgehouden events](/docs/analytics/v1/auto-tracked-events) voor de volledige payload-referentie voor elk event.
 
-## De installatie verifiëren
+## Toestemming en privacy
+
+Het embed leest toestemmingsstatus automatisch uit de Intastellar Consents-cookie — geen extra bedrading nodig als u al Intastellar Consents gebruikt. Bij minimale toestemming worden alleen anonieme paginaweergavedata verzameld. Bij volledige toestemming (categorie Statistieken verleend) worden sessie-ID's, UTM-parameters en conversiedata meegenomen.
+
+Zie [Toestemmingsniveaus & privacy](/docs/analytics/v1/consent-tiers) voor de volledige uitsplitsing.
+
+## Controleren of het werkt
 
 Open de **Live gebeurtenisfeed** in uw dashboard. Binnen een paar seconden na het laden van een bijgehouden pagina zou een `pageview`-event moeten verschijnen.
 
@@ -62,9 +68,3 @@ Als er niets verschijnt:
 3. Controleer of geen browserextensie, adblocker of Content Security Policy-regel het verzoek blokkeert.
 
 Zie [Problemen oplossen](/docs/analytics/v1/troubleshooting) voor een volledige diagnostische checklist.
-
-## Toestemming en privacy
-
-Het embed leest toestemmingsstatus automatisch uit de Intastellar Consents-cookie — geen extra bedrading nodig als u al Intastellar Consents gebruikt. Bij minimale toestemming worden alleen anonieme paginaweergavedata verzameld. Bij volledige toestemming (categorie Statistieken verleend) worden sessie-ID's, UTM-parameters en conversiedata meegenomen.
-
-Zie [Toestemmingsniveaus & privacy](/docs/analytics/v1/consent-tiers) voor de volledige uitsplitsing.

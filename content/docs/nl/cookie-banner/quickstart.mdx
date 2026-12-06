@@ -75,20 +75,7 @@ Als u **GA4 of Google Ads** gebruikt en wilt dat de CMP **Google Consent Mode v2
 
 Laat `gtagId` weg totdat Google-tags bestaan. Volledige configuratie: [`window.INTA` (JSON-schema)](/docs/cookie-banner/javascript/inta-schema).
 
-## Stap 3 — Controleren (2 minuten)
-
-Gebruik een **privé/incognitovenster** zodat oude toestemmingscookies niet storen.
-
-| Controlepunt | Verwachting |
-| --- | --- |
-| **Banner** | Toestemmings-UI verschijnt (banner of overlay, afhankelijk van product). |
-| **Netwerk** | `uc.js` laadt **vroeg** vanaf `cdn.intastellar.eu`. |
-| **Vóór accepteren** | Niet-noodzakelijke tags (GA4, Meta, enz.) mogen zich **niet** gedragen als **volledig toegestaan**—exact patroon hangt af van GTM/`gtag` ([Hoe het werkt](/docs/cookie-banner/how-it-works)). |
-| **Na accepteren** | Aan toestemming gekoppelde tags mogen vuren of naar normale / toestemmingsbewuste modi schakelen (bijv. Google Consent Mode). |
-
-**Weiger** (of minimale toestemming), een keer vernieuwen: de keuze moet **blijven bestaan**. Wordt die elke keer gereset, zie [Probleemoplossing](/docs/cookie-banner/debugging) (dubbel fragment / verkeerde `rootDomain`).
-
-## Stap 4 — Volgende stappen (productie)
+## Stap 3 — Volgende stappen (productie)
 
 | Als u gebruikt… | Daarna |
 | --- | --- |
@@ -101,5 +88,18 @@ Gebruik een **privé/incognitovenster** zodat oude toestemmingscookies niet stor
 ## Productierijp (een keer lezen)
 
 De CMP **zet de gedocumenteerde toestemmingsmechanismen** om (UI + beschreven integratie) als u laadvolgorde en tagpatronen aanhoudt. **U** blijft verantwoordelijk voor: beleidsteksten, leveranciersinformatie, rechtsgrondslag en elke tag-trigger. We beloven geen automatische „volledige AVG-naleving“—we documenteren **voorspelbaar** gedrag zodat u kunt verifiëren in DevTools en GTM Preview.
+
+## Controleren of het werkt
+
+Gebruik een **privé/incognitovenster** zodat oude toestemmingscookies niet storen.
+
+| Controlepunt | Verwachting |
+| --- | --- |
+| **Banner** | Toestemmings-UI verschijnt (banner of overlay, afhankelijk van product). |
+| **Netwerk** | `uc.js` laadt **vroeg** vanaf `cdn.intastellar.eu`. |
+| **Vóór accepteren** | Niet-noodzakelijke tags (GA4, Meta, enz.) mogen zich **niet** gedragen als **volledig toegestaan**—exact patroon hangt af van GTM/`gtag` ([Hoe het werkt](/docs/cookie-banner/how-it-works)). |
+| **Na accepteren** | Aan toestemming gekoppelde tags mogen vuren of naar normale / toestemmingsbewuste modi schakelen (bijv. Google Consent Mode). |
+
+**Weiger** (of minimale toestemming), een keer vernieuwen: de keuze moet **blijven bestaan**. Wordt die elke keer gereset, zie [Probleemoplossing](/docs/cookie-banner/debugging) (dubbel fragment / verkeerde `rootDomain`).
 
 [← Documentatiehome](/docs/cookie-banner)

@@ -1,0 +1,61 @@
+---
+title: Intastellar Analytics
+description: Integration surface for Intastellar Analytics — the tracking embed, window.inta.track(), and fields added server-side. Reporting API pending.
+order: 20
+lastUpdated: "2026-12-06"
+related:
+  - title: Custom events
+    href: /docs/analytics/custom-events
+  - title: Server-side fields & attribution
+    href: /docs/analytics/server-side-fields
+---
+
+# Intastellar Analytics
+
+## Tracking embed
+
+```http
+GET https://analytics.consentsmanagement.com/api/a
+```
+
+Loaded as a script with your site key:
+
+```html
+<script src="https://analytics.consentsmanagement.com/api/a" data-site="YOUR_SITE_KEY" async defer></script>
+```
+
+| Attribute | Description |
+| --- | --- |
+| `data-site` | Your site key from the Analytics dashboard ([Quickstart](/docs/analytics/getting-started)) |
+
+## Send events: `window.inta.track()`
+
+```js
+window.inta.track(eventName, options);
+```
+
+```js
+window.inta.track("purchase", {
+  value: 49.99,
+  currency: "EUR",
+  transactionId: "ORDER-123",
+  data: { plan: "pro" },
+});
+```
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `eventName` | string | Yes | Must match `/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/` |
+| `options.value` | number | No | Monetary value |
+| `options.currency` | string | No | ISO 4217 code; defaults to the site currency |
+| `options.transactionId` | string | No | Deduplication key, max 128 characters |
+| `options.data` | object | No | Up to 20 keys; string, number, or boolean values |
+| `options.products` | array | No | Product list for [e-commerce events](/docs/analytics/ecommerce-events) |
+
+Full reference: [Custom events](/docs/analytics/custom-events). Fields Intastellar adds to every event (device, geo, UTM, click IDs): [Server-side fields & attribution](/docs/analytics/server-side-fields).
+
+> **TODO (Felix):** the e-commerce guide calls `intaAnalytics.track(…)` while every other page uses `window.inta.track(…)`. Please confirm the correct global so the guides can be aligned.
+
+## HTTP endpoints
+
+> **TODO (Felix):** document the event collection request the embed sends (method, path, payload), and any reporting / export API (for example querying events or conversions with an API key). None are defined in this repository.
