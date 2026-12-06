@@ -31,6 +31,8 @@ Aucune connaissance préalable des CMP requise. En cas de problème : [Dépannag
 
 Collez **juste après** `<head>` (avant les feuilles de style, GA, l’extrait du conteneur GTM, pixels ou autres scripts tiers) :
 
+<CodeGroup labels={["HTML", "Next.js", "Remix / React Router", "GTM"]}>
+
 ```html
 <script>
   window.INTA = {
@@ -43,6 +45,57 @@ Collez **juste après** `<head>` (avant les feuilles de style, GA, l’extrait d
 </script>
 <script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
+
+```tsx
+// app/layout.tsx (Next.js App Router)
+const intaConfig = {
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: { rootDomain: "YOURDOMAIN.com", company: "Nom de votre entreprise" },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `window.INTA = ${JSON.stringify(intaConfig)};` }} />
+        <script src="https://cdn.intastellar.eu/uc.js" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+```tsx
+// app/root.tsx (Remix / React Router) — inside Layout, before <Meta /> and <Links />
+const intaBoot = `window.INTA = ${JSON.stringify({
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: { rootDomain: "YOURDOMAIN.com", company: "Nom de votre entreprise" },
+})};`;
+
+<head>
+  <script dangerouslySetInnerHTML={{ __html: intaBoot }} />
+  <script src="https://cdn.intastellar.eu/uc.js" />
+  <Meta />
+  <Links />
+</head>
+```
+
+```html
+<!-- Google Tag Manager: Custom HTML tag, trigger "Consent Initialization – All pages" -->
+<script>
+  window.INTA = {
+    policy_link: "https://YOURDOMAIN.com/privacy-policy",
+    settings: {
+      rootDomain: "YOURDOMAIN.com",
+      company: "Nom de votre entreprise",
+    },
+  };
+</script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
+```
+
+</CodeGroup>
 
 | Champ | Valeur |
 | --- | --- |

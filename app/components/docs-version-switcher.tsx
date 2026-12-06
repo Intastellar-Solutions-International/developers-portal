@@ -57,7 +57,7 @@ export function DocsVersionSwitcher({ product }: { product: string }) {
           const next = docHref(locale, product, slug, docTail || undefined);
           navigate(next);
         }}
-        className="rounded-md border border-line-strong bg-surface px-2 py-1.5 text-sm font-medium text-fg shadow-sm outline-none ring-brand focus:border-brand focus:ring-2 focus:ring-brand/30"
+        className="rounded-md border border-line-strong bg-surface px-2 py-1.5 text-sm font-medium text-fg shadow-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/60"
       >
         {versions.map((v) => (
           <option key={v.slug} value={v.slug}>

@@ -17,7 +17,7 @@ related:
 
 This guide is for partners who want visitors to sign in on **their own site** with an Intastellar account. You'll set up four things:
 
-1. An **API key** with your site's **sign-in domain**.
+1. An **API key** — it's your **client ID** — with your site's **sign-in domain**.
 2. Your **redirect / login URIs**.
 3. The **Sign in with Intastellar** button.
 4. **Token verification** on your server before you show or store any user data.
@@ -29,9 +29,9 @@ This guide is for partners who want visitors to sign in on **their own site** wi
 3. Set the **sign-in domain** to the hostname that shows the button, for example `shop.example.com` (no `https://`, no path).
 4. Optionally add an **HTTPS logo URL**. It's shown in the Intastellar sign-in window.
 
-Store the key on your **server** (for example in an environment variable). Never put it in client-side code or commit it to source control.
+**Your API key is your client ID.** You pass it to the sign-in button as `clientId`, so it's visible in your page's code — that's expected. Intastellar uses it to verify each sign-in request and to show your logo in the sign-in window, if you set one. If a key is misused, revoke it and create a new one.
 
-> **TODO (Felix):** clarify how the API key relates to the `clientId` used by the SDK, and whether the sign-in domain is enforced as an allowlist (requests from other hosts rejected) or only used for branding.
+> **TODO (Felix):** confirm whether sign-in requests from hosts other than the key's sign-in domain are rejected.
 
 ## 2. Register your redirect and login URIs
 
@@ -47,7 +47,7 @@ import { IntastellarButton } from "@intastellar/signin-sdk-react";
 export function SignIn() {
   return (
     <IntastellarButton
-      clientId="your-client-id"
+      clientId="inta_live_…" // your API key
       loginCallback={async (account) => {
         // Send the token to your server for verification (step 4) before trusting it.
       }}
@@ -85,6 +85,7 @@ Also check, on every request:
 | --- | --- |
 | Button | Renders on your sign-in domain; clicking opens the Intastellar popup. |
 | Branding | The popup shows your logo, if you set one on the key. |
+| Wrong key | With a revoked or mistyped key, sign-in doesn't complete. |
 | Callback | After sign-in, your page receives a token and sends it to your server. |
 | Verification | Your server's call to `/verify` succeeds, and only then is the user signed in. |
 | Bad token | Sending a modified token to your server results in **no** session. |

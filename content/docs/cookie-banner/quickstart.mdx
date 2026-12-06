@@ -31,6 +31,8 @@ No prior CMP experience required. If anything fails, use [Debugging](/docs/cooki
 
 Insert **immediately after** `<head>` (before stylesheets, GA, GTM container snippet, pixels, or other third-party scripts):
 
+<CodeGroup labels={["HTML", "Next.js", "Remix / React Router", "GTM"]}>
+
 ```html
 <script>
   window.INTA = {
@@ -43,6 +45,57 @@ Insert **immediately after** `<head>` (before stylesheets, GA, GTM container sni
 </script>
 <script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
+
+```tsx
+// app/layout.tsx (Next.js App Router)
+const intaConfig = {
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: { rootDomain: "YOURDOMAIN.com", company: "Your company name" },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `window.INTA = ${JSON.stringify(intaConfig)};` }} />
+        <script src="https://cdn.intastellar.eu/uc.js" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+```tsx
+// app/root.tsx (Remix / React Router) — inside Layout, before <Meta /> and <Links />
+const intaBoot = `window.INTA = ${JSON.stringify({
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: { rootDomain: "YOURDOMAIN.com", company: "Your company name" },
+})};`;
+
+<head>
+  <script dangerouslySetInnerHTML={{ __html: intaBoot }} />
+  <script src="https://cdn.intastellar.eu/uc.js" />
+  <Meta />
+  <Links />
+</head>
+```
+
+```html
+<!-- Google Tag Manager: Custom HTML tag, trigger "Consent Initialization – All pages" -->
+<script>
+  window.INTA = {
+    policy_link: "https://YOURDOMAIN.com/privacy-policy",
+    settings: {
+      rootDomain: "YOURDOMAIN.com",
+      company: "Your company name",
+    },
+  };
+</script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
+```
+
+</CodeGroup>
 
 | Field | What to put |
 | --- | --- |

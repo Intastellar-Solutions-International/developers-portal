@@ -11,7 +11,7 @@ Intastellar uses two kinds of credentials:
 
 | Credential | Where you get it | Used for |
 | --- | --- | --- |
-| **API key** | [Developer portal → API keys](/account/api-keys) | Identifying your site or backend to Intastellar |
+| **API key** (= client ID) | [Developer portal → API keys](/account/api-keys) | Identifying your site to Intastellar, for example as the `clientId` of Sign in with Intastellar |
 | **Access token** | Returned to your page after a visitor signs in with Intastellar Accounts | Calling Accounts endpoints on behalf of that visitor |
 
 ## API keys
@@ -22,11 +22,12 @@ API keys start with `inta_live_` followed by 64 hexadecimal characters:
 inta_live_3f6c…e91a
 ```
 
-- Create, label, and revoke keys under [API keys](/account/api-keys). Revoking a key stops it immediately.
-- Keep keys on your **server**. Never ship them in browser code, mobile apps, or public repositories.
-- Each key can carry an optional **sign-in domain** and **logo URL** used by Sign in with Intastellar ([Accounts for partner sites](/docs/accounts-sign-in/web/partner-sites)).
+- Create, label, and revoke keys under [API keys](/account/api-keys).
+- **Your API key is your client ID.** Sign in with Intastellar sends it as `clientId` (the `key` query parameter of the hosted sign-in), so it appears in browser code by design. Intastellar verifies sign-in requests with it.
+- Each key can carry an optional **sign-in domain** and **logo URL**; the logo is shown in the sign-in window ([Accounts for partner sites](/docs/accounts-sign-in/web/partner-sites)).
+- If a key is misused, revoke it and create a new one.
 
-> **TODO (Felix):** which product APIs accept an API key, and in which header (for example `Authorization: Bearer inta_live_…` or `X-Api-Key`)? The portal creates and stores keys, but the services that check them live outside this repository.
+> **TODO (Felix):** do any other product APIs accept the API key, and if so in which header (for example `Authorization: Bearer inta_live_…`)?
 
 ## Access tokens (Intastellar Accounts)
 

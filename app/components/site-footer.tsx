@@ -7,6 +7,7 @@ import { withLocalePrefix } from "~/lib/i18n/localized-path";
 import { useI18n } from "~/providers/i18n-provider";
 import { CORPORATE_LEGAL } from "~/lib/legal-links";
 import { requestOpenSearch } from "~/lib/search-overlay-context";
+import { ShortcutHint } from "~/components/shortcut-hint";
 
 const linkClass =
   "text-fg-muted transition-colors hover:text-accent";
@@ -88,9 +89,7 @@ export function SiteFooter() {
                   className={`${linkClass} text-left`}
                 >
                   {t("footer.searchDocs")}
-                  <kbd className="ml-2 rounded border border-line px-1 font-mono text-[10px] text-fg-faint" aria-hidden>
-                    ⌘K
-                  </kbd>
+                  <ShortcutHint className="ml-2 rounded border border-line px-1 font-mono text-[10px] text-fg-faint" />
                 </button>
               </li>
             </ul>

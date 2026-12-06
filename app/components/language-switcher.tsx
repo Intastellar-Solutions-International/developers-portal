@@ -10,7 +10,7 @@ import { useI18n } from "~/providers/i18n-provider";
 import { ChevronDownIcon } from "~/components/ui/icons";
 
 const triggerClass =
-  "inline-flex h-9 items-center gap-1 rounded-md border border-line bg-surface px-2 text-lg leading-none shadow-sm transition-colors hover:border-line-strong hover:bg-surface-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand";
+  "inline-flex h-9 items-center gap-1 rounded-md border border-line bg-surface px-2 text-lg leading-none shadow-sm transition-colors hover:border-line-strong hover:bg-surface-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent";
 
 const listClass =
   "absolute right-0 z-[100] mt-1 min-w-[8.5rem] rounded-md border border-line bg-surface py-1 shadow-lg";

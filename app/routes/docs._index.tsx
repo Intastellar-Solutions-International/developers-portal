@@ -11,6 +11,7 @@ import type { Locale } from "~/lib/i18n/locale";
 import { translatePath } from "~/lib/i18n/messages";
 import { useI18n } from "~/providers/i18n-provider";
 import { ChevronDownIcon, SearchIcon } from "~/components/ui/icons";
+import { ShortcutHint } from "~/components/shortcut-hint";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const locale = resolveLocaleFromRequest(request);
@@ -96,9 +97,7 @@ export default function DocsIndex() {
         >
           <SearchIcon className="text-fg-subtle" />
           {t("docs.hubSearchDocs")}
-          <kbd className="ml-1 hidden rounded border border-line-strong bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-fg-muted sm:inline">
-            ⌘K
-          </kbd>
+          <ShortcutHint className="ml-1 hidden rounded border border-line-strong bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-fg-muted sm:inline" />
         </button>
         <Link
           to={lp("/changelog")}

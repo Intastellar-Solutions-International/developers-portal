@@ -18,7 +18,7 @@ export function DocsSidebar({
   extraSections?: ExtraNavSection[];
 }) {
   return (
-    <aside className="hidden w-60 shrink-0 lg:block">
+    <aside className="hidden w-52 shrink-0 lg:block xl:w-60">
       <nav className="sticky top-20 max-h-[calc(100dvh-6rem)] space-y-6 overflow-y-auto overscroll-contain border-r border-line pb-8 pr-4 [scrollbar-width:thin]" aria-label="Documentation">
         <div className="flex justify-end">
           <DocsVersionSwitcher product={product} />

@@ -10,6 +10,7 @@ import { withLocalePrefix } from "~/lib/i18n/localized-path";
 import { requestOpenSearch } from "~/lib/search-overlay-context";
 import { useI18n } from "~/providers/i18n-provider";
 import type { HomeLoaderData } from "~/routes/home";
+import { ShortcutHint } from "~/components/shortcut-hint";
 
 type Tone = "sky" | "emerald" | "violet" | "amber";
 
@@ -205,9 +206,7 @@ export function Welcome({ data }: { data: HomeLoaderData }) {
               >
                 <SparkleIcon className="size-4 text-accent" />
                 {t("home.searchDocs")}
-                <kbd className="ml-1 hidden rounded border border-line bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-fg-subtle sm:inline">
-                  ⌘K
-                </kbd>
+                <ShortcutHint className="ml-1 hidden rounded border border-line bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-fg-subtle sm:inline" />
               </button>
             </div>
             <nav

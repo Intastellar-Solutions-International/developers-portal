@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef } from "react";
 import { Link } from "react-router";
 
+import { CodeGroup } from "~/components/code-group";
 import { LogoWall, ReadingPath } from "~/components/mdx-blocks";
 import { MdxPrettyCodeFigure } from "~/components/mdx-pretty-code-figure";
 import { useLocalizedHref } from "~/providers/i18n-provider";
@@ -19,6 +20,7 @@ export const mdxComponents = {
   figure: MdxPrettyCodeFigure,
   ReadingPath,
   LogoWall,
+  CodeGroup,
   /** Bordered, horizontally scrollable frame so wide tables never break the article column. */
   table: (props: ComponentPropsWithoutRef<"table">) => (
     <div className="docs-table-wrap">

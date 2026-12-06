@@ -20,10 +20,10 @@
   --fg-soft: #3f3f46;
   --fg-muted: #52525b;
   --fg-subtle: #6b6b73;
-  --fg-faint: #a1a1aa;
+  --fg-faint: #6f6f76;
 
   /* Gold brand, darkened for legible text on light surfaces. */
-  --accent: #8a6a24;
+  --accent: #846522;
   --accent-hover: #6f5418;
   --accent-soft: rgb(192 159 83 / 0.14);
 
@@ -43,7 +43,7 @@
   --fg-soft: #e4e4e7;
   --fg-muted: #a8a8b0;
   --fg-subtle: #8c8c95;
-  --fg-faint: #63636c;
+  --fg-faint: #83838a;
 
   --accent: #d6b66b;
   --accent-hover: #e6ca88;
@@ -101,7 +101,8 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-brand);
+  /* accent (not raw brand gold) keeps the focus ring above 3:1 against every surface */
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -137,7 +138,7 @@ body {
 }
 
 @utility field {
-  @apply w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg shadow-xs transition-[border-color,box-shadow] outline-none placeholder:text-fg-faint focus:border-brand focus:ring-3 focus:ring-brand/20;
+  @apply w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg shadow-xs transition-[border-color,box-shadow] outline-none placeholder:text-fg-faint focus:border-accent focus:ring-2 focus:ring-accent/60;
 }
 
 @utility eyebrow {
@@ -421,4 +422,9 @@ body {
 
 .dark .code-frame pre.shiki span {
   color: var(--shiki-dark);
+}
+
+/* Code variant tabs in MDX (CodeGroup): panels hold a normal code figure without its outer margin. */
+.code-group [role="tabpanel"] > .not-prose {
+  margin: 0;
 }

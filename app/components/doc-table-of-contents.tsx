@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useDocHeadings } from "~/hooks/use-doc-headings";
 import { useI18n } from "~/providers/i18n-provider";
 
-/** Collapsible in-page TOC for viewports below `xl` (sidebar is `lg`; TOC desktop is `xl`). */
+/** Collapsible in-page TOC for viewports below `lg`; the sticky desktop TOC takes over from `lg`. */
 export function DocTableOfContentsMobile() {
   const { t } = useI18n();
   const headings = useDocHeadings();
@@ -55,7 +55,7 @@ export function DocTableOfContentsMobile() {
   };
 
   return (
-    <div className="not-prose mb-6 xl:hidden">
+    <div className="not-prose mb-6 lg:hidden">
       <button
         type="button"
         className="flex w-full items-center justify-between rounded-lg border border-line bg-surface-muted px-4 py-3 text-left text-sm font-medium text-fg-soft"
@@ -142,7 +142,7 @@ export function DocTableOfContents() {
   };
 
   return (
-    <aside className="hidden w-54 shrink-0 xl:block">
+    <aside className="hidden w-44 shrink-0 lg:block xl:w-54">
       <nav className="sticky top-24 space-y-3" aria-label={t("docs.onThisPage")}>
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">
           {t("docs.onThisPage")}

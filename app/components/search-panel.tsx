@@ -124,7 +124,7 @@ export function SearchPanel({
           placeholder={t("search.placeholder")}
           autoComplete="off"
           spellCheck={false}
-          className="w-full rounded-lg border border-line-strong bg-surface px-4 py-3 text-fg shadow-sm outline-none ring-brand focus:border-brand focus:ring-2 focus:ring-brand/30"
+          className="w-full rounded-lg border border-line-strong bg-surface px-4 py-3 text-fg shadow-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/60"
         />
       </label>
       {documents.length === 0 ? (

@@ -23,6 +23,7 @@ import {
 import { ColorSchemeProvider } from "~/providers/color-scheme-provider";
 import { useI18n } from "~/providers/i18n-provider";
 import { CloseIcon, ExternalLinkIcon, MenuIcon, SearchIcon } from "~/components/ui/icons";
+import { ShortcutHint, useSearchShortcutLabel } from "~/components/shortcut-hint";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   [
@@ -112,6 +113,7 @@ function SiteHeaderInner({
   const menuTitleId = SITE_HEADER_MENU_PANEL_ID;
   const { authReady, configured, logout, users } = useIntastellarAuth();
   const { t, locale } = useI18n();
+  const searchShortcut = useSearchShortcutLabel();
   const lp = (path: string) => withLocalePrefix(path, locale);
   const rootLoaderData = useRouteLoaderData("root") as RootLoaderData | undefined;
   const portalAccount = rootLoaderData?.portalAccount ?? null;
@@ -209,22 +211,20 @@ function SiteHeaderInner({
           <button
             type="button"
             onClick={onOpenSearch}
-            title={t("nav.searchTitle")}
+            title={t("nav.searchTitle", { shortcut: searchShortcut })}
             className="mr-2 hidden h-9 w-52 items-center gap-2 rounded-lg border border-line bg-surface-muted/70 pl-2.5 pr-1.5 text-sm text-fg-subtle transition-colors hover:border-line-strong hover:text-fg-soft lg:inline-flex xl:w-60"
           >
             <SearchIcon className="size-4 shrink-0" />
             <span className="min-w-0 flex-1 truncate text-left">
               {t("nav.searchAria")}
             </span>
-            <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] font-medium text-fg-faint">
-              ⌘K
-            </kbd>
+            <ShortcutHint className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] font-medium text-fg-faint" />
           </button>
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label={t("nav.searchAria")}
-            title={t("nav.searchTitle")}
+            title={t("nav.searchTitle", { shortcut: searchShortcut })}
             className={`${headerIconBtnClass} lg:hidden`}
           >
             <SearchIcon className="size-5" />
