@@ -41,7 +41,7 @@ Direkt **nach** `<head>` einfügen (vor Stylesheets, GA, GTM-Container-Snippet, 
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
 
 | Feld | Eintrag |
@@ -70,7 +70,7 @@ Wenn Sie **GA4 oder Google Ads** nutzen und die CMP mit Ihrer Mess-ID **Google C
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
 
 Lassen Sie `gtagId` weg, bis Google-Tags existieren. Vollständige Konfiguration: [`window.INTA` (JSON Schema)](/docs/cookie-banner/javascript/inta-schema).
@@ -82,7 +82,7 @@ Lassen Sie `gtagId` weg, bis Google-Tags existieren. Vollständige Konfiguration
 | Prüfpunkt | Erwartung |
 | --- | --- |
 | **Banner** | Einwilligungs-UI erscheint (Banner oder Overlay, je nach Produkt). |
-| **Netzwerk** | `uc.js` lädt **früh** von `consents.cdn.intastellarsolutions.com`. |
+| **Netzwerk** | `uc.js` lädt **früh** von `cdn.intastellar.eu`. |
 | **Vor Akzeptieren** | Nicht notwendige Tags (GA4, Meta usw.) sollten sich **nicht** wie **voll eingewilligt** verhalten—genaues Muster hängt von GTM/`gtag` ab ([So funktioniert es](/docs/cookie-banner/how-it-works)). |
 | **Nach Akzeptieren** | An Einwilligung gebundene Tags dürfen feuern oder in normale / einwilligungsbewusste Modi wechseln (z. B. Google Consent Mode). |
 

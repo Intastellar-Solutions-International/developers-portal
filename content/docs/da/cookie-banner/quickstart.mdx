@@ -41,7 +41,7 @@ Indsæt **lige efter** `<head>` (før stylesheets, GA, GTM-container-snippet, pi
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
 
 | Felt | Værdi |
@@ -70,7 +70,7 @@ Hvis I bruger **GA4 eller Google Ads** og vil have CMP’en til at matche **Goog
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
 
 Udelad `gtagId`, indtil Google-tags findes. Fuld konfiguration: [`window.INTA` (JSON Schema)](/docs/cookie-banner/javascript/inta-schema).
@@ -82,7 +82,7 @@ Brug et **privat/inkognito-vindue**, så gamle samtykke-cookies ikke forstyrrer.
 | Tjekpunkt | Forventning |
 | --- | --- |
 | **Banner** | Samtykke-UI vises (banner eller overlay, afhængigt af produkt). |
-| **Netværk** | `uc.js` indlæses **tidligt** fra `consents.cdn.intastellarsolutions.com`. |
+| **Netværk** | `uc.js` indlæses **tidligt** fra `cdn.intastellar.eu`. |
 | **Før accept** | Ikke-nødvendige tags (GA4, Meta osv.) bør **ikke** opføre sig som **fuldt samtykket**—præcis mønster afhænger af GTM/`gtag` ([Sådan virker det](/docs/cookie-banner/how-it-works)). |
 | **Efter accept** | Samtykkeafhængige tags må affyre eller skifte til normale / samtykkebevidste tilstande (fx Google Consent Mode). |
 

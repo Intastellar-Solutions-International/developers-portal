@@ -25,7 +25,7 @@ Cada visita segue grosso modo esta sequência:
 
 1. **O HTML é analisado.** O conteúdo inicial de `<head>` executa em ordem.
 2. **`window.INTA` executa**—apenas configuração (URL da política, domínio, empresa, `gtagId` opcional, opções de UI). Não carrega rastreadores de terceiros.
-3. **`uc.js` carrega**—bootstrap da CMP de `consents.cdn.intastellarsolutions.com`. Deve rodar **antes** de análise, anúncios ou pixels que assumem consentimento.
+3. **`uc.js` carrega**—bootstrap da CMP de `cdn.intastellar.eu`. Deve rodar **antes** de análise, anúncios ou pixels que assumem consentimento.
 4. **Resto de `<head>` e body**—GTM, `gtag`, Meta, embeds, etc.
 
 Se a etapa 3 ocorre **depois** do GA4 ou de um pixel, cookies ou hits podem surgir **antes** da escolha do usuário—difícil de justificar sob regras tipo GDPR/LGPD e confuso em relatórios. Por isso o [Início rápido](/docs/cookie-banner/quickstart) exige o **topo do `<head>`**.

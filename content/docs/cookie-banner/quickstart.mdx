@@ -41,7 +41,7 @@ Insert **immediately after** `<head>` (before stylesheets, GA, GTM container sni
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
 
 | Field | What to put |
@@ -70,7 +70,7 @@ If you use **GA4 or Google Ads** and want the CMP to coordinate **Google Consent
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
 
 Skip `gtagId` until Google tags exist. Full config reference: [`window.INTA` (JSON Schema)](/docs/cookie-banner/javascript/inta-schema).
@@ -82,7 +82,7 @@ Use a **private/incognito** window so no old consent cookie interferes.
 | Check | What you should see |
 | --- | --- |
 | **Banner** | Consent UI appears (banner or overlay, per product settings). |
-| **Network** | `uc.js` loads **early** from `consents.cdn.intastellarsolutions.com`. |
+| **Network** | `uc.js` loads **early** from `cdn.intastellar.eu`. |
 | **Before accept** | Non-essential tags (GA4, Meta, etc.) should **not** behave as **fully consented**—exact network pattern depends on how you wired GTM/`gtag` ([How it works](/docs/cookie-banner/how-it-works)). |
 | **After accept** | Tags you tied to consent may fire or switch to normal / consent-aware modes (e.g. Google Consent Mode). |
 

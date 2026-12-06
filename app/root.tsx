@@ -205,7 +205,7 @@ export const links: Route.LinksFunction = () => [
     crossOrigin: "anonymous",
   },
   { rel: "preconnect", href: "https://www.intastellarsolutions.com" },
-  { rel: "preconnect", href: "https://consents.cdn.intastellarsolutions.com" },
+  { rel: "preconnect", href: "https://cdn.intastellar.eu" },
   { rel: "preconnect", href: "https://analytics.consentsmanagement.com" },
   { rel: "preconnect", href: "https://www.intastellar-consents.com" },
   { rel: "preconnect", href: "https://www.intastellaraccounts.com" },
@@ -416,7 +416,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         />
         {/* Intastellar Consents — must load before analytics tags so consent mode applies */}
         <script dangerouslySetInnerHTML={{ __html: intaConsentBootScript }} />
-        <script src="https://consents.cdn.intastellarsolutions.com/uc.js" />
+        <script src="https://cdn.intastellar.eu/uc.js" />
         {/* Intastellar Analytics tracker */}
         <script
           src="https://analytics.consentsmanagement.com/api/a"

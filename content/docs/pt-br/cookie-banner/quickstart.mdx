@@ -41,7 +41,7 @@ Cole **logo após** `<head>` (antes de folhas de estilo, GA, snippet do contêin
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
 
 | Campo | Valor |
@@ -70,7 +70,7 @@ Se você usa **GA4 ou Google Ads** e quer que a CMP alinhe o **Google Consent Mo
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
 
 Omita `gtagId` até existirem tags Google. Configuração completa: [`window.INTA` (JSON Schema)](/docs/cookie-banner/javascript/inta-schema).
@@ -82,7 +82,7 @@ Use uma **janela privada / anônima** para que cookies antigos de consentimento 
 | Ponto de verificação | Esperado |
 | --- | --- |
 | **Banner** | A UI de consentimento aparece (banner ou sobreposição, conforme o produto). |
-| **Rede** | `uc.js` carrega **cedo** de `consents.cdn.intastellarsolutions.com`. |
+| **Rede** | `uc.js` carrega **cedo** de `cdn.intastellar.eu`. |
 | **Antes de aceitar** | Tags não essenciais (GA4, Meta, etc.) **não** devem se comportar como **plenamente consentidas**—o padrão exato depende de GTM/`gtag` ([Como funciona](/docs/cookie-banner/how-it-works)). |
 | **Depois de aceitar** | Tags dependentes de consentimento podem disparar ou mudar para modos normais / conscientes de consentimento (ex.: Google Consent Mode). |
 

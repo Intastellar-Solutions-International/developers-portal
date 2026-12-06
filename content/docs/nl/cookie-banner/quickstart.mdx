@@ -41,7 +41,7 @@ Plak **direct na** `<head>` (vóór stylesheets, GA, GTM-containerfragment, pixe
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
 
 | Veld | Waarde |
@@ -70,7 +70,7 @@ Als u **GA4 of Google Ads** gebruikt en wilt dat de CMP **Google Consent Mode v2
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
 
 Laat `gtagId` weg totdat Google-tags bestaan. Volledige configuratie: [`window.INTA` (JSON-schema)](/docs/cookie-banner/javascript/inta-schema).
@@ -82,7 +82,7 @@ Gebruik een **privé/incognitovenster** zodat oude toestemmingscookies niet stor
 | Controlepunt | Verwachting |
 | --- | --- |
 | **Banner** | Toestemmings-UI verschijnt (banner of overlay, afhankelijk van product). |
-| **Netwerk** | `uc.js` laadt **vroeg** vanaf `consents.cdn.intastellarsolutions.com`. |
+| **Netwerk** | `uc.js` laadt **vroeg** vanaf `cdn.intastellar.eu`. |
 | **Vóór accepteren** | Niet-noodzakelijke tags (GA4, Meta, enz.) mogen zich **niet** gedragen als **volledig toegestaan**—exact patroon hangt af van GTM/`gtag` ([Hoe het werkt](/docs/cookie-banner/how-it-works)). |
 | **Na accepteren** | Aan toestemming gekoppelde tags mogen vuren of naar normale / toestemmingsbewuste modi schakelen (bijv. Google Consent Mode). |
 

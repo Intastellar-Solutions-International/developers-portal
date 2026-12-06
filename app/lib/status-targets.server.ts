@@ -43,7 +43,7 @@ const DEFAULT_TARGETS: StatusTarget[] = [
   {
     id: "consents-uc",
     name: "Consents CDN (uc.js)",
-    url: "https://consents.cdn.intastellarsolutions.com/uc.js",
+    url: "https://cdn.intastellar.eu/uc.js",
     method: "HEAD",
   },
   {

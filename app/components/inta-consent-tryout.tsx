@@ -4,7 +4,7 @@ import type { Locale } from "~/lib/i18n/locale";
 import { translatePath } from "~/lib/i18n/messages";
 import { useI18n, useLocalizedHref } from "~/providers/i18n-provider";
 
-const UC_SCRIPT_SRC = "https://consents.cdn.intastellarsolutions.com/uc.js";
+const UC_SCRIPT_SRC = "https://cdn.intastellar.eu/uc.js";
 
 const PREVIEW_MSG_SOURCE = "inta-consent-preview" as const;
 

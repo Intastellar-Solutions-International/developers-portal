@@ -41,7 +41,7 @@ Collez **juste après** `<head>` (avant les feuilles de style, GA, l’extrait d
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
 
 | Champ | Valeur |
@@ -70,7 +70,7 @@ Si vous utilisez **GA4 ou Google Ads** et souhaitez que la CMP aligne **Google C
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
 
 Omettez `gtagId` tant qu’il n’y a pas de balises Google. Configuration complète : [`window.INTA` (schéma JSON)](/docs/cookie-banner/javascript/inta-schema).
@@ -82,7 +82,7 @@ Utilisez une **fenêtre privée / navigation privée** pour éviter les anciens 
 | Point à vérifier | Attendu |
 | --- | --- |
 | **Bannière** | L’UI de consentement s’affiche (bannière ou overlay selon le produit). |
-| **Réseau** | `uc.js` se charge **tôt** depuis `consents.cdn.intastellarsolutions.com`. |
+| **Réseau** | `uc.js` se charge **tôt** depuis `cdn.intastellar.eu`. |
 | **Avant acceptation** | Les balises non nécessaires (GA4, Meta, etc.) ne doivent **pas** se comporter comme **pleinement consenties**—le détail dépend de GTM / `gtag` ([Fonctionnement](/docs/cookie-banner/how-it-works)). |
 | **Après acceptation** | Les balises liées au consentement peuvent se déclencher ou passer en modes normaux / sensibles au consentement (ex. Google Consent Mode). |
 

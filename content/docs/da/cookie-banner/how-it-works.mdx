@@ -25,7 +25,7 @@ Hvert besøg følger grovt denne sekvens:
 
 1. **HTML parses.** Tidligt `<head>`-indhold kører i rækkefølge.
 2. **`window.INTA` kører**—kun konfiguration (policy-URL, domæne, firma, valgfrit `gtagId`, UI-indstillinger). Indlæser ingen tredjepartssporing.
-3. **`uc.js` indlæses**—CMP-bootstrap fra `consents.cdn.intastellarsolutions.com`. Bør køre **før** analyse, annoncer eller pixels, der kræver samtykke.
+3. **`uc.js` indlæses**—CMP-bootstrap fra `cdn.intastellar.eu`. Bør køre **før** analyse, annoncer eller pixels, der kræver samtykke.
 4. **Resten af `<head>` og body**—GTM, `gtag`, Meta, embeds osv.
 
 Kører trin 3 **efter** GA4 eller en pixel, kan cookies eller hits opstå **før** brugerens valg—svært at retfærdiggøre under GDPR-lignende regler og forvirrende i rapporter. Derfor kræver [Hurtigstart](/docs/cookie-banner/quickstart) **toppen af `<head>`**.
