@@ -11,6 +11,7 @@ import { DocSaveProfileHeaderIcon } from "~/components/doc-save-profile-header-i
 import { GitHubSignInCta } from "~/components/github-sign-in-cta";
 import { writeDocPendingBookmark } from "~/lib/doc-pending-bookmark";
 import { useI18n } from "~/providers/i18n-provider";
+import { CheckIcon } from "~/components/ui/icons";
 
 export type { BookmarkActionData, DocProfileSaveVariant } from "~/components/doc-bookmark-types";
 
@@ -114,7 +115,7 @@ export function DocSaveBookmarkHeader({
   }
 
   const btnClass =
-    "rounded-lg p-2 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-brand dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-brand";
+    "rounded-lg p-2 text-fg-subtle transition-colors hover:bg-subtle hover:text-accent";
 
   return (
     <>
@@ -138,17 +139,17 @@ export function DocSaveBookmarkHeader({
             role="dialog"
             aria-modal="true"
             aria-labelledby="doc-save-modal-title"
-            className="w-full max-w-lg rounded-xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-600 dark:bg-zinc-800"
+            className="w-full max-w-lg card p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h2
               id="doc-save-modal-title"
-              className="text-lg font-medium text-zinc-900 dark:text-zinc-50"
+              className="text-lg font-medium text-fg"
             >
               {t("docs.saveLoginModalTitle")}
             </h2>
             {message ? (
-              <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
+              <p className="mt-3 text-sm text-fg-muted">
                 {message}
               </p>
             ) : null}
@@ -169,7 +170,7 @@ export function DocSaveBookmarkHeader({
                     stashPendingBookmark();
                     void onSignInPopup();
                   }}
-                  className="rounded-lg border border-zinc-200 dark:border-zinc-700 flex items-center gap-2 cursor-pointer px-5 py-2.5 text-sm font-semibold dark:text-zinc-50 text-zinc-900 shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 hover:border-zinc-400 hover:bg-zinc-50 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
+                  className="rounded-lg border border-line flex items-center gap-2 cursor-pointer px-5 py-2.5 text-sm font-semibold text-fg shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 hover:border-line-strong hover:bg-surface-muted"
                 >
                   <img
                     src="https://www.intastellarsolutions.com/assets/logos/intastellar-new-planet.svg"
@@ -231,7 +232,7 @@ export function DocSaveToProfile({
   const titleField = (title ?? "").slice(0, 200);
 
   return (
-    <div className="not-prose mt-10 rounded-lg border border-zinc-200 bg-zinc-50/80 px-4 py-3 dark:border-zinc-600 dark:bg-zinc-900/40">
+    <div className="not-prose card mt-12 px-5 py-4">
       {fetcher.data?.ok === false ? (
         <p
           className="mb-3 text-sm text-red-600 dark:text-red-400"
@@ -241,8 +242,9 @@ export function DocSaveToProfile({
         </p>
       ) : null}
       {saved ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="flex items-center gap-2 text-sm text-fg-muted">
+            <CheckIcon className="shrink-0 text-emerald-600 dark:text-emerald-400" />
             {t("docs.onYourProfile")}
           </p>
           <fetcher.Form method="post" action={profileFormAction} className="inline">
@@ -251,21 +253,21 @@ export function DocSaveToProfile({
             <button
               type="submit"
               disabled={pending}
-              className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 shadow-sm hover:border-brand/40 hover:text-brand disabled:opacity-60 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-brand/40"
+              className="btn-secondary px-3 py-1.5 font-medium text-fg-soft"
             >
               {t("docs.removeFromProfile")}
             </button>
           </fetcher.Form>
         </div>
       ) : (
-        <fetcher.Form method="post" action={profileFormAction} className="flex flex-wrap items-center gap-3">
+        <fetcher.Form method="post" action={profileFormAction} className="flex flex-wrap items-center justify-between gap-3">
           <input type="hidden" name="intent" value="saveDoc" />
           <input type="hidden" name="path" value={canonicalPath} />
           <input type="hidden" name="title" value={titleField} />
           <button
             type="submit"
             disabled={pending}
-            className="rounded-md bg-brand px-3 py-1.5 text-sm font-semibold text-brand-foreground shadow-sm hover:bg-brand-hover disabled:opacity-60"
+            className="btn-primary rounded-md px-3 py-1.5"
           >
             {t("docs.saveToProfile")}
           </button>

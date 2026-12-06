@@ -21,7 +21,7 @@ export function StatusMonitorTimeline({
 }: Props) {
   if (points.length === 0) {
     return (
-      <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-500">
+      <p className="mt-2 text-xs text-fg-subtle">
         {copy.timelineNoHistory}
       </p>
     );
@@ -108,7 +108,7 @@ export function StatusMonitorTimeline({
 
   return (
     <div className="mt-3">
-      <p className="mb-1 text-[0.65rem] font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+      <p className="mb-1 text-[0.65rem] font-medium uppercase tracking-wide text-fg-faint">
         {liveSingleCheck
           ? copy.timelineCurrentCheckDev
           : interpolate(copy.timelineRecentChecks, {
@@ -138,10 +138,10 @@ export function StatusMonitorTimeline({
       </div>
       {!liveSingleCheck && issueShow.length > 0 ? (
         <div className="mt-2 w-full">
-          <p className="text-[0.65rem] font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+          <p className="text-[0.65rem] font-medium uppercase tracking-wide text-fg-faint">
             {copy.timelineIssueListIntro}
           </p>
-          <ul className="mt-1 space-y-0.5 text-xs text-zinc-600 dark:text-zinc-400">
+          <ul className="mt-1 space-y-0.5 text-xs text-fg-muted">
             {issueShow.map((p, idx) => (
               <li key={`${p.checkedAt}-${idx}`}>
                 <time
@@ -150,7 +150,7 @@ export function StatusMonitorTimeline({
                 >
                   {p.checkedAtLabel}
                 </time>
-                <span className="text-zinc-500 dark:text-zinc-500">
+                <span className="text-fg-subtle">
                   {" "}
                   — {issueKindLabel(p.segmentKind)}
                 </span>
@@ -158,7 +158,7 @@ export function StatusMonitorTimeline({
             ))}
           </ul>
           {issueMore > 0 ? (
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-500">
+            <p className="mt-1 text-xs text-fg-subtle">
               {interpolate(copy.timelineIssueMore, { n: issueMore })}
             </p>
           ) : null}

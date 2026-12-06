@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef } from "react";
 import { Link } from "react-router";
 
+import { LogoWall, ReadingPath } from "~/components/mdx-blocks";
 import { MdxPrettyCodeFigure } from "~/components/mdx-pretty-code-figure";
 import { useLocalizedHref } from "~/providers/i18n-provider";
 
@@ -16,6 +17,14 @@ function MdxInternalLink(props: ComponentPropsWithoutRef<"a">) {
 
 export const mdxComponents = {
   figure: MdxPrettyCodeFigure,
+  ReadingPath,
+  LogoWall,
+  /** Bordered, horizontally scrollable frame so wide tables never break the article column. */
+  table: (props: ComponentPropsWithoutRef<"table">) => (
+    <div className="docs-table-wrap">
+      <table {...props} />
+    </div>
+  ),
   a: (props: ComponentPropsWithoutRef<"a">) => {
     const { href, children, ...rest } = props;
     if (href?.startsWith("/")) {

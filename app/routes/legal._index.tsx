@@ -18,19 +18,19 @@ export function meta({ matches, location }: Route.MetaArgs) {
 }
 
 const ext =
-  "text-brand hover:text-brand-hover underline-offset-2 hover:underline";
+  "text-accent hover:text-accent-hover underline-offset-2 hover:underline";
 
 export default function LegalIndex() {
   const privacy = useLocalizedHref("/legal/privacy");
   const terms = useLocalizedHref("/legal/terms");
   return (
-    <div className="space-y-10 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+    <div className="space-y-10 text-sm leading-relaxed text-fg-soft">
       <section>
-        <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+        <h2 className="text-lg font-semibold text-fg">
           About these pages
         </h2>
         <p className="mt-2">
-          <strong className="font-medium text-zinc-800 dark:text-zinc-200">
+          <strong className="font-medium text-fg-soft">
             inta.dev
           </strong>{" "}
           is the developer portal for Intastellar products (documentation, search,
@@ -41,10 +41,10 @@ export default function LegalIndex() {
         </p>
       </section>
       <section>
-        <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+        <h2 className="text-lg font-semibold text-fg">
           inta.dev
         </h2>
-        <ul className="mt-4 list-inside list-disc space-y-2 marker:text-brand">
+        <ul className="mt-4 list-inside list-disc space-y-2 marker:text-accent">
           <li>
             <Link to={privacy} className={ext}>
               Privacy policy
@@ -61,10 +61,10 @@ export default function LegalIndex() {
         </ul>
       </section>
       <section>
-        <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+        <h2 className="text-lg font-semibold text-fg">
           Intastellar Solutions (corporate)
         </h2>
-        <ul className="mt-4 list-inside list-disc space-y-2 marker:text-brand">
+        <ul className="mt-4 list-inside list-disc space-y-2 marker:text-accent">
           <li>
             <a
               href={CORPORATE_LEGAL.dpa}

@@ -351,9 +351,9 @@ export function IntaConsentTryout({
 
   return (
     <div className="not-prose mt-8 space-y-6">
-      <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+      <p className="text-sm leading-relaxed text-fg-muted">
         {t("intaTryout.introBeforePrivacy")}
-        <a className="text-brand underline-offset-2 hover:underline" href={hrefPrivacy}>
+        <a className="text-accent underline-offset-2 hover:underline" href={hrefPrivacy}>
           {t("intaTryout.privacyPage")}
         </a>
         {t("intaTryout.introAfterPrivacy")}
@@ -373,7 +373,7 @@ export function IntaConsentTryout({
             <code className="rounded bg-emerald-100/80 px-0.5 dark:bg-emerald-900/60">uc.js</code>
             {t("intaTryout.minimumSetupLeadAfterUc")}
           </p>
-          <pre className="mt-3 max-h-48 overflow-auto rounded-lg border border-emerald-200/70 bg-white/90 p-3 text-[11px] leading-relaxed text-zinc-800 shadow-inner dark:border-emerald-800/50 dark:bg-zinc-950 dark:text-zinc-200">
+          <pre className="mt-3 max-h-48 overflow-auto rounded-lg border border-emerald-200/70 bg-surface/90 p-3 text-[11px] leading-relaxed text-fg-soft shadow-inner dark:border-emerald-800/50">
             {MINIMUM_SETUP_SNIPPET}
           </pre>
           <button
@@ -385,22 +385,22 @@ export function IntaConsentTryout({
           </button>
         </div>
 
-        <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-900/50">
-          <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+        <div className="rounded-xl border border-line bg-surface-muted p-4">
+          <h3 className="text-sm font-semibold text-fg">
             {t("intaTryout.whatNextTitle")}
           </h3>
-          <ol className="mt-2 list-decimal space-y-2 pl-4 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
+          <ol className="mt-2 list-decimal space-y-2 pl-4 text-xs leading-relaxed text-fg-soft">
             <li>{t("intaTryout.whatNextStep1")}</li>
             <li>{t("intaTryout.whatNextStep2")}</li>
             <li>{t("intaTryout.whatNextStep3")}</li>
             <li>{t("intaTryout.whatNextStep4")}</li>
             <li>
               {t("intaTryout.whatNextStep5Before")}
-              <a className="text-brand underline-offset-2 hover:underline" href={hrefQuickstart}>
+              <a className="text-accent underline-offset-2 hover:underline" href={hrefQuickstart}>
                 {t("intaTryout.docLinkQuickstart")}
               </a>
               {t("intaTryout.whatNextStep5Between")}
-              <a className="text-brand underline-offset-2 hover:underline" href={hrefEvents}>
+              <a className="text-accent underline-offset-2 hover:underline" href={hrefEvents}>
                 {t("intaTryout.docLinkEventsApi")}
               </a>
               {t("intaTryout.whatNextStep5After")}
@@ -415,7 +415,7 @@ export function IntaConsentTryout({
             <div className="flex min-w-0 flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <label
-                  className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+                  className="text-xs font-semibold uppercase tracking-wide text-fg-subtle"
                   htmlFor="inta-json-editor"
                 >
                   {t("intaTryout.editorLabel")}
@@ -424,14 +424,14 @@ export function IntaConsentTryout({
                   <button
                     type="button"
                     onClick={handleFormat}
-                    className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                    className="rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-soft shadow-sm hover:bg-surface-muted"
                   >
                     {t("intaTryout.format")}
                   </button>
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                    className="rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-soft shadow-sm hover:bg-surface-muted"
                   >
                     {t("intaTryout.reset")}
                   </button>
@@ -450,7 +450,7 @@ export function IntaConsentTryout({
                 spellCheck={false}
                 value={jsonText}
                 onChange={(e) => setJsonText(e.target.value)}
-                className="min-h-[280px] w-full resize-y rounded-xl border border-zinc-300 bg-zinc-50 p-4 font-mono text-xs leading-relaxed text-zinc-900 shadow-inner focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100"
+                className="min-h-[280px] w-full resize-y rounded-xl border border-line-strong bg-surface-muted p-4 font-mono text-xs leading-relaxed text-fg shadow-inner focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
               />
               {parseError ? (
                 <p
@@ -464,22 +464,22 @@ export function IntaConsentTryout({
             </div>
 
             <aside
-              className="rounded-xl border border-zinc-200 bg-white p-3 shadow-sm dark:border-zinc-700 dark:bg-zinc-950/80"
+              className="card p-3"
               aria-label={t("intaTryout.fieldReferenceAria")}
             >
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">
                 {t("intaTryout.fieldReferenceTitle")}
               </h3>
               <dl className="mt-2 max-h-[min(420px,50vh)] space-y-2.5 overflow-y-auto pr-1 text-[11px] leading-snug">
                 {fieldHelpRows.map(({ path, hint }) => (
                   <div key={path}>
-                    <dt className="font-mono text-zinc-800 dark:text-zinc-200">{path}</dt>
-                    <dd className="mt-0.5 text-zinc-600 dark:text-zinc-400">{hint}</dd>
+                    <dt className="font-mono text-fg-soft">{path}</dt>
+                    <dd className="mt-0.5 text-fg-muted">{hint}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="mt-2 border-t border-zinc-100 pt-2 text-[10px] text-zinc-500 dark:border-zinc-800 dark:text-zinc-500">
-                <a className="text-brand underline-offset-2 hover:underline" href={hrefSchema}>
+              <p className="mt-2 border-t border-line pt-2 text-[10px] text-fg-subtle">
+                <a className="text-accent underline-offset-2 hover:underline" href={hrefSchema}>
                   {t("intaTryout.fullSchema")}
                 </a>{" "}
                 {t("intaTryout.fullSchemaExtra")}
@@ -487,15 +487,15 @@ export function IntaConsentTryout({
             </aside>
           </div>
 
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="text-xs text-fg-subtle">
             {t("intaTryout.pasteFooterBefore")}
-            <a className="text-brand underline-offset-2 hover:underline" href={hrefQuickstart}>
+            <a className="text-accent underline-offset-2 hover:underline" href={hrefQuickstart}>
               {t("intaTryout.quickstartLink")}
             </a>
             {t("intaTryout.pasteFooterAfter")}
           </p>
 
-          <div className="rounded-xl border border-zinc-300 bg-zinc-900 text-zinc-100 shadow-md dark:border-zinc-600">
+          <div className="rounded-xl border border-line-strong bg-zinc-900 text-zinc-100 shadow-md">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-700 px-3 py-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
                 {t("intaTryout.debugConsoleTitle")}
@@ -534,24 +534,24 @@ export function IntaConsentTryout({
 
         <div className="order-2 flex min-w-0 flex-col gap-2 lg:order-1">
           <div className="flex flex-wrap items-end justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            <span className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">
               {t("intaTryout.bannerPreview")}
             </span>
-            <span className="hidden text-[11px] text-zinc-500 lg:inline dark:text-zinc-400">
+            <span className="hidden text-[11px] text-fg-subtle lg:inline">
               {t("intaTryout.wideFrameHint")}
             </span>
           </div>
-          <div className="overflow-x-auto rounded-xl border border-zinc-300 bg-zinc-200/80 shadow-md dark:border-zinc-600 dark:bg-zinc-950/80">
+          <div className="overflow-x-auto rounded-xl border border-line-strong bg-zinc-200/80 shadow-md dark:bg-zinc-950/80">
             {showPreview && iframeSrcDoc ? (
               <iframe
                 ref={iframeRef}
                 title={t("intaTryout.iframeBannerPreviewTitle")}
-                className="block h-[min(560px,72vh)] w-full border-0 bg-zinc-100 dark:bg-zinc-950 lg:min-w-[1280px]"
+                className="block h-[min(560px,72vh)] w-full border-0 bg-surface-muted lg:min-w-[1280px]"
                 sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin"
                 srcDoc={iframeSrcDoc}
               />
             ) : (
-              <div className="flex h-[min(560px,72vh)] w-full items-center justify-center bg-zinc-100 px-4 text-center text-sm text-zinc-500 lg:min-w-[1280px] dark:bg-zinc-950 dark:text-zinc-400">
+              <div className="flex h-[min(560px,72vh)] w-full items-center justify-center bg-surface-muted px-4 text-center text-sm text-fg-subtle lg:min-w-[1280px]">
                 {jsonInvalid ? t("intaTryout.fixJsonPreview") : t("intaTryout.loadingPreview")}
               </div>
             )}

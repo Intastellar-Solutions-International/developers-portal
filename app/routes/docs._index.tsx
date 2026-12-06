@@ -9,6 +9,7 @@ import { requestOpenSearch } from "~/lib/search-overlay-context";
 import { buildDocsHubMeta, resolveMetaLocale } from "~/lib/seo";
 import { translatePath } from "~/lib/i18n/messages";
 import { useI18n } from "~/providers/i18n-provider";
+import { SearchIcon } from "~/components/ui/icons";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const locale = resolveLocaleFromRequest(request);
@@ -28,26 +29,6 @@ export function meta({ data, loaderData, location, matches }: Route.MetaArgs) {
     ];
   }
   return buildDocsHubMeta(location.pathname, payload.locale);
-}
-
-function SearchIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <circle cx="11" cy="11" r="8" />
-      <path d="m21 21-4.3-4.3" />
-    </svg>
-  );
 }
 
 export default function DocsIndex() {
@@ -103,18 +84,18 @@ export default function DocsIndex() {
 
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand">
+      <p className="text-xs font-semibold uppercase tracking-wide text-accent">
         {t("docs.hubEyebrow")}
       </p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
         {t("docs.hubHeading")}
       </h1>
-      <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+      <p className="mt-4 max-w-2xl text-base leading-relaxed text-fg-muted">
         {t("docs.hubLead")}
       </p>
-      <p className="mt-3 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="mt-3 max-w-2xl text-sm text-fg-subtle">
         {t("docs.hubVersionNote")}{" "}
-        <code className="rounded bg-zinc-100 px-1 py-0.5 font-mono text-xs text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
+        <code className="rounded bg-subtle px-1 py-0.5 font-mono text-xs text-fg-soft">
           /v1/
         </code>
       </p>
@@ -123,23 +104,23 @@ export default function DocsIndex() {
         <button
           type="button"
           onClick={() => requestOpenSearch()}
-          className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-900 shadow-sm transition-colors hover:border-brand/50 hover:text-brand dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-brand/45"
+          className="btn-secondary px-4 py-2.5 font-medium"
         >
-          <SearchIcon className="text-zinc-500 dark:text-zinc-400" />
+          <SearchIcon className="text-fg-subtle" />
           {t("docs.hubSearchDocs")}
-          <kbd className="ml-1 hidden rounded border border-zinc-300 bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 sm:inline dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
+          <kbd className="ml-1 hidden rounded border border-line-strong bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-fg-muted sm:inline">
             ⌘K
           </kbd>
         </button>
         <Link
           to={lp("/changelog")}
-          className="rounded-lg border border-transparent px-4 py-2.5 text-sm font-medium text-zinc-600 transition-colors hover:border-zinc-200 hover:bg-zinc-50 hover:text-brand dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800/80 dark:hover:text-brand"
+          className="rounded-lg border border-transparent px-4 py-2.5 text-sm font-medium text-fg-muted transition-colors hover:border-line hover:bg-surface-muted hover:text-accent"
         >
           {t("docs.hubChangelog")}
         </Link>
         <Link
           to={lp("/account/api-keys")}
-          className="rounded-lg border border-transparent px-4 py-2.5 text-sm font-medium text-zinc-600 transition-colors hover:border-zinc-200 hover:bg-zinc-50 hover:text-brand dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800/80 dark:hover:text-brand"
+          className="rounded-lg border border-transparent px-4 py-2.5 text-sm font-medium text-fg-muted transition-colors hover:border-line hover:bg-surface-muted hover:text-accent"
         >
           {t("docs.hubApiKeys")}
         </Link>
@@ -148,11 +129,11 @@ export default function DocsIndex() {
       <section className="mt-14" aria-labelledby="docs-quick-start">
         <h2
           id="docs-quick-start"
-          className="text-lg font-semibold text-zinc-900 dark:text-zinc-50"
+          className="text-lg font-semibold text-fg"
         >
           {t("docs.popularGuides")}
         </h2>
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="mt-1 text-sm text-fg-subtle">
           {t("docs.popularGuidesHint")}
         </p>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -160,12 +141,12 @@ export default function DocsIndex() {
             <li key={item.href}>
               <Link
                 to={item.href}
-                className="block rounded-xl border border-zinc-200 bg-zinc-50/80 p-4 transition-all hover:border-brand/50 hover:bg-white hover:shadow-sm dark:border-zinc-700 dark:bg-zinc-800/40 dark:hover:border-brand/45 dark:hover:bg-zinc-800"
+                className="card-interactive block h-full p-4"
               >
-                <span className="font-medium text-zinc-900 dark:text-zinc-50">
+                <span className="font-medium text-fg">
                   {t(item.labelKey)}
                 </span>
-                <span className="mt-1 block text-sm text-zinc-500 dark:text-zinc-400">
+                <span className="mt-1 block text-sm text-fg-subtle">
                   {t(item.hintKey)}
                 </span>
               </Link>
@@ -177,11 +158,11 @@ export default function DocsIndex() {
       <section className="mt-14" aria-labelledby="docs-products">
         <h2
           id="docs-products"
-          className="text-lg font-semibold text-zinc-900 dark:text-zinc-50"
+          className="text-lg font-semibold text-fg"
         >
           {t("docs.allProducts")}
         </h2>
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="mt-1 text-sm text-fg-subtle">
           {t("docs.allProductsHint")}
         </p>
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -189,13 +170,13 @@ export default function DocsIndex() {
             <li key={p.slug}>
               <Link
                 to={docHref(locale, p.slug, getDefaultVersionSlug(p.slug))}
-                className="block rounded-xl border border-zinc-200 bg-white p-5 shadow-sm transition-all hover:border-brand/50 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800 dark:hover:border-brand/45"
+                className="card-interactive block h-full p-5"
               >
-                <h3 className="text-lg font-medium text-zinc-900 dark:text-zinc-50">
+                <h3 className="text-lg font-semibold tracking-tight text-fg">
                   {p.title}
                 </h3>
                 {p.cardSummary ? (
-                  <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                  <p className="mt-2 text-sm text-fg-muted">
                     {p.cardSummary}
                   </p>
                 ) : null}

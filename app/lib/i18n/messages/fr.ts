@@ -205,16 +205,6 @@ export const fr: MessageTree = {
     preview: "aperçu",
     demoCompany: "Acme Demo",
   },
-  legacy: {
-    line1Strong: "Anciennement developers.intastellarsolutions.com",
-    line1Mid: " — la documentation et les outils développeur sont maintenant sur ",
-    line1Brand: "inta.dev",
-    line1AfterBrand: ".",
-    line2Before: "L’ancien site mettait l’accent sur les ",
-    badge: "comptes développeur",
-    line2After:
-      " uniquement — aucune facturation ni produit payant n’y était proposé.",
-  },
   a11y: {
     colorTheme: "Thème de couleur",
     lightTheme: "Thème clair",
@@ -263,6 +253,9 @@ export const fr: MessageTree = {
     copied: "Copié",
     copyFailed: "Échec",
     onThisPage: "Sur cette page",
+    previous: "Précédent",
+    next: "Suivant",
+    lastUpdated: "Dernière mise à jour",
     docPageFallbackDescription:
       "{{title}} — Documentation développeur Intastellar sur inta.dev.",
     saveToProfile: "Enregistrer dans le profil",
@@ -359,6 +352,12 @@ export const fr: MessageTree = {
     loginLegalPrivacyLabel: "Politique de confidentialité",
     loginLegalSuffix: ".",
     loginGitHubSignIn: "Continuer avec GitHub",
+    loginPanelEyebrow: "Intastellar Developers",
+    loginPanelTitle: "Un seul compte pour tous les outils Intastellar",
+    loginFeatureKeys: "Créez et gérez les clés API de vos sites",
+    loginFeatureSaved: "Enregistrez des docs sur votre profil et reprenez là où vous vous êtes arrêté",
+    loginFeatureLinked: "Connexion avec Intastellar ou GitHub — le même compte portail",
+    loginDivider: "ou",
     loginGitHubHint:
       "Même compte portail et docs enregistrés qu’avec Intastellar après autorisation GitHub.",
     loginGitHubErrorDisabled:

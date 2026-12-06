@@ -205,16 +205,6 @@ export const ptBr: MessageTree = {
     preview: "pré-visualização",
     demoCompany: "Acme Demo",
   },
-  legacy: {
-    line1Strong: "Antes developers.intastellarsolutions.com",
-    line1Mid: " — a documentação e as ferramentas para desenvolvedores estão agora aqui em ",
-    line1Brand: "inta.dev",
-    line1AfterBrand: ".",
-    line2Before: "O site antigo tinha foco apenas em ",
-    badge: "contas de desenvolvedor",
-    line2After:
-      " — não havia cobrança nem produtos pagos por lá.",
-  },
   a11y: {
     colorTheme: "Tema de cores",
     lightTheme: "Tema claro",
@@ -263,6 +253,9 @@ export const ptBr: MessageTree = {
     copied: "Copiado",
     copyFailed: "Falhou",
     onThisPage: "Nesta página",
+    previous: "Anterior",
+    next: "Próximo",
+    lastUpdated: "Última atualização",
     docPageFallbackDescription:
       "{{title}} — Documentação para desenvolvedores Intastellar no inta.dev.",
     saveToProfile: "Salvar no perfil",
@@ -358,6 +351,12 @@ export const ptBr: MessageTree = {
     loginLegalPrivacyLabel: "Política de privacidade",
     loginLegalSuffix: ".",
     loginGitHubSignIn: "Continuar com GitHub",
+    loginPanelEyebrow: "Intastellar Developers",
+    loginPanelTitle: "Uma conta para todas as ferramentas Intastellar",
+    loginFeatureKeys: "Crie e gerencie chaves de API para seus sites",
+    loginFeatureSaved: "Salve docs no seu perfil e continue de onde parou",
+    loginFeatureLinked: "Entre com Intastellar ou GitHub — a mesma conta do portal",
+    loginDivider: "ou",
     loginGitHubHint:
       "Mesma conta do portal e documentos salvos que com Intastellar após autorizar no GitHub.",
     loginGitHubErrorDisabled:

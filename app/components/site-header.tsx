@@ -22,34 +22,35 @@ import {
 } from "~/providers/intastellar-auth-provider";
 import { ColorSchemeProvider } from "~/providers/color-scheme-provider";
 import { useI18n } from "~/providers/i18n-provider";
+import { CloseIcon, ExternalLinkIcon, MenuIcon, SearchIcon } from "~/components/ui/icons";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   [
     "rounded-md px-3 py-2 text-sm font-medium transition-colors",
     isActive
-      ? "bg-brand/15 text-brand dark:bg-brand/20"
-      : "text-zinc-600 hover:bg-zinc-100 hover:text-brand dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-brand",
+      ? "bg-accent-soft text-accent"
+      : "text-fg-muted hover:bg-subtle hover:text-accent",
   ].join(" ");
 
 const mobileNavLinkClass = ({ isActive }: { isActive: boolean }) =>
   [
     "flex w-full items-center rounded-lg px-4 py-3 text-base font-medium transition-colors",
     isActive
-      ? "bg-brand/15 text-brand dark:bg-brand/20"
-      : "text-zinc-700 hover:bg-zinc-100 hover:text-brand dark:text-zinc-200 dark:hover:bg-white/10 dark:hover:text-brand",
+      ? "bg-accent-soft text-accent"
+      : "text-fg-soft hover:bg-subtle hover:text-accent",
   ].join(" ");
 
 const headerBtnClass =
-  "rounded-md px-3 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-brand disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-brand";
+  "rounded-md px-3 py-2 text-sm font-medium text-fg-muted transition-colors hover:bg-subtle hover:text-accent disabled:cursor-not-allowed disabled:opacity-50";
 
 const mobileHeaderBtnClass =
-  "flex w-full items-center justify-center rounded-lg px-4 py-3 text-base font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-brand disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-200 dark:hover:bg-white/10 dark:hover:text-brand";
+  "flex w-full items-center justify-center rounded-lg px-4 py-3 text-base font-medium text-fg-soft transition-colors hover:bg-subtle hover:text-accent disabled:cursor-not-allowed disabled:opacity-50";
 
 /** Fixed id so `aria-controls` matches SSR without `useId` (avoids hook-order drift vs auth bootstrap). */
 const SITE_HEADER_MENU_PANEL_ID = "inta-site-header-menu";
 
 const headerIconBtnClass =
-  "rounded-md p-2.5 text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-brand dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-brand";
+  "rounded-md p-2.5 text-fg-soft transition-colors hover:bg-subtle hover:text-accent";
 
 type PortalAccount = NonNullable<RootLoaderData["portalAccount"]>;
 
@@ -80,7 +81,7 @@ function HeaderSessionAvatar({
   const src = account.avatarUrl?.trim();
   return (
     <span
-      className={`flex shrink-0 overflow-hidden rounded-full bg-zinc-500 ring-2 ring-zinc-200 dark:bg-zinc-600 dark:ring-white/15 ${className}`}
+      className={`flex shrink-0 overflow-hidden rounded-full bg-fg-subtle ring-2 ring-line ${className}`}
     >
       {src ? (
         <img
@@ -98,83 +99,6 @@ function HeaderSessionAvatar({
         </span>
       )}
     </span>
-  );
-}
-
-function SearchIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <circle cx="11" cy="11" r="8" />
-      <path d="m21 21-4.3-4.3" />
-    </svg>
-  );
-}
-
-function MenuIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden
-    >
-      <path d="M4 6h16M4 12h16M4 18h16" />
-    </svg>
-  );
-}
-
-function CloseIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden
-    >
-      <path d="M18 6 6 18M6 6l12 12" />
-    </svg>
-  );
-}
-
-function ExternalLinkGlyph({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="12"
-      height="12"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-      <path d="M15 3h6v6" />
-      <path d="M10 14 21 3" />
-    </svg>
   );
 }
 
@@ -249,8 +173,8 @@ function SiteHeaderInner({
   }, [menuOpen]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-zinc-200 bg-white dark:border-zinc-600/40 dark:bg-zinc-800">
-      <div className="mx-auto flex h-[3.75rem] max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line/80 bg-surface/80 backdrop-blur-xl backdrop-saturate-150">
+      <div className="mx-auto flex h-[3.75rem] max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4">
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
           <Link
             to={lp("/")}
@@ -260,18 +184,18 @@ function SiteHeaderInner({
             <DevelopersBrandLogo variant="header" />
           </Link>
           <span
-            className="hidden h-5 w-px shrink-0 bg-zinc-200 dark:bg-white/20 sm:block"
+            className="hidden h-5 w-px shrink-0 bg-line-strong sm:block"
             aria-hidden
           />
           <a
             href="https://www.intastellarsolutions.com"
             target="_blank"
             rel="noreferrer noopener"
-            className="hidden min-w-0 items-center gap-1.5 text-xs font-medium text-zinc-500 transition-colors hover:text-brand dark:text-zinc-400 dark:hover:text-brand sm:inline-flex"
+            className="hidden min-w-0 items-center gap-1.5 text-xs font-medium text-fg-subtle transition-colors hover:text-accent sm:inline-flex"
             title={t("nav.intastellarSolutionsTitle")}
           >
             <span className="truncate">{t("nav.intastellarSolutions")}</span>
-            <ExternalLinkGlyph className="size-3 shrink-0 opacity-70" />
+            <ExternalLinkIcon className="size-3 shrink-0 opacity-70" />
             <span className="sr-only"> {t("nav.opensNewTab")}</span>
           </a>
         </div>
@@ -280,9 +204,23 @@ function SiteHeaderInner({
           <button
             type="button"
             onClick={onOpenSearch}
+            title={t("nav.searchTitle")}
+            className="mr-2 hidden h-9 w-52 items-center gap-2 rounded-lg border border-line bg-surface-muted/70 pl-2.5 pr-1.5 text-sm text-fg-subtle transition-colors hover:border-line-strong hover:text-fg-soft lg:inline-flex xl:w-60"
+          >
+            <SearchIcon className="size-4 shrink-0" />
+            <span className="min-w-0 flex-1 truncate text-left">
+              {t("nav.searchAria")}
+            </span>
+            <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] font-medium text-fg-faint">
+              ⌘K
+            </kbd>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenSearch}
             aria-label={t("nav.searchAria")}
             title={t("nav.searchTitle")}
-            className={headerIconBtnClass}
+            className={`${headerIconBtnClass} lg:hidden`}
           >
             <SearchIcon className="size-5" />
           </button>
@@ -335,11 +273,11 @@ function SiteHeaderInner({
               <>
                 <Link
                   to={lp("/account/profile")}
-                  className="flex max-w-[11rem] items-center gap-2 rounded-md py-1 pl-1 pr-2 transition-colors hover:bg-zinc-100 dark:hover:bg-white/10"
+                  className="flex max-w-[11rem] items-center gap-2 rounded-md py-1 pl-1 pr-2 transition-colors hover:bg-subtle"
                   title={headerAccount.email}
                 >
                   <HeaderSessionAvatar account={headerAccount} />
-                  <span className="hidden min-w-0 truncate text-sm text-zinc-700 dark:text-zinc-300 xl:inline">
+                  <span className="hidden min-w-0 truncate text-sm text-fg-soft xl:inline">
                     {splitPortalDisplayName(headerAccount.displayName).first}
                   </span>
                 </Link>
@@ -359,7 +297,7 @@ function SiteHeaderInner({
 
       {menuOpen ? (
         <div
-          className="fixed inset-0 z-[90] lg:hidden"
+          className="fixed inset-0 z-[90] bg-black/30 backdrop-blur-sm lg:hidden"
           role="presentation"
           onClick={() => setMenuOpen(false)}
         >
@@ -368,16 +306,16 @@ function SiteHeaderInner({
             role="dialog"
             aria-modal="true"
             aria-label={t("nav.siteMenu")}
-            className="absolute inset-y-0 right-0 flex w-[min(20rem,calc(100vw-1rem))] flex-col border-l border-zinc-200 bg-white shadow-2xl dark:border-zinc-600 dark:bg-zinc-800"
+            className="absolute inset-y-0 right-0 flex w-[min(20rem,calc(100vw-1rem))] flex-col border-l border-line bg-surface shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-600/80">
-              <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3">
+              <p className="text-sm font-semibold text-fg">
                 {t("nav.menu")}
               </p>
               <button
                 type="button"
-                className="rounded-md p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100"
+                className="rounded-md p-2 text-fg-subtle hover:bg-subtle hover:text-fg"
                 aria-label={t("nav.closeMenu")}
                 onClick={() => setMenuOpen(false)}
               >
@@ -434,7 +372,7 @@ function SiteHeaderInner({
               <LanguageSwitcherMobileRow />
               <ColorSchemeToggleMobileRow />
             </nav>
-            <div className="border-t border-zinc-200 p-3 dark:border-zinc-600/80">
+            <div className="border-t border-line p-3">
               {authReady && configured && !showHeaderSession ? (
                 <Link
                   to={lp("/account/login")}
@@ -448,7 +386,7 @@ function SiteHeaderInner({
                 <div className="space-y-2">
                   <Link
                     to={lp("/account/profile")}
-                    className="flex items-center gap-3 rounded-lg px-1 py-2 transition-colors hover:bg-zinc-100 dark:hover:bg-white/5"
+                    className="flex items-center gap-3 rounded-lg px-1 py-2 transition-colors hover:bg-subtle"
                     onClick={() => setMenuOpen(false)}
                   >
                     <HeaderSessionAvatar
@@ -456,11 +394,11 @@ function SiteHeaderInner({
                       className="h-10 w-10"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-200">
+                      <p className="truncate text-sm font-medium text-fg">
                         {splitPortalDisplayName(headerAccount.displayName).first}
                       </p>
                       <p
-                        className="mt-0.5 truncate text-xs text-zinc-500 dark:text-zinc-500"
+                        className="mt-0.5 truncate text-xs text-fg-subtle"
                         title={headerAccount.email}
                       >
                         {headerAccount.email}
@@ -483,7 +421,7 @@ function SiteHeaderInner({
                 href="https://www.intastellarsolutions.com"
                 target="_blank"
                 rel="noreferrer noopener"
-                className="mt-2 flex w-full items-center justify-center rounded-lg px-4 py-3 text-base font-medium text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-brand dark:text-zinc-400 dark:hover:bg-white/10"
+                className="mt-2 flex w-full items-center justify-center rounded-lg px-4 py-3 text-base font-medium text-fg-subtle transition-colors hover:bg-subtle hover:text-accent"
                 onClick={() => setMenuOpen(false)}
               >
                 {t("nav.intastellarSolutions")}

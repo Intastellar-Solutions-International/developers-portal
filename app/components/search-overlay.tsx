@@ -48,11 +48,11 @@ export function SearchOverlay({
         role="dialog"
         aria-modal="true"
         aria-labelledby="search-overlay-title"
-        className="flex max-h-[min(75vh,640px)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900"
+        className="flex max-h-[min(75vh,640px)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-line bg-surface-muted shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {loading ? (
-          <div className="p-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
+          <div className="p-8 text-center text-sm text-fg-subtle">
             Loading search index…
           </div>
         ) : (

@@ -18,12 +18,12 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   [
     "block rounded-md px-2 py-1.5 text-sm transition-colors",
     isActive
-      ? "bg-brand/15 font-medium text-brand dark:bg-brand/20 dark:text-brand"
-      : "text-zinc-600 hover:bg-zinc-100 hover:text-brand dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-brand",
+      ? "bg-accent-soft font-medium text-accent"
+      : "text-fg-muted hover:bg-subtle hover:text-fg",
   ].join(" ");
 
 const externalLinkClass =
-  "block rounded-md px-2 py-1.5 text-sm text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-brand dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-brand";
+  "block rounded-md px-2 py-1.5 text-sm text-fg-muted transition-colors hover:bg-subtle hover:text-fg";
 
 export function DocsNavSections({
   product,
@@ -41,13 +41,13 @@ export function DocsNavSections({
 }) {
   return (
     <>
-      <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">
         {formatProductTitle(product)}
       </p>
       <div className="space-y-6">
         {sections.map((section) => (
           <div key={section.heading}>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">
               {section.heading}
             </p>
             <ul className="space-y-0.5">
@@ -68,7 +68,7 @@ export function DocsNavSections({
         ))}
         {extraSections?.map((section) => (
           <div key={section.heading}>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">
               {section.heading}
             </p>
             <ul className="space-y-0.5">

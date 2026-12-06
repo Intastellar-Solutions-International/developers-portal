@@ -205,16 +205,6 @@ export const da: MessageTree = {
     preview: "forhåndsvisning",
     demoCompany: "Acme Demo",
   },
-  legacy: {
-    line1Strong: "Tidligere developers.intastellarsolutions.com",
-    line1Mid: " — udviklerdokumentation og -værktøjer ligger nu her på ",
-    line1Brand: "inta.dev",
-    line1AfterBrand: ".",
-    line2Before: "Det gamle site havde kun fokus på ",
-    badge: "Udviklerkonti",
-    line2After:
-      " — der blev ikke tilbudt fakturering eller betalte produkter der.",
-  },
   a11y: {
     colorTheme: "Farvetema",
     lightTheme: "Lyst tema",
@@ -263,6 +253,9 @@ export const da: MessageTree = {
     copied: "Kopieret",
     copyFailed: "Mislykkedes",
     onThisPage: "På denne side",
+    previous: "Forrige",
+    next: "Næste",
+    lastUpdated: "Senest opdateret",
     docPageFallbackDescription:
       "{{title}} — Intastellar-udviklerdokumentation på inta.dev.",
     saveToProfile: "Gem på profil",
@@ -358,6 +351,12 @@ export const da: MessageTree = {
     loginLegalPrivacyLabel: "Fortrolighedspolitikken",
     loginLegalSuffix: ".",
     loginGitHubSignIn: "Fortsæt med GitHub",
+    loginPanelEyebrow: "Intastellar Developers",
+    loginPanelTitle: "Én konto til alle Intastellar-værktøjer",
+    loginFeatureKeys: "Opret og administrer API-nøgler til dine sites",
+    loginFeatureSaved: "Gem dokumenter på din profil og fortsæt, hvor du slap",
+    loginFeatureLinked: "Log ind med Intastellar eller GitHub – samme portal-konto",
+    loginDivider: "eller",
     loginGitHubHint:
       "Samme portal-konto og gemte dokumenter som Intastellar, når du har autoriseret på GitHub.",
     loginGitHubErrorDisabled:

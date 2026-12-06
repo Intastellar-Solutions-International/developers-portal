@@ -205,16 +205,6 @@ export const nl: MessageTree = {
     preview: "voorbeeld",
     demoCompany: "Acme Demo",
   },
-  legacy: {
-    line1Strong: "Voorheen developers.intastellarsolutions.com",
-    line1Mid: " — ontwikkelaarsdocumentatie en -tools staan nu hier op ",
-    line1Brand: "inta.dev",
-    line1AfterBrand: ".",
-    line2Before: "De oude site had alleen focus op ",
-    badge: "Ontwikkelaarsaccounts",
-    line2After:
-      " — er werd geen facturering of betaalde producten aangeboden.",
-  },
   a11y: {
     colorTheme: "Kleurthema",
     lightTheme: "Licht thema",
@@ -263,6 +253,9 @@ export const nl: MessageTree = {
     copied: "Gekopieerd",
     copyFailed: "Mislukt",
     onThisPage: "Op deze pagina",
+    previous: "Vorige",
+    next: "Volgende",
+    lastUpdated: "Laatst bijgewerkt",
     docPageFallbackDescription:
       "{{title}} — Intastellar-ontwikkelaarsdocumentatie op inta.dev.",
     saveToProfile: "Opslaan in profiel",
@@ -358,6 +351,12 @@ export const nl: MessageTree = {
     loginLegalPrivacyLabel: "privacybeleid",
     loginLegalSuffix: ".",
     loginGitHubSignIn: "Doorgaan met GitHub",
+    loginPanelEyebrow: "Intastellar Developers",
+    loginPanelTitle: "Eén account voor alle Intastellar-tools",
+    loginFeatureKeys: "Maak en beheer API-sleutels voor je sites",
+    loginFeatureSaved: "Bewaar docs in je profiel en ga verder waar je gebleven was",
+    loginFeatureLinked: "Log in met Intastellar of GitHub — hetzelfde portalaccount",
+    loginDivider: "of",
     loginGitHubHint:
       "Zelfde portalaccount en opgeslagen docs als Intastellar na autorisatie op GitHub.",
     loginGitHubErrorDisabled:

@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   data,
   isRouteErrorResponse,
@@ -25,7 +18,6 @@ import { useResolvedRootLoaderData } from "~/lib/use-resolved-root-loader-data";
 
 import type { Route } from "./+types/root";
 import { AppToastViewport } from "./components/app-toast-viewport";
-import { LegacyDevelopersBanner } from "./components/legacy-developers-banner";
 import { NotFoundPage } from "./components/not-found-page";
 import { SearchOverlay } from "./components/search-overlay";
 import { SiteFooter } from "./components/site-footer";
@@ -60,10 +52,6 @@ import {
 } from "~/lib/i18n/localized-path";
 import { resolveLocaleFromRequest } from "~/lib/i18n/resolve-locale.server";
 import { absoluteUrl } from "~/lib/site";
-import {
-  isLegacyBannerActiveAt,
-  requestSignalsLegacyMigrationBanner,
-} from "~/lib/legacy-banner";
 import { isGitHubOAuthConfigured } from "~/lib/github-oauth.server";
 import { resolvePortalSessionForRequest } from "~/lib/portal-account.server";
 import {
@@ -120,8 +108,6 @@ const intaConsentBootScript =
     },
   })};`;
 
-const LegacyBannerLayoutContext = createContext<boolean>(false);
-
 function useRootHtmlIsDark(): boolean {
   return useSyncExternalStore(
     subscribeColorScheme,
@@ -154,8 +140,6 @@ export async function loader({ request }: Route.LoaderArgs) {
       githubOAuthConfigured: isGitHubOAuthConfigured(),
       portalAccount: account,
       locale: resolveLocaleFromRequest(request),
-      legacyBannerFromLegacyReferrer:
-        requestSignalsLegacyMigrationBanner(request),
     },
     { headers },
   );
@@ -340,13 +324,6 @@ function IntastellarAppShell({ children }: { children: React.ReactNode }) {
 function RootShell({ children }: { children: React.ReactNode }) {
   const uiLocale = useHydrationSafeUiLocale();
   const [searchOpen, setSearchOpen] = useState(false);
-  /** Avoid SSR/hydration mismatch: first paint has no banner node; mount it before the browser paints. */
-  const [shellReady, setShellReady] = useState(false);
-  useLayoutEffect(() => {
-    setShellReady(true);
-  }, []);
-  const wantLegacyBanner = useContext(LegacyBannerLayoutContext);
-  const showLegacyBanner = shellReady && wantLegacyBanner;
   const fetcher = useFetcher<SearchLoaderData>();
   const navigate = useNavigate();
 
@@ -400,14 +377,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
       <>
         <div className="flex min-h-dvh flex-col">
           <SiteHeader onOpenSearch={openSearch} />
-          {showLegacyBanner ? <LegacyDevelopersBanner /> : null}
-          <main
-            className={
-              wantLegacyBanner
-                ? "flex-1 pt-[6.75rem]"
-                : "flex-1 pt-[3.75rem]"
-            }
-          >
+          <main className="flex-1 pt-[3.75rem]">
             {children}
           </main>
           <SiteFooter />
@@ -429,11 +399,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
 export function Layout({ children }: { children: React.ReactNode }) {
   const analytics = isAnalyticsEnabled();
   const htmlIsDark = useRootHtmlIsDark();
-  const rootLoader = useResolvedRootLoaderData();
   const uiLocale = useHydrationSafeUiLocale();
-  const legacyBannerLayout =
-    (rootLoader?.legacyBannerFromLegacyReferrer ?? false) &&
-    isLegacyBannerActiveAt(Date.now());
 
   return (
     <html
@@ -477,10 +443,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </>
         ) : null}
       </head>
-      <body
-        className="min-h-dvh antialiased"
-        data-legacy-banner={legacyBannerLayout ? "1" : "0"}
-      >
+      <body className="min-h-dvh antialiased">
         {analytics ? (
           <noscript>
             <iframe
@@ -492,11 +455,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
             />
           </noscript>
         ) : null}
-        <LegacyBannerLayoutContext.Provider value={legacyBannerLayout}>
-          <IntastellarAppShell>
-            <RootShell>{children}</RootShell>
-          </IntastellarAppShell>
-        </LegacyBannerLayoutContext.Provider>
+        <IntastellarAppShell>
+          <RootShell>{children}</RootShell>
+        </IntastellarAppShell>
         <Scripts />
       </body>
     </html>

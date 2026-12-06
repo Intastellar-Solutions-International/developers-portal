@@ -18,23 +18,23 @@ export function meta({ matches, location }: Route.MetaArgs) {
 }
 
 const h2 =
-  "mt-10 text-base font-semibold text-zinc-900 dark:text-zinc-50 first:mt-0";
-const p = "mt-3 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300";
-const ul = "mt-3 list-inside list-disc space-y-2 text-sm text-zinc-700 marker:text-brand dark:text-zinc-300";
+  "mt-10 text-base font-semibold text-fg first:mt-0";
+const p = "mt-3 text-sm leading-relaxed text-fg-soft";
+const ul = "mt-3 list-inside list-disc space-y-2 text-sm text-fg-soft marker:text-accent";
 const a =
-  "text-brand underline-offset-2 hover:text-brand-hover hover:underline";
+  "text-accent underline-offset-2 hover:text-accent-hover hover:underline";
 
 export default function LegalTerms() {
   const privacy = useLocalizedHref("/legal/privacy");
   return (
     <article>
-      <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">
+      <h2 className="text-xl font-semibold text-fg">
         Terms of use — inta.dev
       </h2>
-      <p className={`${p} text-zinc-600 dark:text-zinc-400`}>
-        <strong className="text-zinc-800 dark:text-zinc-200">Effective:</strong>{" "}
+      <p className={`${p} text-fg-muted `}>
+        <strong className="text-fg-soft">Effective:</strong>{" "}
         April 2026. These terms govern your use of the developer portal at{" "}
-        <strong className="text-zinc-800 dark:text-zinc-200">inta.dev</strong>.
+        <strong className="text-fg-soft">inta.dev</strong>.
         Intastellar’s{" "}
         <a
           href={CORPORATE_LEGAL.termsOfUse}
@@ -108,7 +108,7 @@ export default function LegalTerms() {
       <h3 className={h2}>Governing law</h3>
       <p className={p}>
         These terms are governed by{" "}
-        <strong className="text-zinc-800 dark:text-zinc-200">Danish law</strong>,
+        <strong className="text-fg-soft">Danish law</strong>,
         without prejudice to mandatory consumer protections where they apply.
       </p>
 

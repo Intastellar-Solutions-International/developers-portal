@@ -6,19 +6,19 @@ import type { StatusPageCopy } from "~/lib/status-page-copy";
 export function StatusTrustSection({ copy }: { copy: StatusPageCopy }) {
   return (
     <section
-      className="mt-8 rounded-xl border border-zinc-200 bg-white px-5 py-4 dark:border-zinc-700 dark:bg-zinc-900/40"
+      className="mt-8 card px-5 py-4"
       aria-labelledby="status-trust-heading"
     >
       <h2
         id="status-trust-heading"
-        className="text-sm font-semibold text-zinc-900 dark:text-zinc-100"
+        className="text-sm font-semibold text-fg"
       >
         {copy.trustHeading}
       </h2>
-      <p className="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+      <p className="mt-2 text-xs leading-relaxed text-fg-muted">
         {copy.trustIntro}
       </p>
-      <ul className="mt-3 list-disc space-y-2 pl-5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+      <ul className="mt-3 list-disc space-y-2 pl-5 text-xs leading-relaxed text-fg-muted">
         <li>{copy.trustBulletSynthetic}</li>
         <li>{copy.trustBulletFrequency}</li>
         <li>{copy.trustBulletPass}</li>
@@ -38,17 +38,17 @@ export function StatusMaintenanceSection({
 }) {
   return (
     <section
-      className="mt-6 rounded-xl border border-zinc-200 bg-white px-5 py-4 dark:border-zinc-700 dark:bg-zinc-900/40"
+      className="mt-6 card px-5 py-4"
       aria-labelledby="status-maintenance-heading"
     >
       <h2
         id="status-maintenance-heading"
-        className="text-sm font-semibold text-zinc-900 dark:text-zinc-100"
+        className="text-sm font-semibold text-fg"
       >
         {copy.maintenanceHeading}
       </h2>
       {windows.length === 0 ? (
-        <p className="mt-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        <p className="mt-2 text-xs leading-relaxed text-fg-subtle">
           {copy.maintenanceEmpty}
         </p>
       ) : (
@@ -59,7 +59,7 @@ export function StatusMaintenanceSection({
               className={`rounded-lg border px-4 py-3 ${
                 w.phase === "active"
                   ? "border-amber-300/90 bg-amber-50/80 dark:border-amber-800/60 dark:bg-amber-950/35"
-                  : "border-zinc-200 bg-zinc-50/60 dark:border-zinc-600 dark:bg-zinc-800/40"
+                  : "border-line bg-surface-muted"
               }`}
             >
               <div className="flex flex-wrap items-center gap-2">
@@ -67,31 +67,31 @@ export function StatusMaintenanceSection({
                   className={`inline-flex rounded-full px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide ${
                     w.phase === "active"
                       ? "bg-amber-200 text-amber-950 dark:bg-amber-900/80 dark:text-amber-100"
-                      : "bg-zinc-200 text-zinc-800 dark:bg-zinc-700 dark:text-zinc-100"
+                      : "bg-subtle text-fg-soft"
                   }`}
                 >
                   {w.phase === "active"
                     ? copy.maintenanceActiveBadge
                     : copy.maintenanceUpcomingBadge}
                 </span>
-                <span className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
+                <span className="text-sm font-medium text-fg">
                   {w.title}
                 </span>
               </div>
-              <p className="mt-1.5 font-mono text-[0.7rem] text-zinc-500 dark:text-zinc-400">
+              <p className="mt-1.5 font-mono text-[0.7rem] text-fg-subtle">
                 {interpolate(copy.maintenanceRange, {
                   start: w.startsAtLabel,
                   end: w.endsAtLabel,
                 })}
               </p>
               {w.summary ? (
-                <p className="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+                <p className="mt-2 text-xs leading-relaxed text-fg-muted">
                   {w.summary}
                 </p>
               ) : null}
               {w.affectedLabels.length > 0 ? (
-                <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-                  <span className="font-medium text-zinc-600 dark:text-zinc-300">
+                <p className="mt-2 text-xs text-fg-subtle">
+                  <span className="font-medium text-fg-muted">
                     {copy.affectedMonitorsLabel}:{" "}
                   </span>
                   {w.affectedLabels.join(", ")}
@@ -114,26 +114,26 @@ export function StatusDeploySection({
 }) {
   return (
     <section
-      className="mt-6 rounded-xl border border-zinc-200 bg-white px-5 py-4 dark:border-zinc-700 dark:bg-zinc-900/40"
+      className="mt-6 card px-5 py-4"
       aria-labelledby="status-deploy-heading"
     >
       <h2
         id="status-deploy-heading"
-        className="text-sm font-semibold text-zinc-900 dark:text-zinc-100"
+        className="text-sm font-semibold text-fg"
       >
         {copy.deployHeading}
       </h2>
       {!deploy ? (
-        <p className="mt-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        <p className="mt-2 text-xs leading-relaxed text-fg-subtle">
           {copy.deployUnavailable}
         </p>
       ) : (
         <div className="mt-3 space-y-3 text-xs">
           <div>
-            <p className="font-medium text-zinc-500 dark:text-zinc-400">
+            <p className="font-medium text-fg-subtle">
               {copy.deployCommit}
             </p>
-            <p className="mt-0.5 font-mono text-zinc-900 dark:text-zinc-100">
+            <p className="mt-0.5 font-mono text-fg">
               {deploy.commitShort}
               {deploy.commitUrl ? (
                 <>
@@ -142,7 +142,7 @@ export function StatusDeploySection({
                     href={deploy.commitUrl}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="text-brand hover:text-brand-hover"
+                    className="text-accent hover:text-accent-hover"
                   >
                     {copy.deployViewCommit}
                   </a>
@@ -152,20 +152,20 @@ export function StatusDeploySection({
           </div>
           {deploy.commitRef ? (
             <div>
-              <p className="font-medium text-zinc-500 dark:text-zinc-400">
+              <p className="font-medium text-fg-subtle">
                 {copy.deployBranch}
               </p>
-              <p className="mt-0.5 font-mono text-zinc-800 dark:text-zinc-200">
+              <p className="mt-0.5 font-mono text-fg-soft">
                 {deploy.commitRef}
               </p>
             </div>
           ) : null}
           {deploy.commitMessage ? (
             <div>
-              <p className="font-medium text-zinc-500 dark:text-zinc-400">
+              <p className="font-medium text-fg-subtle">
                 {copy.deployMessage}
               </p>
-              <p className="mt-0.5 text-zinc-700 dark:text-zinc-300">
+              <p className="mt-0.5 text-fg-soft">
                 {deploy.commitMessage}
               </p>
             </div>

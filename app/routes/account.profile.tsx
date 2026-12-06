@@ -352,8 +352,8 @@ export default function AccountProfile() {
     removeFetcher.data?.ok === false ? removeFetcher.data.error : null;
 
   return (
-    <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
-      <h2 className="text-lg font-medium text-zinc-900 dark:text-zinc-50">
+    <section className="card p-6">
+      <h2 className="text-lg font-medium text-fg">
         {copy.heading}
       </h2>
 
@@ -375,27 +375,27 @@ export default function AccountProfile() {
       ) : null}
 
       {!authReady ? (
-        <p className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="mt-4 text-sm text-fg-subtle">
           {copy.loading}
         </p>
       ) : !configured ? (
-        <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-4 text-sm text-fg-muted">
           {copy.ssoBefore}{" "}
-          <code className="rounded bg-zinc-100 px-1 text-xs dark:bg-zinc-900">
+          <code className="rounded bg-surface-muted px-1 text-xs">
             VITE_INTASTELLAR_CLIENT_ID
           </code>{" "}
           {copy.ssoAfter}{" "}
           {copy.seeSignInBefore}{" "}
           <Link
             to={loginHref}
-            className="font-medium text-brand hover:text-brand-hover"
+            className="font-medium text-accent hover:text-accent-hover"
           >
             {copy.navSignIn}
           </Link>{" "}
           {copy.seeSignInAfter}
         </p>
       ) : showSessionLoading ? (
-        <p className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="mt-4 text-sm text-fg-subtle">
           {copy.loading}
         </p>
       ) : hasValidUser && user ? (
@@ -405,38 +405,38 @@ export default function AccountProfile() {
               <img
                 src={user.image}
                 alt=""
-                className="h-20 w-20 shrink-0 rounded-full border border-zinc-200 object-cover dark:border-zinc-600"
+                className="h-20 w-20 shrink-0 rounded-full border border-line object-cover"
               />
             ) : null}
             <div className="min-w-0 flex-1 space-y-3">
-              <p className="text-base font-medium text-zinc-900 dark:text-zinc-50">
+              <p className="text-base font-medium text-fg">
                 {intastellarUserDisplayLine(user)}
               </p>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              <p className="text-sm text-fg-muted">
                 {copy.intro}
               </p>
               <a
                 href="https://my.intastellaraccounts.com"
                 target="_blank"
                 rel="noreferrer noopener"
-                className="text-sm text-brand hover:text-brand-hover"
+                className="text-sm text-accent hover:text-accent-hover"
               >
                 {copy.manageAccount}
               </a>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              <p className="text-sm text-fg-muted">
                 {user.email}
               </p>
               {githubLinkedLogin ? (
-                <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                <p className="mt-2 text-sm text-fg-muted">
                   {t("profile.githubLinkedBadge", { login: githubLinkedLogin })}
                 </p>
               ) : null}
               {canLinkGithub ? (
-                <div className="mt-6 rounded-lg border border-zinc-200 bg-zinc-50/80 p-4 dark:border-zinc-600 dark:bg-zinc-900/40">
-                  <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
+                <div className="mt-6 rounded-lg border border-line bg-surface-muted/80 p-4">
+                  <h3 className="text-sm font-medium text-fg">
                     {linkGitHubHeading}
                   </h3>
-                  <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                  <p className="mt-1 text-sm text-fg-muted">
                     {linkGitHubDescription}
                   </p>
                   <GitHubSignInCta
@@ -449,7 +449,7 @@ export default function AccountProfile() {
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="mt-2 text-sm font-medium text-brand hover:text-brand-hover"
+                className="mt-2 text-sm font-medium text-accent hover:text-accent-hover"
               >
                 {copy.navSignOut}
               </button>
@@ -457,8 +457,8 @@ export default function AccountProfile() {
           </div>
 
           {showSavedDocsBlock ? (
-            <div className="border-t border-zinc-200 pt-8 dark:border-zinc-600">
-              <h3 className="text-base font-medium text-zinc-900 dark:text-zinc-50">
+            <div className="border-t border-line pt-8">
+              <h3 className="text-base font-medium text-fg">
                 {copy.savedDocsHeading}
               </h3>
               {removeError ? (
@@ -470,11 +470,11 @@ export default function AccountProfile() {
                 </p>
               ) : null}
               {savedDocumentation.length === 0 ? (
-                <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
+                <p className="mt-3 text-sm text-fg-muted">
                   {copy.savedDocsEmpty}
                 </p>
               ) : (
-                <ul className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-600">
+                <ul className="mt-4 divide-y divide-line">
                   {savedDocumentation.map((row) => (
                     <li
                       key={row.path}
@@ -483,11 +483,11 @@ export default function AccountProfile() {
                       <div className="min-w-0">
                         <Link
                           to={withLocalePrefix(row.path, locale)}
-                          className="font-medium text-brand hover:text-brand-hover"
+                          className="font-medium text-accent hover:text-accent-hover"
                         >
                           {row.title}
                         </Link>
-                        <p className="mt-0.5 truncate text-xs text-zinc-500 dark:text-zinc-400">
+                        <p className="mt-0.5 truncate text-xs text-fg-subtle">
                           {row.path}
                         </p>
                       </div>
@@ -497,7 +497,7 @@ export default function AccountProfile() {
                         <button
                           type="submit"
                           disabled={removeBusy}
-                          className="text-sm text-zinc-600 underline decoration-zinc-400/60 underline-offset-2 hover:text-brand dark:text-zinc-400"
+                          className="text-sm text-fg-muted underline decoration-line-strong underline-offset-2 hover:text-accent"
                         >
                           {copy.savedDocsRemove}
                         </button>
@@ -508,18 +508,18 @@ export default function AccountProfile() {
               )}
             </div>
           ) : mongoConfigured && hasValidUser && !signedInOnServer ? (
-            <p className="border-t border-zinc-200 pt-6 text-sm text-amber-800 dark:border-zinc-600 dark:text-amber-200/90">
+            <p className="border-t border-line pt-6 text-sm text-amber-800 dark:text-amber-200/90">
               {copy.savedDocsNeedAccount}
             </p>
           ) : !mongoConfigured && hasValidUser ? (
-            <p className="border-t border-zinc-200 pt-6 text-sm text-zinc-600 dark:border-zinc-600 dark:text-zinc-400">
+            <p className="border-t border-line pt-6 text-sm text-fg-muted">
               {copy.savedDocsMongoOff}
             </p>
           ) : null}
         </div>
       ) : (
         <div className="mt-4">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="text-sm text-fg-muted">
             {copy.signedOut}
           </p>
           {error ? (
@@ -532,7 +532,7 @@ export default function AccountProfile() {
           ) : null}
           <Link
             to={loginHref}
-            className="mt-6 inline-flex rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground shadow-sm transition-colors hover:bg-brand-hover"
+            className="btn-primary mt-6 px-5 py-2.5"
           >
             {copy.navSignIn}
           </Link>

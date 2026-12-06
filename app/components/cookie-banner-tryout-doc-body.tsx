@@ -29,7 +29,7 @@ export function CookieBannerTryoutDocBody({
     <>
       <h1>{title}</h1>
       {description ? (
-        <p className="lead text-zinc-600 dark:text-zinc-400">{description}</p>
+        <p className="lead text-fg-muted">{description}</p>
       ) : null}
       <IntaConsentTryout previewOrigin={previewOrigin} previewHostname={previewHostname} />
     </>

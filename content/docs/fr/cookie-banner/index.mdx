@@ -13,55 +13,22 @@ Intastellar Consents est une **CMP centrée sur le script** pour les petits site
 
 **Modèle de confiance :** le produit applique les **mécanismes de consentement** documentés ici. **Vous** êtes responsables du placement correct, de la configuration GTM et du positionnement juridique. En suivant [Démarrage rapide](/docs/cookie-banner/quickstart) → [Fonctionnement](/docs/cookie-banner/how-it-works) → [Concepts clés](/docs/cookie-banner/core-concepts), vous pouvez **vérifier le comportement dans les DevTools et GTM Preview** avant la mise en production.
 
-<div className="not-prose my-8 rounded-xl border border-emerald-300/70 bg-gradient-to-br from-emerald-50 via-white to-teal-50/90 p-5 shadow-md shadow-emerald-900/5 ring-1 ring-emerald-500/10 dark:border-emerald-800/60 dark:from-emerald-950/50 dark:via-zinc-950 dark:to-emerald-950/30 dark:shadow-black/20 dark:ring-emerald-400/10 md:p-6">
-  <div className="m-0 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-emerald-900 dark:text-emerald-400">
-    Par où commencer
-  </div>
-  <div className="mt-3 text-base font-medium leading-relaxed text-zinc-900 dark:text-zinc-100">
-    <a
-      href="/docs/cookie-banner/quickstart"
-      className="font-semibold text-emerald-800 underline decoration-emerald-600/35 underline-offset-[3px] transition-colors hover:text-emerald-900 hover:decoration-emerald-700 dark:text-emerald-300 dark:decoration-emerald-400/35 dark:hover:text-emerald-200"
-    >
-      Démarrage rapide
-    </a>
-    <span className="mx-2 font-normal text-zinc-400 dark:text-zinc-500" aria-hidden="true">
-      →
-    </span>
-    <a
-      href="/docs/cookie-banner/how-it-works"
-      className="font-semibold text-emerald-800 underline decoration-emerald-600/35 underline-offset-[3px] transition-colors hover:text-emerald-900 hover:decoration-emerald-700 dark:text-emerald-300 dark:decoration-emerald-400/35 dark:hover:text-emerald-200"
-    >
-      Fonctionnement
-    </a>
-    <span className="mx-2 font-normal text-zinc-400 dark:text-zinc-500" aria-hidden="true">
-      →
-    </span>
-    <a
-      href="/docs/cookie-banner/core-concepts"
-      className="font-semibold text-emerald-800 underline decoration-emerald-600/35 underline-offset-[3px] transition-colors hover:text-emerald-900 hover:decoration-emerald-700 dark:text-emerald-300 dark:decoration-emerald-400/35 dark:hover:text-emerald-200"
-    >
-      Concepts clés
-    </a>
-    <span className="mx-2 font-normal text-zinc-400 dark:text-zinc-500" aria-hidden="true">
-      →
-    </span>
-    <a
-      href="/docs/cookie-banner/debugging"
-      className="font-semibold text-emerald-800 underline decoration-emerald-600/35 underline-offset-[3px] transition-colors hover:text-emerald-900 hover:decoration-emerald-700 dark:text-emerald-300 dark:decoration-emerald-400/35 dark:hover:text-emerald-200"
-    >
-      Dépannage
-    </a>
-    <span className="mt-2 block text-sm font-normal text-zinc-600 dark:text-zinc-400">
-      ~5 min d’installation · puis lire pour la production
-    </span>
-  </div>
-</div>
+<ReadingPath
+  title="Par où commencer"
+  note="~2 min d’installation · puis lire pour la production"
+  steps={[
+    { href: "/docs/cookie-banner/quickstart", label: "Démarrage rapide" },
+    { href: "/docs/cookie-banner/how-it-works", label: "Fonctionnement" },
+    { href: "/docs/cookie-banner/core-concepts", label: "Concepts clés" },
+    { href: "/docs/cookie-banner/debugging", label: "Dépannage" },
+  ]}
+/>
 
 ## Référence développeur
 
 | Sujet | Guide |
 | --- | --- |
-| **Démarrage rapide (~5 min)** | [Démarrage rapide](/docs/cookie-banner/quickstart) — copier-coller `window.INTA` + `uc.js`, emplacement exact dans `<head>`, attentes avant/après consentement |
+| **Démarrage rapide (~2 min)** | [Démarrage rapide](/docs/cookie-banner/quickstart) — copier-coller `window.INTA` + `uc.js`, emplacement exact dans `<head>`, attentes avant/après consentement |
 | **Architecture** | [Fonctionnement](/docs/cookie-banner/how-it-works) — ordre de chargement, modèle de blocage, signaux GTM/GA/Meta |
 | **Concepts clés** | [Concepts clés](/docs/cookie-banner/core-concepts) — finalités, états du consentement, blocage vs vos balises, répartition des responsabilités |
 | **Dépannage** | [Dépannage](/docs/cookie-banner/debugging) — bannière absente, balises trop tôt, consentement instable, déclencheurs GTM |
@@ -84,80 +51,16 @@ Vue d’ensemble publique (hors documentation) : [Intastellar Consents](https://
 
 ## Ils l’utilisent
 
-<div className="not-prose my-8 grid grid-cols-2 place-items-center gap-x-6 gap-y-8 sm:grid-cols-3 md:grid-cols-5 md:gap-x-8">
-  <a
-    href="https://www.bicycleferry.com"
-    target="_blank"
-    rel="noreferrer noopener"
-    className="flex h-16 w-full max-w-[10.5rem] items-center justify-center rounded-lg bg-zinc-600 p-3 dark:bg-zinc-700"
-  >
-    <img
-      src="https://www.cykelfaergen.info/assets/logo/logo.svg"
-      alt="Cykelfærgen Flensborg Fjord"
-      className="max-h-10 w-full object-contain object-center"
-    />
-  </a>
-  <a
-    href="https://laesoe-booking.dk"
-    target="_blank"
-    rel="noreferrer noopener"
-    className="flex h-16 w-full max-w-[10.5rem] items-center justify-center rounded-lg bg-zinc-600 p-3 dark:bg-zinc-700"
-  >
-    <img
-      src="https://laesoe-booking.dk/images/logo.png"
-      alt="Læsø Pakkerejser"
-      className="max-h-10 w-full object-contain object-center"
-    />
-  </a>
-  <a
-    href="https://teamjacobsen.dk"
-    target="_blank"
-    rel="noreferrer noopener"
-    className="flex h-16 w-full max-w-[10.5rem] items-center justify-center rounded-lg bg-zinc-600 p-3 dark:bg-zinc-700"
-  >
-    <img
-      src="https://teamjacobsen.dk/img-own/TB_logo_white_91x50.jpg"
-      alt="Team Jacobsen"
-      className="max-h-10 w-full object-contain object-center"
-    />
-  </a>
-  <a
-    href="https://www.laesoe-efterskole.dk"
-    target="_blank"
-    rel="noreferrer noopener"
-    className="flex h-16 w-full max-w-[10.5rem] items-center justify-center rounded-lg bg-zinc-600 p-3 dark:bg-zinc-700"
-  >
-    <img
-      src="https://www.laesoe-efterskole.dk/wp-content/uploads/2023/09/cropped-cropped-cropped-cropped-cropped-LaesoeEfterskole_Logo_Farve-1.png"
-      alt="Læssø Efterskole"
-      className="max-h-10 w-full object-contain object-center"
-    />
-  </a>
-  <a
-    href="https://klinik-fysioterapi.dk"
-    target="_blank"
-    rel="noreferrer noopener"
-    className="flex h-16 w-full max-w-[10.5rem] items-center justify-center rounded-lg bg-zinc-600 p-3 dark:bg-zinc-700"
-  >
-    <img
-      src="https://klinik-fysioterapi.dk/wp-content/uploads/2022/05/cropped-Logo-1-a-768x532.png"
-      alt="Klinik Fysioterapi, Nordborg"
-      className="max-h-10 w-full object-contain object-center"
-    />
-  </a>
-  <a
-    href="https://www.asasoftware.aero"
-    target="_blank"
-    rel="noreferrer noopener"
-    className="flex h-16 w-full max-w-[10.5rem] items-center justify-center rounded-lg bg-zinc-600 p-3 dark:bg-zinc-700"
-  >
-    <img
-      src="https://asasoftware.aero/wp-content/uploads/2020/04/ASA.svg"
-      alt="ASA Software"
-      className="max-h-10 w-full object-contain object-center"
-    />
-  </a>
-</div>
+<LogoWall
+  logos={[
+    { href: "https://www.bicycleferry.com", src: "https://www.cykelfaergen.info/assets/logo/logo.svg", alt: "Cykelfærgen Flensborg Fjord" },
+    { href: "https://laesoe-booking.dk", src: "https://laesoe-booking.dk/images/logo.png", alt: "Læsø Pakkerejser" },
+    { href: "https://teamjacobsen.dk", src: "https://teamjacobsen.dk/img-own/TB_logo_white_91x50.jpg", alt: "Team Jacobsen" },
+    { href: "https://www.laesoe-efterskole.dk", src: "https://www.laesoe-efterskole.dk/wp-content/uploads/2023/09/cropped-cropped-cropped-cropped-cropped-LaesoeEfterskole_Logo_Farve-1.png", alt: "Læsø Efterskole" },
+    { href: "https://klinik-fysioterapi.dk", src: "https://klinik-fysioterapi.dk/wp-content/uploads/2022/05/cropped-Logo-1-a-768x532.png", alt: "Klinik Fysioterapi, Nordborg" },
+    { href: "https://www.asasoftware.aero", src: "https://asasoftware.aero/wp-content/uploads/2020/04/ASA.svg", alt: "ASA Software" },
+  ]}
+/>
 
 ## JavaScript
 

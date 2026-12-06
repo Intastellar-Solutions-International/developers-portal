@@ -247,28 +247,24 @@ function formatCreated(iso: string) {
   return formatDateTimeMediumShort(iso);
 }
 
-const panelClass =
-  "rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800";
+const panelClass = "card p-6";
 const linkClass =
-  "font-medium text-brand hover:text-brand-hover underline-offset-2 hover:underline";
-const btnPrimaryClass =
-  "rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground shadow-sm transition-colors hover:bg-brand-hover disabled:opacity-60";
+  "font-medium text-accent hover:text-accent-hover underline-offset-2 hover:underline";
+const btnPrimaryClass = "btn-primary";
 const btnDangerClass =
   "rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 disabled:opacity-60 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950/40";
-const btnSecondaryClass =
-  "rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-50 disabled:opacity-60 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800";
+const btnSecondaryClass = "btn-secondary px-3 py-1.5 font-medium text-fg-soft";
 const btnIconClass =
-  "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-300 bg-white text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-60 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800";
+  "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-surface text-fg-soft transition-colors hover:bg-surface-muted disabled:opacity-60";
 
-const inputClass =
-  "mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 shadow-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100";
+const inputClass = "field mt-1";
 
 function KeyLogoThumb({ url }: { url: string }) {
   const { t } = useI18n();
   const [failed, setFailed] = useState(false);
   if (failed) {
     return (
-      <span className="text-xs text-zinc-400">{t("apiKeys.logoUnloaded")}</span>
+      <span className="text-xs text-fg-faint">{t("apiKeys.logoUnloaded")}</span>
     );
   }
   return (
@@ -481,47 +477,47 @@ export default function AccountApiKeys() {
 
   return (
     <section className={panelClass}>
-      <h2 className="text-lg font-medium text-zinc-900 dark:text-zinc-50">
+      <h2 className="text-lg font-medium text-fg">
         {t("apiKeys.heading")}
       </h2>
 
       {!authReady ? (
-        <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="mt-2 text-sm text-fg-subtle">
           {t("apiKeys.loading")}
         </p>
       ) : !ssoConfigured ? (
-        <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-4 text-sm text-fg-muted">
           {t("apiKeys.setSsoBefore")}{" "}
-          <code className="rounded bg-zinc-100 px-1 text-xs dark:bg-zinc-900">
+          <code className="rounded bg-surface-muted px-1 text-xs">
             VITE_INTASTELLAR_CLIENT_ID
           </code>{" "}
           {t("apiKeys.setSsoAfterCode")}
           {t("apiKeys.setSsoAfter")}
         </p>
       ) : !clientConfigured || !clientSignedIn ? (
-        <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-4 text-sm text-fg-muted">
           <Link to={loginHref} className={linkClass}>
             {t("nav.signIn")}
           </Link>{" "}
           {t("apiKeys.signInToManageAfter")}
         </p>
       ) : !mongoConfigured ? (
-        <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-4 text-sm text-fg-muted">
           {t("apiKeys.mongoBeforeUri")}{" "}
-          <code className="rounded bg-zinc-100 px-1 text-xs dark:bg-zinc-900">
+          <code className="rounded bg-surface-muted px-1 text-xs">
             MONGODB_URI
           </code>{" "}
           {t("apiKeys.mongoAfterUri")}{" "}
-          <code className="rounded bg-zinc-100 px-1 text-xs dark:bg-zinc-900">
+          <code className="rounded bg-surface-muted px-1 text-xs">
             MONGODB_DB
           </code>{" "}
           {t("apiKeys.mongoBeforeDb")}
           {t("apiKeys.mongoDefaultWord")}{" "}
-          <code className="rounded bg-zinc-100 px-1 text-xs dark:bg-zinc-900">
+          <code className="rounded bg-surface-muted px-1 text-xs">
             inta_portal
           </code>
           {t("apiKeys.mongoAfterDb")}{" "}
-          <code className="rounded bg-zinc-100 px-1 text-xs dark:bg-zinc-900">
+          <code className="rounded bg-surface-muted px-1 text-xs">
             API_KEY_PEPPER
           </code>{" "}
           {t("apiKeys.mongoAfterPepper")}
@@ -550,7 +546,7 @@ export default function AccountApiKeys() {
                 </p>
                 <button
                   type="button"
-                  className={`${btnSecondaryClass} shrink-0 text-zinc-600 dark:text-zinc-300`}
+                  className={`${btnSecondaryClass} shrink-0 text-fg-muted `}
                   onClick={() => setShowNewKeyBanner(false)}
                 >
                   {t("apiKeys.dismiss")}
@@ -561,9 +557,9 @@ export default function AccountApiKeys() {
 
           {canUseKeys ? (
             <div className="space-y-3">
-              <p className="text-xs text-zinc-600 dark:text-zinc-400">
+              <p className="text-xs text-fg-muted">
                 {t("apiKeys.optionalHintBeforeHttps")}
-                <code className="rounded bg-zinc-100 px-1 text-[0.7rem] dark:bg-zinc-900">
+                <code className="rounded bg-surface-muted px-1 text-[0.7rem]">
                   https://
                 </code>
                 {t("apiKeys.optionalHintAfterHttps")}
@@ -573,7 +569,7 @@ export default function AccountApiKeys() {
                 <div className="min-w-0 sm:col-span-2 lg:col-span-1">
                   <label
                     htmlFor="key-label"
-                    className="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                    className="block text-xs font-medium text-fg-muted"
                   >
                     {t("apiKeys.labelField")}{" "}
                     <span className="text-red-600 dark:text-red-400">
@@ -593,7 +589,7 @@ export default function AccountApiKeys() {
                 <div className="min-w-0">
                   <label
                     htmlFor="key-sign-in-domain"
-                    className="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                    className="block text-xs font-medium text-fg-muted"
                   >
                     {t("apiKeys.signInDomain")}
                   </label>
@@ -610,7 +606,7 @@ export default function AccountApiKeys() {
                 <div className="min-w-0 sm:col-span-2 lg:col-span-1">
                   <label
                     htmlFor="key-sign-in-logo"
-                    className="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                    className="block text-xs font-medium text-fg-muted"
                   >
                     {t("apiKeys.logoUrl")}
                   </label>
@@ -639,7 +635,7 @@ export default function AccountApiKeys() {
           ) : null}
 
           {canUseKeys && keys.length === 0 ? (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="text-sm text-fg-muted">
               {t("apiKeys.emptyList")}
             </p>
           ) : null}
@@ -648,7 +644,7 @@ export default function AccountApiKeys() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[36rem] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-200 text-zinc-500 dark:border-zinc-600 dark:text-zinc-400">
+                  <tr className="border-b border-line text-fg-subtle">
                     <th className="pb-2 pr-4 font-medium">
                       {t("apiKeys.colLabel")}
                     </th>
@@ -668,14 +664,14 @@ export default function AccountApiKeys() {
                 <tbody>
                   {keys.map((k) => (
                     <Fragment key={k.id}>
-                      <tr className="border-b border-zinc-100 dark:border-zinc-700/80">
-                        <td className="py-3 pr-4 text-zinc-900 dark:text-zinc-100">
+                      <tr className="border-b border-line">
+                        <td className="py-3 pr-4 text-fg">
                           {k.label}
                         </td>
                         <td className="max-w-[min(100%,24rem)] py-3 pr-4 align-top">
                           <div className="flex flex-col gap-2">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
+                              <span className="font-mono text-xs text-fg-muted">
                                 {k.keyPrefix}
                               </span>
                               {visibleSecrets[k.id] ? (
@@ -716,7 +712,7 @@ export default function AccountApiKeys() {
                                     }
                                   >
                                     {revealingKeyId === k.id ? (
-                                      <span className="text-xs font-medium text-zinc-500">
+                                      <span className="text-xs font-medium text-fg-subtle">
                                         {t("apiKeys.busyEllipsis")}
                                       </span>
                                     ) : (
@@ -727,11 +723,11 @@ export default function AccountApiKeys() {
                               ) : null}
                             </div>
                             {visibleSecrets[k.id] ? (
-                              <pre className="max-h-24 overflow-auto rounded border border-zinc-200 bg-zinc-50 px-2 py-1.5 font-mono text-[0.65rem] leading-snug text-zinc-900 select-all dark:border-zinc-600 dark:bg-zinc-900/60 dark:text-zinc-100">
+                              <pre className="max-h-24 overflow-auto rounded border border-line bg-surface-muted px-2 py-1.5 font-mono text-[0.65rem] leading-snug text-fg select-all">
                                 {visibleSecrets[k.id]}
                               </pre>
                             ) : !k.canReveal ? (
-                              <p className="text-[0.65rem] leading-snug text-zinc-500 dark:text-zinc-400">
+                              <p className="text-[0.65rem] leading-snug text-fg-subtle">
                                 {t("apiKeys.noSecretStored")}
                               </p>
                             ) : null}
@@ -747,19 +743,19 @@ export default function AccountApiKeys() {
                             ) : null}
                           </div>
                         </td>
-                        <td className="max-w-[10rem] truncate py-3 pr-4 text-zinc-700 dark:text-zinc-300">
+                        <td className="max-w-[10rem] truncate py-3 pr-4 text-fg-soft">
                           {k.signInDomain ?? (
-                            <span className="text-zinc-400">—</span>
+                            <span className="text-fg-faint">—</span>
                           )}
                         </td>
                         <td className="py-3 pr-4">
                           {k.signInLogoUrl ? (
                             <KeyLogoThumb url={k.signInLogoUrl} />
                           ) : (
-                            <span className="text-zinc-400">—</span>
+                            <span className="text-fg-faint">—</span>
                           )}
                         </td>
-                        <td className="py-3 pr-4 text-zinc-600 dark:text-zinc-400">
+                        <td className="py-3 pr-4 text-fg-muted">
                           {formatCreated(k.createdAt)}
                         </td>
                         <td className="py-3 text-right">
@@ -791,7 +787,7 @@ export default function AccountApiKeys() {
                         </td>
                       </tr>
                       {editingKeyId === k.id ? (
-                        <tr className="border-b border-zinc-100 bg-zinc-50 dark:border-zinc-700/80 dark:bg-zinc-900/40">
+                        <tr className="border-b border-line bg-surface-muted">
                           <td colSpan={6} className="px-4 py-4">
                             <Form method="post" className="mx-auto max-w-2xl space-y-3">
                               <input
@@ -800,14 +796,14 @@ export default function AccountApiKeys() {
                                 value="update_sign_in"
                               />
                               <input type="hidden" name="keyId" value={k.id} />
-                              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                              <p className="text-xs font-medium text-fg-muted">
                                 {t("apiKeys.editSignInTitle")}
                               </p>
                               <div className="grid gap-3 sm:grid-cols-2">
                                 <div>
                                   <label
                                     htmlFor={`edit-domain-${k.id}`}
-                                    className="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                                    className="block text-xs font-medium text-fg-muted"
                                   >
                                     {t("apiKeys.signInDomain")}
                                   </label>
@@ -825,7 +821,7 @@ export default function AccountApiKeys() {
                                 <div>
                                   <label
                                     htmlFor={`edit-logo-${k.id}`}
-                                    className="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                                    className="block text-xs font-medium text-fg-muted"
                                   >
                                     {t("apiKeys.logoUrlHttps")}
                                   </label>

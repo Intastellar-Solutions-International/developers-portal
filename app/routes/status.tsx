@@ -88,7 +88,7 @@ function StatusPageRegionalLatency({
   return (
     <div className={`mt-2 ${className}`.trim()}>
       <p
-        className={`text-[0.65rem] font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500 ${alignEnd ? "sm:text-right" : ""}`}
+        className={`text-[0.65rem] font-medium uppercase tracking-wide text-fg-faint ${alignEnd ? "sm:text-right": ""}`}
       >
         {copy.latencyByRegionCaption}
       </p>
@@ -101,12 +101,12 @@ function StatusPageRegionalLatency({
           return (
             <li
               key={regionId}
-              className="tabular-nums text-zinc-600 dark:text-zinc-400"
+              className="tabular-nums text-fg-muted"
             >
-              <span className="font-medium text-zinc-700 dark:text-zinc-300">
+              <span className="font-medium text-fg-soft">
                 {label}
               </span>
-              <span className="mx-1.5 text-zinc-400 dark:text-zinc-500">·</span>
+              <span className="mx-1.5 text-fg-faint">·</span>
               <span
                 className={
                   s.ok
@@ -160,10 +160,10 @@ function StatusMonitorRow({
     <li className="py-4">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
-          <p className="font-medium text-zinc-900 dark:text-zinc-100">
+          <p className="font-medium text-fg">
             {r.name}
           </p>
-          <p className="mt-0.5 break-all text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="mt-0.5 break-all text-xs text-fg-subtle">
             {r.url}
           </p>
           {r.error ? (
@@ -190,7 +190,7 @@ function StatusMonitorRow({
               ? interpolate(copy.httpStatus, { code: r.statusCode })
               : copy.noResponse}
           </span>
-          <span className="text-xs text-zinc-500 dark:text-zinc-400">
+          <span className="text-xs text-fg-subtle">
             {r.latencyMs} ms
           </span>
           <StatusPageRegionalLatency
@@ -409,14 +409,14 @@ export default function StatusPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 lg:max-w-6xl">
-      <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+      <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
         {copy.heading}
       </h1>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-2 text-sm text-fg-muted">
         {copy.introBeforeLink}{" "}
         <a
           href="/api/status.json"
-          className="text-brand hover:text-brand-hover"
+          className="text-accent hover:text-accent-hover"
         >
           /api/status.json
         </a>
@@ -451,7 +451,7 @@ export default function StatusPage() {
         <div className="min-w-0 space-y-4">
           {uptime?.variant === "stored" ? (
             <div
-              className="rounded-xl border border-zinc-200 bg-zinc-50/90 px-5 py-4 dark:border-zinc-700 dark:bg-zinc-900/50"
+              className="rounded-xl border border-line bg-surface-muted/90 px-5 py-4"
               aria-label={copy.ariaUptimeStored}
             >
               <p
@@ -460,17 +460,17 @@ export default function StatusPage() {
                 {uptime.percent % 1 === 0
                   ? `${uptime.percent.toFixed(0)}%`
                   : `${uptime.percent.toFixed(1)}%`}{" "}
-                <span className="text-lg font-medium text-zinc-500 dark:text-zinc-400">
+                <span className="text-lg font-medium text-fg-subtle">
                   {copy.uptimeWord}
                 </span>
               </p>
-              <p className="mt-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+              <p className="mt-2 text-xs leading-relaxed text-fg-subtle">
                 {copy.uptimeStoredRunsBefore}{" "}
-                <strong className="font-medium text-zinc-700 dark:text-zinc-300">
+                <strong className="font-medium text-fg-soft">
                   {uptime.totalRuns}
                 </strong>{" "}
                 {copy.uptimeStoredRunsMid}{" "}
-                <strong className="font-medium text-zinc-700 dark:text-zinc-300">
+                <strong className="font-medium text-fg-soft">
                   {uptime.passedRuns}
                 </strong>{" "}
                 {copy.uptimeStoredRunsAfter}
@@ -479,7 +479,7 @@ export default function StatusPage() {
                 <button
                   type="button"
                   onClick={() => setEmbedModalOpen(true)}
-                  className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+                  className="rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-sm font-medium text-fg-soft shadow-sm hover:bg-subtle"
                 >
                   {copy.embedBadgeButton}
                 </button>
@@ -503,7 +503,7 @@ export default function StatusPage() {
               </p>
             </div>
           ) : snapshot && source === "mongodb" ? (
-            <p className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900/40 dark:text-zinc-400">
+            <p className="rounded-lg border border-line bg-surface-muted px-4 py-3 text-sm text-fg-muted">
               {copy.uptimePending}
             </p>
           ) : null}
@@ -519,7 +519,7 @@ export default function StatusPage() {
           ) : null}
 
           {!snapshot && source === "none" ? (
-            <p className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900/50 dark:text-zinc-300">
+            <p className="rounded-lg border border-line bg-surface-muted px-4 py-3 text-sm text-fg-soft">
               {mongoConfigured ? copy.noSnapshotCron : copy.noSnapshotMongo}
             </p>
           ) : null}
@@ -543,7 +543,7 @@ export default function StatusPage() {
                   ? copy.allChecksPassing
                   : copy.someChecksFailing}
               </span>
-              <span className="text-sm text-zinc-500 dark:text-zinc-400">
+              <span className="text-sm text-fg-subtle">
                 {copy.updated} {checkedAtLabel}
                 {source === "mongodb" ? copy.storedUtc : copy.utcOnly}
               </span>
@@ -554,7 +554,7 @@ export default function StatusPage() {
 
       {snapshot ? (
         <>
-          <ul className="mt-8 divide-y divide-zinc-200 dark:divide-zinc-700">
+          <ul className="mt-8 divide-y divide-line">
             {snapshot.results.map((r) => (
               <StatusMonitorRow
                 key={r.id}
@@ -599,39 +599,39 @@ export default function StatusPage() {
       />
 
       <footer
-        className="mt-12 border-t border-zinc-200 pt-6 dark:border-zinc-700"
+        className="mt-12 border-t border-line pt-6"
         role="note"
         aria-label={copy.footnoteAria}
       >
         <p
           id="status-page-footnote-label"
-          className="text-[0.65rem] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500"
+          className="text-[0.65rem] font-semibold uppercase tracking-wider text-fg-faint"
         >
           {copy.footnoteTitle}
         </p>
         <div
-          className="mt-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400"
+          className="mt-2 text-xs leading-relaxed text-fg-subtle"
           aria-labelledby="status-page-footnote-label"
         >
           <p>
             {copy.footnoteP1Before}{" "}
-            <strong className="font-medium text-zinc-600 dark:text-zinc-300">
+            <strong className="font-medium text-fg-muted">
               {copy.footnoteP1Strong}
             </strong>{" "}
             {copy.footnoteP1After}
           </p>
           <p className="mt-2">
             {copy.footnoteP2a}{" "}
-            <code className="rounded bg-zinc-100 px-1 font-mono text-[0.7rem] dark:bg-zinc-800">
+            <code className="rounded bg-subtle px-1 font-mono text-[0.7rem]">
               STATUS_CHECK_TARGETS_JSON
             </code>{" "}
             {copy.footnoteP2b}{" "}
-            <code className="rounded bg-zinc-100 px-1 font-mono text-[0.7rem] dark:bg-zinc-800">
+            <code className="rounded bg-subtle px-1 font-mono text-[0.7rem]">
               STATUS_CHECK_EXTRA_JSON
             </code>{" "}
             {copy.footnoteP2c}{" "}
             {copy.footnoteP2d}{" "}
-            <code className="rounded bg-zinc-100 px-1 font-mono text-[0.7rem] dark:bg-zinc-800">
+            <code className="rounded bg-subtle px-1 font-mono text-[0.7rem]">
               latencyMs
             </code>
             {copy.footnoteP2e}

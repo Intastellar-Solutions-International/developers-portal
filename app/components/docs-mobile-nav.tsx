@@ -8,6 +8,7 @@ import {
   DocsNavSections,
   type ExtraNavSection,
 } from "~/components/docs-nav-sections";
+import { CloseIcon, MenuIcon } from "~/components/ui/icons";
 
 export function DocsMobileNav({
   product,
@@ -42,15 +43,15 @@ export function DocsMobileNav({
 
   return (
     <div className="lg:hidden">
-      <div className="-mx-4 mb-6 flex items-center justify-between gap-3 border-b border-zinc-200 px-4 pb-4 dark:border-zinc-700">
+      <div className="-mx-4 mb-6 flex items-center justify-between gap-3 border-b border-line px-4 pb-4">
         <button
           type="button"
-          className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-800 shadow-sm transition-colors hover:border-brand/50 hover:text-brand dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-brand/45"
+          className="inline-flex items-center gap-2 rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm font-medium text-fg-soft shadow-sm transition-colors hover:border-brand/50 hover:text-accent"
           aria-expanded={open}
           aria-controls={titleId}
           onClick={() => setOpen(true)}
         >
-          <MenuIcon className="size-5 text-zinc-500 dark:text-zinc-400" />
+          <MenuIcon className="size-5 text-fg-subtle" />
           Browse docs
         </button>
         {end ? <div className="shrink-0">{end}</div> : null}
@@ -67,16 +68,16 @@ export function DocsMobileNav({
             role="dialog"
             aria-modal="true"
             aria-label="Documentation menu"
-            className="flex h-full w-[min(20rem,88vw)] flex-col border-r border-zinc-200 bg-zinc-50 shadow-xl dark:border-zinc-700 dark:bg-zinc-900"
+            className="flex h-full w-[min(20rem,88vw)] flex-col border-r border-line bg-surface-muted shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-700">
-              <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3">
+              <p className="text-sm font-semibold text-fg">
                 Documentation
               </p>
               <button
                 type="button"
-                className="rounded-md p-2 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                className="rounded-md p-2 text-fg-subtle hover:bg-subtle hover:text-fg-soft"
                 aria-label="Close menu"
                 onClick={() => setOpen(false)}
               >
@@ -102,38 +103,3 @@ export function DocsMobileNav({
   );
 }
 
-function MenuIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden
-    >
-      <path d="M4 6h16M4 12h16M4 18h16" />
-    </svg>
-  );
-}
-
-function CloseIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden
-    >
-      <path d="M18 6 6 18M6 6l12 12" />
-    </svg>
-  );
-}

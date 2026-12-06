@@ -35,10 +35,6 @@ export type RootLoaderData = {
   githubOAuthConfigured?: boolean;
   /** UI language (cookie / Accept-Language). */
   locale?: Locale;
-  /**
-   * Migration strip: legacy developers Referer and/or `?ref=legacy` on the URL (e.g. htaccess 301).
-   */
-  legacyBannerFromLegacyReferrer?: boolean;
   portalAccount?: {
     accountId: string;
     email: string;

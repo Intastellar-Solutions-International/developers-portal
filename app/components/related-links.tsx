@@ -2,7 +2,8 @@ import type { ComponentPropsWithoutRef } from "react";
 import { Link } from "react-router";
 
 import type { RelatedLink } from "~/lib/docs.server";
-import { useLocalizedHref } from "~/providers/i18n-provider";
+import { ArrowRightIcon } from "~/components/ui/icons";
+import { useI18n, useLocalizedHref } from "~/providers/i18n-provider";
 
 function RelatedInternalLink(
   props: ComponentPropsWithoutRef<"a"> & { href: string },
@@ -40,25 +41,25 @@ function RelatedAnchor(props: ComponentPropsWithoutRef<"a">) {
 }
 
 export function RelatedLinks({ items }: { items: RelatedLink[] | undefined }) {
+  const { t } = useI18n();
   const list = items ?? [];
   if (list.length === 0) return null;
 
   return (
     <nav
-      className="not-prose mt-10 border-t border-zinc-200 pt-8 dark:border-zinc-700"
-      aria-label="Related pages"
+      className="not-prose mt-14"
+      aria-label={t("docs.relatedHeading")}
     >
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-        Related
-      </h2>
-      <ul className="mt-3 space-y-2">
+      <h2 className="eyebrow">{t("docs.relatedHeading")}</h2>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
         {list.map((item) => (
           <li key={`${item.href}-${item.title}`}>
             <RelatedAnchor
               href={item.href}
-              className="text-brand hover:text-brand-hover hover:underline"
+              className="card-interactive group flex h-full items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-fg hover:border-brand/50"
             >
-              {item.title}
+              <span className="min-w-0">{item.title}</span>
+              <ArrowRightIcon className="shrink-0 text-fg-faint transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
             </RelatedAnchor>
           </li>
         ))}

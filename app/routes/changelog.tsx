@@ -93,8 +93,8 @@ function changelogHref(platform: Platform, signinSource?: SigninSource) {
 
 function tabClass(active: boolean) {
   return active
-    ? "bg-zinc-900 text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-900"
-    : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
+    ? "btn-inverse  shadow-sm"
+    : "text-fg-muted hover:bg-subtle hover:text-fg";
 }
 
 function GithubEntryList({
@@ -107,22 +107,22 @@ function GithubEntryList({
   const { entries, repo, error } = data;
   return (
     <>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-2 text-sm text-fg-muted">
         Repository{" "}
         <a
           href={`https://github.com/${repo}`}
-          className="text-brand hover:text-brand-hover"
+          className="text-accent hover:text-accent-hover"
           target="_blank"
           rel="noreferrer noopener"
         >
           {repo}
         </a>
         .{" "}
-        <strong className="font-medium text-zinc-800 dark:text-zinc-200">
+        <strong className="font-medium text-fg-soft">
           Releases
         </strong>{" "}
         are listed when available; otherwise{" "}
-        <strong className="font-medium text-zinc-800 dark:text-zinc-200">
+        <strong className="font-medium text-fg-soft">
           tags
         </strong>{" "}
         appear without notes.
@@ -138,7 +138,7 @@ function GithubEntryList({
         ))}
       </ol>
       {entries.length === 0 && !error ? (
-        <p className="mt-8 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-8 text-sm text-fg-muted">
           {emptyHint}
         </p>
       ) : null}
@@ -148,20 +148,20 @@ function GithubEntryList({
 
 function GithubEntry({ e }: { e: ChangelogEntry & { renderedBody?: string } }) {
   return (
-    <li className="border-b border-zinc-200 pb-10 dark:border-zinc-700">
+    <li className="border-b border-line pb-10">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <a
           href={e.url}
           target="_blank"
           rel="noreferrer noopener"
-          className="text-lg font-semibold text-brand hover:text-brand-hover"
+          className="text-lg font-semibold text-accent hover:text-accent-hover"
         >
           {e.title}
         </a>
-        <span className="text-sm text-zinc-500 dark:text-zinc-400">
+        <span className="text-sm text-fg-subtle">
           {formatDate(e.date) ?? e.tag}
           {e.prerelease ? (
-            <span className="ml-2 rounded bg-zinc-200 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">
+            <span className="ml-2 rounded bg-subtle px-2 py-0.5 text-xs font-medium text-fg-soft">
               Pre-release
             </span>
           ) : null}
@@ -172,11 +172,11 @@ function GithubEntry({ e }: { e: ChangelogEntry & { renderedBody?: string } }) {
       </div>
       {e.renderedBody ? (
         <div
-          className="prose prose-sm prose-zinc mt-4 max-w-none dark:prose-invert"
+          className="docs-prose prose prose-sm mt-4 max-w-none"
           dangerouslySetInnerHTML={{ __html: e.renderedBody }}
         />
       ) : e.source === "tag" ? (
-        <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="mt-2 text-sm text-fg-subtle">
           No GitHub release notes for this tag—open the link to compare on
           GitHub.
         </p>
@@ -190,11 +190,11 @@ function NpmEntryList({ data }: { data: NpmChangelogResult }) {
   const npmWeb = `https://www.npmjs.com/package/${encodeURIComponent(packageName)}`;
   return (
     <>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-2 text-sm text-fg-muted">
         Publish history from the npm registry for{" "}
         <a
           href={npmWeb}
-          className="text-brand hover:text-brand-hover"
+          className="text-accent hover:text-accent-hover"
           target="_blank"
           rel="noreferrer noopener"
         >
@@ -212,18 +212,18 @@ function NpmEntryList({ data }: { data: NpmChangelogResult }) {
         {entries.map((e: NpmChangelogEntry) => (
           <li
             key={e.version}
-            className="border-b border-zinc-200 pb-8 dark:border-zinc-700"
+            className="border-b border-line pb-8"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <a
                 href={e.url}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="text-lg font-semibold text-brand hover:text-brand-hover"
+                className="text-lg font-semibold text-accent hover:text-accent-hover"
               >
                 v{e.version}
               </a>
-              <span className="text-sm text-zinc-500 dark:text-zinc-400">
+              <span className="text-sm text-fg-subtle">
                 {formatDate(e.date) ?? "—"}
               </span>
             </div>
@@ -231,7 +231,7 @@ function NpmEntryList({ data }: { data: NpmChangelogResult }) {
         ))}
       </ol>
       {entries.length === 0 && !error ? (
-        <p className="mt-8 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-8 text-sm text-fg-muted">
           No versions returned from the registry.
         </p>
       ) : null}
@@ -250,15 +250,15 @@ export default function ChangelogPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+      <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
         Changelog
       </h1>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-2 text-sm text-fg-muted">
         Product version history on inta.dev. Choose a platform below.
       </p>
 
       <div
-        className="mt-8 flex flex-wrap gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-700 dark:bg-zinc-900/50"
+        className="mt-8 flex flex-wrap gap-2 rounded-xl border border-line bg-surface-muted p-1"
         aria-label="Choose product"
       >
         <Link
@@ -288,7 +288,7 @@ export default function ChangelogPage() {
         <section className="mt-10" aria-labelledby="consents-heading">
           <h2
             id="consents-heading"
-            className="text-lg font-semibold text-zinc-900 dark:text-zinc-50"
+            className="text-lg font-semibold text-fg"
           >
             Intastellar Consents
           </h2>
@@ -301,7 +301,7 @@ export default function ChangelogPage() {
         <section className="mt-10" aria-labelledby="analytics-heading">
           <h2
             id="analytics-heading"
-            className="text-lg font-semibold text-zinc-900 dark:text-zinc-50"
+            className="text-lg font-semibold text-fg"
           >
             Intastellar Analytics
           </h2>
@@ -311,9 +311,9 @@ export default function ChangelogPage() {
               emptyHint="No releases or tags returned for this repository."
             />
           ) : (
-            <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="mt-4 text-sm text-fg-muted">
               GitHub release notes for Intastellar Analytics are not yet configured.
-              Set the <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-800">ANALYTICS_CHANGELOG_GITHUB_REPO</code> environment variable to enable this tab.
+              Set the <code className="rounded bg-subtle px-1">ANALYTICS_CHANGELOG_GITHUB_REPO</code> environment variable to enable this tab.
             </p>
           )}
         </section>
@@ -321,24 +321,24 @@ export default function ChangelogPage() {
         <section className="mt-10" aria-labelledby="signin-heading">
           <h2
             id="signin-heading"
-            className="text-lg font-semibold text-zinc-900 dark:text-zinc-50"
+            className="text-lg font-semibold text-fg"
           >
             Intastellar Sign-In
           </h2>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-fg-muted">
             The web SDK is published as{" "}
-            <strong className="font-medium text-zinc-800 dark:text-zinc-200">
+            <strong className="font-medium text-fg-soft">
               {signinNpm.packageName}
             </strong>
             ; the source repo is{" "}
-            <strong className="font-medium text-zinc-800 dark:text-zinc-200">
+            <strong className="font-medium text-fg-soft">
               {signinGithub.repo}
             </strong>
             .
           </p>
 
           <div
-            className="mt-6 flex flex-wrap gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-700 dark:bg-zinc-900/50"
+            className="mt-6 flex flex-wrap gap-2 rounded-xl border border-line bg-surface-muted p-1"
             aria-label="Sign-In: npm or GitHub"
           >
             <Link

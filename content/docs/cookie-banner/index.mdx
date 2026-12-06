@@ -13,55 +13,22 @@ Intastellar Consents is a **script-first CMP** for small sites and teams who shi
 
 **Trust model:** the product applies the **consent mechanics** documented here. **You** are responsible for correct placement, GTM configuration, and legal positioning. If you follow [Quickstart](/docs/cookie-banner/quickstart) → [How it works](/docs/cookie-banner/how-it-works) → [Core concepts](/docs/cookie-banner/core-concepts), you can **verify behaviour in DevTools and GTM Preview** before production.
 
-<div className="not-prose my-8 rounded-xl border border-emerald-300/70 bg-gradient-to-br from-emerald-50 via-white to-teal-50/90 p-5 shadow-md shadow-emerald-900/5 ring-1 ring-emerald-500/10 dark:border-emerald-800/60 dark:from-emerald-950/50 dark:via-zinc-950 dark:to-emerald-950/30 dark:shadow-black/20 dark:ring-emerald-400/10 md:p-6">
-  <div className="m-0 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-emerald-900 dark:text-emerald-400">
-    Start here
-  </div>
-  <div className="mt-3 text-base font-medium leading-relaxed text-zinc-900 dark:text-zinc-100">
-    <a
-      href="/docs/cookie-banner/quickstart"
-      className="font-semibold text-emerald-800 underline decoration-emerald-600/35 underline-offset-[3px] transition-colors hover:text-emerald-900 hover:decoration-emerald-700 dark:text-emerald-300 dark:decoration-emerald-400/35 dark:hover:text-emerald-200"
-    >
-      Quickstart
-    </a>
-    <span className="mx-2 font-normal text-zinc-400 dark:text-zinc-500" aria-hidden="true">
-      →
-    </span>
-    <a
-      href="/docs/cookie-banner/how-it-works"
-      className="font-semibold text-emerald-800 underline decoration-emerald-600/35 underline-offset-[3px] transition-colors hover:text-emerald-900 hover:decoration-emerald-700 dark:text-emerald-300 dark:decoration-emerald-400/35 dark:hover:text-emerald-200"
-    >
-      How it works
-    </a>
-    <span className="mx-2 font-normal text-zinc-400 dark:text-zinc-500" aria-hidden="true">
-      →
-    </span>
-    <a
-      href="/docs/cookie-banner/core-concepts"
-      className="font-semibold text-emerald-800 underline decoration-emerald-600/35 underline-offset-[3px] transition-colors hover:text-emerald-900 hover:decoration-emerald-700 dark:text-emerald-300 dark:decoration-emerald-400/35 dark:hover:text-emerald-200"
-    >
-      Core concepts
-    </a>
-    <span className="mx-2 font-normal text-zinc-400 dark:text-zinc-500" aria-hidden="true">
-      →
-    </span>
-    <a
-      href="/docs/cookie-banner/debugging"
-      className="font-semibold text-emerald-800 underline decoration-emerald-600/35 underline-offset-[3px] transition-colors hover:text-emerald-900 hover:decoration-emerald-700 dark:text-emerald-300 dark:decoration-emerald-400/35 dark:hover:text-emerald-200"
-    >
-      Debugging
-    </a>
-    <span className="mt-2 block text-sm font-normal text-zinc-600 dark:text-zinc-400">
-      ~5 min to install · then read through for production
-    </span>
-  </div>
-</div>
+<ReadingPath
+  title="Start here"
+  note="~2 min to install · then read through for production"
+  steps={[
+    { href: "/docs/cookie-banner/quickstart", label: "Quickstart" },
+    { href: "/docs/cookie-banner/how-it-works", label: "How it works" },
+    { href: "/docs/cookie-banner/core-concepts", label: "Core concepts" },
+    { href: "/docs/cookie-banner/debugging", label: "Debugging" },
+  ]}
+/>
 
 ## Developer reference
 
 | Topic | Guide |
 | --- | --- |
-| **Quickstart (~5 min)** | [Quickstart](/docs/cookie-banner/quickstart) — copy-paste `window.INTA` + `uc.js`, exact `<head>` placement, expected before/after consent |
+| **Quickstart (~2 min)** | [Quickstart](/docs/cookie-banner/quickstart) — copy-paste `window.INTA` + `uc.js`, exact `<head>` placement, expected before/after consent |
 | **Architecture** | [How it works](/docs/cookie-banner/how-it-works) — page load order, blocking model, GTM/GA/Meta signals |
 | **Core concepts** | [Core concepts](/docs/cookie-banner/core-concepts) — purposes, consent states, blocking vs your tags, responsibility split |
 | **Troubleshooting** | [Debugging](/docs/cookie-banner/debugging) — banner missing, tags early, consent not sticking, GTM triggers |
@@ -84,80 +51,16 @@ Public overview (non-docs): [Intastellar Consents](https://www.intastellarsoluti
 
 ## Implemented by
 
-<div className="not-prose my-8 grid grid-cols-2 place-items-center gap-x-6 gap-y-8 sm:grid-cols-3 md:grid-cols-5 md:gap-x-8">
-  <a
-    href="https://www.bicycleferry.com"
-    target="_blank"
-    rel="noreferrer noopener"
-    className="flex h-16 w-full max-w-[10.5rem] items-center justify-center rounded-lg bg-zinc-600 p-3 dark:bg-zinc-700"
-  >
-    <img
-      src="https://www.cykelfaergen.info/assets/logo/logo.svg"
-      alt="Cykelfærgen Flensborg Fjord"
-      className="max-h-10 w-full object-contain object-center"
-    />
-  </a>
-  <a
-    href="https://laesoe-booking.dk"
-    target="_blank"
-    rel="noreferrer noopener"
-    className="flex h-16 w-full max-w-[10.5rem] items-center justify-center rounded-lg bg-zinc-600 p-3 dark:bg-zinc-700"
-  >
-    <img
-      src="https://laesoe-booking.dk/images/logo.png"
-      alt="Læsø Pakkerejser"
-      className="max-h-10 w-full object-contain object-center"
-    />
-  </a>
-  <a
-    href="https://teamjacobsen.dk"
-    target="_blank"
-    rel="noreferrer noopener"
-    className="flex h-16 w-full max-w-[10.5rem] items-center justify-center rounded-lg bg-zinc-600 p-3 dark:bg-zinc-700"
-  >
-    <img
-      src="https://teamjacobsen.dk/img-own/TB_logo_white_91x50.jpg"
-      alt="Team Jacobsen"
-      className="max-h-10 w-full object-contain object-center"
-    />
-  </a>
-  <a
-    href="https://www.laesoe-efterskole.dk"
-    target="_blank"
-    rel="noreferrer noopener"
-    className="flex h-16 w-full max-w-[10.5rem] items-center justify-center rounded-lg bg-zinc-600 p-3 dark:bg-zinc-700"
-  >
-    <img
-      src="https://www.laesoe-efterskole.dk/wp-content/uploads/2023/09/cropped-cropped-cropped-cropped-cropped-LaesoeEfterskole_Logo_Farve-1.png"
-      alt="Læssø Efterskole"
-      className="max-h-10 w-full object-contain object-center"
-    />
-  </a>
-  <a
-    href="https://klinik-fysioterapi.dk"
-    target="_blank"
-    rel="noreferrer noopener"
-    className="flex h-16 w-full max-w-[10.5rem] items-center justify-center rounded-lg bg-zinc-600 p-3 dark:bg-zinc-700"
-  >
-    <img
-      src="https://klinik-fysioterapi.dk/wp-content/uploads/2022/05/cropped-Logo-1-a-768x532.png"
-      alt="Klinik Fysioterapi, Nordborg"
-      className="max-h-10 w-full object-contain object-center"
-    />
-  </a>
-  <a
-    href="https://www.asasoftware.aero"
-    target="_blank"
-    rel="noreferrer noopener"
-    className="flex h-16 w-full max-w-[10.5rem] items-center justify-center rounded-lg bg-zinc-600 p-3 dark:bg-zinc-700"
-  >
-    <img
-      src="https://asasoftware.aero/wp-content/uploads/2020/04/ASA.svg"
-      alt="Læssø Efterskole"
-      className="max-h-10 w-full object-contain object-center"
-    />
-  </a>
-</div>
+<LogoWall
+  logos={[
+    { href: "https://www.bicycleferry.com", src: "https://www.cykelfaergen.info/assets/logo/logo.svg", alt: "Cykelfærgen Flensborg Fjord" },
+    { href: "https://laesoe-booking.dk", src: "https://laesoe-booking.dk/images/logo.png", alt: "Læsø Pakkerejser" },
+    { href: "https://teamjacobsen.dk", src: "https://teamjacobsen.dk/img-own/TB_logo_white_91x50.jpg", alt: "Team Jacobsen" },
+    { href: "https://www.laesoe-efterskole.dk", src: "https://www.laesoe-efterskole.dk/wp-content/uploads/2023/09/cropped-cropped-cropped-cropped-cropped-LaesoeEfterskole_Logo_Farve-1.png", alt: "Læsø Efterskole" },
+    { href: "https://klinik-fysioterapi.dk", src: "https://klinik-fysioterapi.dk/wp-content/uploads/2022/05/cropped-Logo-1-a-768x532.png", alt: "Klinik Fysioterapi, Nordborg" },
+    { href: "https://www.asasoftware.aero", src: "https://asasoftware.aero/wp-content/uploads/2020/04/ASA.svg", alt: "ASA Software" },
+  ]}
+/>
 
 ## JavaScript
 

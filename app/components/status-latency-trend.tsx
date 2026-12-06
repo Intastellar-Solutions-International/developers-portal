@@ -19,7 +19,7 @@ export function StatusLatencyTrend({ points, label, copy }: Props) {
 
   if (withLatency.length < 2) {
     return (
-      <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-500">
+      <p className="mt-2 text-xs text-fg-subtle">
         {copy.latencyNeedsTwoRuns}
       </p>
     );
@@ -45,12 +45,12 @@ export function StatusLatencyTrend({ points, label, copy }: Props) {
 
   return (
     <div className="mt-3">
-      <p className="mb-1 text-[0.65rem] font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+      <p className="mb-1 text-[0.65rem] font-medium uppercase tracking-wide text-fg-faint">
         {interpolate(copy.latencyResponseTime, { label })}
       </p>
       <div className="flex w-full flex-wrap items-end gap-3">
         <svg
-          className="h-11 w-full flex-1 text-brand dark:text-brand"
+          className="h-11 w-full flex-1 text-accent"
           width={w}
           height={h}
           viewBox={`0 0 ${w} ${h}`}
@@ -67,7 +67,7 @@ export function StatusLatencyTrend({ points, label, copy }: Props) {
             y1={h - pad}
             x2={w - pad}
             y2={h - pad}
-            className="stroke-zinc-200 dark:stroke-zinc-700"
+            className="stroke-line"
             strokeWidth={1}
           />
           <path
@@ -79,21 +79,21 @@ export function StatusLatencyTrend({ points, label, copy }: Props) {
             strokeLinejoin="round"
           />
         </svg>
-        <div className="text-[0.7rem] leading-tight text-zinc-500 dark:text-zinc-400">
+        <div className="text-[0.7rem] leading-tight text-fg-subtle">
           <div>
-            <span className="text-zinc-400 dark:text-zinc-500">
+            <span className="text-fg-faint">
               {copy.latencyMin}{" "}
             </span>
             {min} ms
           </div>
           <div>
-            <span className="text-zinc-400 dark:text-zinc-500">
+            <span className="text-fg-faint">
               {copy.latencyMax}{" "}
             </span>
             {max} ms
           </div>
           <div>
-            <span className="text-zinc-400 dark:text-zinc-500">
+            <span className="text-fg-faint">
               {copy.latencyLatest}{" "}
             </span>
             {withLatency[withLatency.length - 1]!.latencyMs} ms

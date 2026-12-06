@@ -214,16 +214,6 @@ export const en = {
     preview: "preview",
     demoCompany: "Acme Demo",
   },
-  legacy: {
-    line1Strong: "Formerly developers.intastellarsolutions.com",
-    line1Mid: " — developer documentation and tools now live here on ",
-    line1Brand: "inta.dev",
-    line1AfterBrand: ".",
-    line2Before: "The legacy site showed a ",
-    badge: "Developer accounts",
-    line2After:
-      " focus only — no billing or paid products were offered there.",
-  },
   a11y: {
     colorTheme: "Color theme",
     lightTheme: "Light theme",
@@ -272,6 +262,9 @@ export const en = {
     copied: "Copied",
     copyFailed: "Failed",
     onThisPage: "On this page",
+    previous: "Previous",
+    next: "Next",
+    lastUpdated: "Last updated",
     docPageFallbackDescription:
       "{{title}} — Intastellar developer documentation on inta.dev.",
     saveToProfile: "Save to profile",
@@ -366,6 +359,12 @@ export const en = {
     loginLegalPrivacyLabel: "Privacy Policy",
     loginLegalSuffix: ".",
     loginGitHubSignIn: "Continue with GitHub",
+    loginPanelEyebrow: "Intastellar Developers",
+    loginPanelTitle: "One account for every Intastellar tool",
+    loginFeatureKeys: "Create and manage API keys for your sites",
+    loginFeatureSaved: "Save docs to your profile and pick up where you left off",
+    loginFeatureLinked: "Sign in with Intastellar or GitHub — same portal account",
+    loginDivider: "or",
     loginGitHubHint:
       "Same portal account and saved docs as Intastellar after you authorize on GitHub.",
     loginGitHubErrorDisabled:

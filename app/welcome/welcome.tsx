@@ -4,46 +4,7 @@ import { docHref, getDefaultVersionSlug } from "~/lib/docs-versions";
 import { withLocalePrefix } from "~/lib/i18n/localized-path";
 import { requestOpenSearch } from "~/lib/search-overlay-context";
 import { useI18n } from "~/providers/i18n-provider";
-
-function ArrowRightIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M5 12h14" />
-      <path d="m12 5 7 7-7 7" />
-    </svg>
-  );
-}
-
-function SearchSparkleIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="m12 3-1.2 4.2L6.6 8.4l4.2 1.2L12 13.8l1.2-4.2 4.2-1.2-4.2-1.2L12 3Z" />
-      <path d="M5 19v-2M19 19v-2M5 5V3M19 5V3" />
-    </svg>
-  );
-}
+import { ArrowRightIcon, SparkleIcon } from "~/components/ui/icons";
 
 function DecoConsents({ className }: { className?: string }) {
   return (
@@ -196,6 +157,63 @@ function DecoPlatform({ className }: { className?: string }) {
   );
 }
 
+type ProductTone = "sky" | "emerald" | "violet" | "amber";
+
+/** Tinted illustration panel + CTA color per product; the card chrome itself is shared. */
+const TONE_CLASSES: Record<ProductTone, { panel: string; cta: string }> = {
+  sky: {
+    panel: "from-sky-50 to-sky-100/40 dark:from-sky-400/[0.07] dark:to-transparent",
+    cta: "text-sky-700 dark:text-sky-300",
+  },
+  emerald: {
+    panel: "from-emerald-50 to-emerald-100/40 dark:from-emerald-400/[0.07] dark:to-transparent",
+    cta: "text-emerald-700 dark:text-emerald-300",
+  },
+  violet: {
+    panel: "from-violet-50 to-violet-100/40 dark:from-violet-400/[0.07] dark:to-transparent",
+    cta: "text-violet-700 dark:text-violet-300",
+  },
+  amber: {
+    panel: "from-amber-50 to-amber-100/40 dark:from-amber-400/[0.07] dark:to-transparent",
+    cta: "text-accent",
+  },
+};
+
+function ProductCard({
+  to,
+  tone,
+  title,
+  body,
+  cta,
+  Deco,
+}: {
+  to: string;
+  tone: ProductTone;
+  title: string;
+  body: string;
+  cta: string;
+  Deco: (props: { className?: string }) => React.ReactNode;
+}) {
+  const c = TONE_CLASSES[tone];
+  return (
+    <Link to={to} className="card-interactive group flex flex-col overflow-hidden">
+      <div
+        className={`pointer-events-none flex justify-center border-b border-line bg-linear-to-b px-6 pt-6 ${c.panel}`}
+      >
+        <Deco className="h-24 w-full max-w-44 transition-transform duration-300 group-hover:scale-[1.03]" />
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <h2 className="text-base font-semibold tracking-tight text-fg">{title}</h2>
+        <p className="mt-1.5 flex-1 text-sm leading-relaxed text-fg-muted">{body}</p>
+        <span className={`mt-5 inline-flex items-center gap-1.5 text-sm font-semibold ${c.cta}`}>
+          {cta}
+          <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
 export function Welcome() {
   const { t, locale } = useI18n();
   const lp = (path: string) => withLocalePrefix(path, locale);
@@ -203,56 +221,84 @@ export function Welcome() {
   const vAcc = getDefaultVersionSlug("accounts-sign-in");
   const vAna = getDefaultVersionSlug("analytics");
 
-  const consentsHome = docHref(locale, "cookie-banner", vCb);
-  const accountsHome = docHref(locale, "accounts-sign-in", vAcc);
-  const analyticsHome = docHref(locale, "analytics", vAna);
-  const jsStart = docHref(
-    locale,
-    "cookie-banner",
-    vCb,
-    "javascript/getting-started",
-  );
-  const accStart = docHref(
-    locale,
-    "accounts-sign-in",
-    vAcc,
-    "web/getting-started",
-  );
+  const jsStart = docHref(locale, "cookie-banner", vCb, "javascript/getting-started");
+  const accStart = docHref(locale, "accounts-sign-in", vAcc, "web/getting-started");
+
+  const products = [
+    {
+      to: docHref(locale, "cookie-banner", vCb),
+      tone: "sky",
+      title: t("home.cardConsentsTitle"),
+      body: t("home.cardConsentsBody"),
+      cta: t("home.cardConsentsCta"),
+      Deco: DecoConsents,
+    },
+    {
+      to: docHref(locale, "analytics", vAna),
+      tone: "emerald",
+      title: t("home.cardAnalyticsTitle"),
+      body: t("home.cardAnalyticsBody"),
+      cta: t("home.cardAnalyticsCta"),
+      Deco: DecoAnalytics,
+    },
+    {
+      to: docHref(locale, "accounts-sign-in", vAcc),
+      tone: "violet",
+      title: t("home.cardAccountsTitle"),
+      body: t("home.cardAccountsBody"),
+      cta: t("home.cardAccountsCta"),
+      Deco: DecoAccounts,
+    },
+    {
+      to: lp("/docs"),
+      tone: "amber",
+      title: t("home.cardAllTitle"),
+      body: t("home.cardAllBody"),
+      cta: t("home.cardAllCta"),
+      Deco: DecoPlatform,
+    },
+  ] as const;
 
   return (
-    <div className="bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50">
+    <div className="text-fg">
       {/* Hero */}
-      <section className="border-b border-zinc-200/80 dark:border-zinc-800">
-        <div className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:pb-20 sm:pt-16">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-            <div className="max-w-2xl">
-              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl sm:leading-tight">
-                {t("home.heroTitle")}
-              </h1>
-              <p className="mt-4 text-lg leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-xl">
-                {t("home.heroLead1")}
-                <span className="text-zinc-800 dark:text-zinc-200">
-                  {t("home.heroLeadConsent")}
-                </span>
-                {t("home.heroLead2")}
-                <span className="text-zinc-800 dark:text-zinc-200">
-                  {t("home.heroLeadSignin")}
-                </span>
-                {t("home.heroLead3")}
-                <span className="font-medium text-brand dark:text-brand">
-                  {t("home.heroLeadBrand")}
-                </span>
-                {t("home.heroLead4")}
-              </p>
-            </div>
+      <section className="relative isolate overflow-hidden border-b border-line">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_28rem_at_15%_-10%,color-mix(in_srgb,var(--color-brand)_16%,transparent),transparent_70%)]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(var(--line)_1px,transparent_1px),linear-gradient(90deg,var(--line)_1px,transparent_1px)] bg-size-[3rem_3rem] opacity-50 mask-[radial-gradient(ellipse_at_top_left,black,transparent_65%)]"
+        />
+        <div className="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:pb-20 sm:pt-20">
+          <div className="max-w-3xl">
+            <h1 className="text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-6xl sm:leading-[1.05]">
+              {t("home.heroTitle")}
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-fg-muted text-pretty sm:text-xl">
+              {t("home.heroLead1")}
+              <span className="text-fg">{t("home.heroLeadConsent")}</span>
+              {t("home.heroLead2")}
+              <span className="text-fg">{t("home.heroLeadSignin")}</span>
+              {t("home.heroLead3")}
+              <span className="font-medium text-accent">{t("home.heroLeadBrand")}</span>
+              {t("home.heroLead4")}
+            </p>
+          </div>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link to={lp("/docs")} className="btn-primary px-5 py-2.5">
+              {t("home.cardAllCta")}
+              <ArrowRightIcon />
+            </Link>
             <button
               type="button"
               onClick={() => requestOpenSearch()}
-              className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-full border border-zinc-200 bg-zinc-50 px-4 text-sm font-medium text-zinc-700 shadow-sm transition-colors hover:border-zinc-300 hover:bg-white dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
+              className="btn-secondary px-4 py-2.5 font-medium text-fg-soft"
             >
-              <SearchSparkleIcon className="text-brand" />
+              <SparkleIcon className="size-4 text-accent" />
               {t("home.searchDocs")}
-              <kbd className="ml-1 hidden rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 sm:inline dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-400">
+              <kbd className="ml-1 hidden rounded border border-line bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-fg-subtle sm:inline">
                 ⌘K
               </kbd>
             </button>
@@ -260,138 +306,52 @@ export function Welcome() {
         </div>
       </section>
 
-      {/* Featured cards */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:py-16">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <Link
-            to={consentsHome}
-            className="group relative flex flex-col overflow-hidden rounded-2xl border border-sky-200/80 bg-linear-to-b from-sky-50 to-sky-100/50 p-6 shadow-sm transition-shadow hover:shadow-md dark:border-sky-900/50 dark:from-sky-950/40 dark:to-sky-950/20 dark:hover:border-sky-800/60"
-          >
-            <h2 className="text-lg font-semibold text-sky-900 dark:text-sky-200">
-              {t("home.cardConsentsTitle")}
-            </h2>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-sky-950/70 dark:text-sky-100/70">
-              {t("home.cardConsentsBody")}
-            </p>
-            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-sky-800 dark:text-sky-200">
-              {t("home.cardConsentsCta")}
-              <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
-            </span>
-            <div className="pointer-events-none -mx-2 mt-4 flex justify-center opacity-90">
-              <DecoConsents className="h-28 w-full max-w-50" />
-            </div>
-          </Link>
-
-          <Link
-            to={analyticsHome}
-            className="group relative flex flex-col overflow-hidden rounded-2xl border border-emerald-200/80 bg-linear-to-b from-emerald-50 to-emerald-100/50 p-6 shadow-sm transition-shadow hover:shadow-md dark:border-emerald-900/50 dark:from-emerald-950/40 dark:to-emerald-950/20 dark:hover:border-emerald-800/60"
-          >
-            <h2 className="text-lg font-semibold text-emerald-900 dark:text-emerald-200">
-              {t("home.cardAnalyticsTitle")}
-            </h2>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-emerald-950/70 dark:text-emerald-100/70">
-              {t("home.cardAnalyticsBody")}
-            </p>
-            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-800 dark:text-emerald-200">
-              {t("home.cardAnalyticsCta")}
-              <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
-            </span>
-            <div className="pointer-events-none -mx-2 mt-4 flex justify-center opacity-90">
-              <DecoAnalytics className="h-28 w-full max-w-50" />
-            </div>
-          </Link>
-
-          <Link
-            to={accountsHome}
-            className="group relative flex flex-col overflow-hidden rounded-2xl border border-violet-200/80 bg-linear-to-b from-violet-50 to-violet-100/50 p-6 shadow-sm transition-shadow hover:shadow-md dark:border-violet-900/50 dark:from-violet-950/40 dark:to-violet-950/20 dark:hover:border-violet-800/60"
-          >
-            <h2 className="text-lg font-semibold text-violet-900 dark:text-violet-200">
-              {t("home.cardAccountsTitle")}
-            </h2>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-violet-950/70 dark:text-violet-100/70">
-              {t("home.cardAccountsBody")}
-            </p>
-            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-violet-800 dark:text-violet-200">
-              {t("home.cardAccountsCta")}
-              <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
-            </span>
-            <div className="pointer-events-none -mx-2 mt-4 flex justify-center opacity-90">
-              <DecoAccounts className="h-28 w-full max-w-50" />
-            </div>
-          </Link>
-
-          <Link
-            to={lp("/docs")}
-            className="group relative flex flex-col overflow-hidden rounded-2xl border border-amber-200/80 bg-linear-to-b from-amber-50 to-amber-100/40 p-6 shadow-sm transition-shadow hover:shadow-md dark:border-amber-900/45 dark:from-amber-950/35 dark:to-amber-950/15 dark:hover:border-amber-800/55"
-          >
-            <h2 className="text-lg font-semibold text-amber-950 dark:text-amber-200">
-              {t("home.cardAllTitle")}
-            </h2>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-amber-950/70 dark:text-amber-100/70">
-              {t("home.cardAllBody")}
-            </p>
-            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-amber-900 dark:text-amber-200">
-              {t("home.cardAllCta")}
-              <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
-            </span>
-            <div className="pointer-events-none -mx-2 mt-4 flex justify-center opacity-90">
-              <DecoPlatform className="h-28 w-full max-w-50" />
-            </div>
-          </Link>
+      {/* Products */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:py-16">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {products.map((p) => (
+            <ProductCard key={p.to} {...p} />
+          ))}
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            to={jsStart}
-            className="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 shadow-sm transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
-          >
+        <div className="mt-10 flex flex-wrap items-center gap-3">
+          <Link to={jsStart} className="btn-secondary font-medium text-fg-soft">
             {t("home.quickConsents")}
-            <ArrowRightIcon className="ml-1.5 opacity-70" />
+            <ArrowRightIcon className="opacity-60" />
           </Link>
-          <Link
-            to={accStart}
-            className="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 shadow-sm transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
-          >
+          <Link to={accStart} className="btn-secondary font-medium text-fg-soft">
             {t("home.quickAccounts")}
-            <ArrowRightIcon className="ml-1.5 opacity-70" />
+            <ArrowRightIcon className="opacity-60" />
           </Link>
-          <Link
-            to={lp("/account/login")}
-            className="inline-flex items-center justify-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground shadow-sm transition-colors hover:bg-brand-hover"
-          >
+          <Link to={lp("/account/login")} className="btn-ghost font-medium sm:ml-auto">
             {t("home.signInPortal")}
+            <ArrowRightIcon className="opacity-60" />
           </Link>
         </div>
       </section>
 
       {/* Secondary band */}
-      <section className="border-t border-zinc-200/80 bg-zinc-50 py-16 dark:border-zinc-800 dark:bg-zinc-900/50">
-        <div className="mx-auto max-w-6xl px-4">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            {t("home.bandTitle")}
-          </h2>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-            {t("home.bandBody")}
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+      <section className="border-t border-line bg-surface-muted py-16">
+        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              {t("home.bandTitle")}
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-fg-muted">{t("home.bandBody")}</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
             <button
               type="button"
               onClick={() => requestOpenSearch()}
-              className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+              className="btn btn-inverse px-5 py-2.5"
             >
-              <SearchSparkleIcon className="size-4" />
+              <SparkleIcon className="size-4" />
               {t("home.openSearch")}
             </button>
-            <Link
-              to={lp("/changelog")}
-              className="inline-flex items-center justify-center rounded-lg border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-800"
-            >
+            <Link to={lp("/changelog")} className="btn-secondary px-5 py-2.5">
               {t("home.changelog")}
             </Link>
-            <Link
-              to={lp("/account/api-keys")}
-              className="inline-flex items-center justify-center rounded-lg border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-800"
-            >
+            <Link to={lp("/account/api-keys")} className="btn-secondary px-5 py-2.5">
               {t("home.apiKeys")}
             </Link>
           </div>
