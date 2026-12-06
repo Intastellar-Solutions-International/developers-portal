@@ -11,7 +11,7 @@ De **authorization code**-flow is het standaardpatroon voor web-aanmelding: de b
 
 Als u **`@intastellar/signin-sdk-react`** gebruikt, draait aanmelding meestal in een **popup**: Intastellar stuurt een token naar uw pagina via `postMessage`, de SDK verifieert het, en optionele hooks (bijv. `loginCallback`) draaien. In die modus bouwt u **niet** handmatig de `GET` authorize-URL en `POST` token-request.
 
-Gebruik deze pagina wanneer u zelf de volgorde **authorize + callback + token** implementeert (niet-React, mobiel of maatwerk-server). Voor de **React-SDK** of het **platte JS**-pad, zie [Intastellar Sign-In — React-SDK en plat JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript).
+Gebruik deze pagina wanneer u zelf de volgorde **authorize + callback + token** implementeert (niet-React, mobiel of maatwerk-server). Voor de **React-SDK** of het **platte JS**-pad, zie [Intastellar Accounts — React-SDK en plat JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript).
 
 Parameternamen hieronder volgen **gangbare** OAuth 2.0 / OIDC-gebruik — bevestig **exacte** namen, scopes en discovery-URL’s in uw Intastellar-clientregistratie en integratiegids.
 

@@ -11,7 +11,7 @@ Der **Authorization-Code**-Flow ist das übliche Muster für Web-Anmeldung: Der 
 
 Mit **`@intastellar/signin-sdk-react`** läuft die Anmeldung typischerweise in einem **Popup**: Intastellar liefert ein Token per `postMessage` zurück, das SDK prüft es, optionale Hooks (z. B. `loginCallback`) laufen. In diesem Modus bauen Sie **nicht** manuell die `GET`-Authorize-URL und den `POST` zum Token-Endpunkt.
 
-Nutzen Sie diese Seite, wenn Sie die Sequenz **Authorize + Callback + Token** selbst implementieren (nicht React, mobil oder eigener Server). Für **React-SDK** oder **Plain JS** siehe [Intastellar Sign-In — React-SDK und Plain JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript).
+Nutzen Sie diese Seite, wenn Sie die Sequenz **Authorize + Callback + Token** selbst implementieren (nicht React, mobil oder eigener Server). Für **React-SDK** oder **Plain JS** siehe [Intastellar Accounts — React-SDK und Plain JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript).
 
 Parameternamen folgen **üblicher** OAuth-2.0-/OIDC-Nutzung — **exakte** Namen, Scopes und Discovery-URLs in Ihrer Intastellar-Client-Registrierung und Integrationsdoku prüfen.
 

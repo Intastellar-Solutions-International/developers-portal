@@ -3,15 +3,13 @@ import type { MessageTree } from "./en";
 export const da: MessageTree = {
   meta: {
     homeTitle: "inta.dev · Intastellar Developers",
-    homeDescription:
-      "Dokumentation, API-nøgler og integrationsvejledninger på inta.dev til Intastellar Consents og Intastellar Accounts — begge produkter fra Intastellar Solutions International.",
+    homeDescription: "Documentation, API keys, and integration guides for Intastellar Consents, Intastellar Analytics, and Intastellar Accounts.",
   },
   seo: {
     searchTitle: "Søg · inta.dev",
     searchDescription: "Søg i Intastellar-udviklerdokumentationen.",
     changelogTitle: "Ændringslog · inta.dev",
-    changelogDescription:
-      "Versionshistorik for Intastellar Consents, Intastellar Analytics og Intastellar Sign-In.",
+    changelogDescription: "Version history for Intastellar Consents, Intastellar Analytics, and Intastellar Accounts.",
     legalIndexTitle: "Juridisk · inta.dev",
     legalIndexDescription:
       "Juridiske oplysninger om inta.dev: privatliv, vilkår og links til Intastellar Solutions-politikker og DPA.",
@@ -54,20 +52,20 @@ export const da: MessageTree = {
     opensNewTab: "(åbner i nyt faneblad)",
     logoHomeTitle: "Intastellar Developers — forsiden",
     changelog: "Ændringslog",
-    changelogTitle: "Consents, Analytics og Sign-In — npm- og GitHub-udgivelser",
+    changelogTitle: "Intastellar Consents, Analytics & Accounts — npm and GitHub releases",
     documentation: "Dokumentation",
     intastellarConsents: "Intastellar Consents",
     intastellarAnalytics: "Intastellar Analytics",
     profile: "Profil",
+    intastellarAccounts: "Intastellar Accounts",
   },
   footer: {
-    tagline:
-      "Dokumentation, API-nøgler og integrationsvejledninger til Intastellar Consents og Intastellar Accounts — begge produkter fra Intastellar Solutions International.",
+    tagline: "Documentation, API keys, and integration guides for Intastellar Consents, Intastellar Analytics, and Intastellar Accounts — products of Intastellar Solutions International.",
     documentation: "Dokumentation",
     allDocs: "Al dokumentation",
     intastellarConsents: "Intastellar Consents",
     intastellarAnalytics: "Intastellar Analytics",
-    accountsSignIn: "Accounts — log ind",
+    accountsSignIn: "Intastellar Accounts",
     searchDocs: "Søg i dokumentationen",
     platform: "Platform",
     home: "Forside",
@@ -213,14 +211,10 @@ export const da: MessageTree = {
   docs: {
     breadcrumbDocumentation: "Dokumentation",
     hubMetaTitleCore: "Dokumentation",
-    hubMetaDescription:
-      "Dokumentation til Intastellar-udviklerprodukter: Intastellar Consents, web-login og API’er.",
+    hubMetaDescription: "Documentation for Intastellar developer products: Intastellar Consents, Intastellar Analytics, Intastellar Accounts, and APIs.",
     hubEyebrow: "Intastellar developers",
     hubHeading: "Dokumentation",
-    hubLead:
-      "Vejledninger til cookie-samtykke og web-login med Intastellar Accounts — plus API-nøgler og mønstre på tværs af sites og backends.",
-    hubVersionNote:
-      "Doc-URL’er indeholder et versionssegment (f.eks. /v1/), så vi kan udgive nye hovedguider uden at ødelægge bogmærker.",
+    hubLead: "Guides for Intastellar Consents, Intastellar Analytics, and Intastellar Accounts — plus API keys and patterns you can reuse across sites and backends.",
     hubSearchDocs: "Søg i dokumentationen",
     hubChangelog: "Ændringslog",
     hubApiKeys: "API-nøgler",
@@ -236,18 +230,18 @@ export const da: MessageTree = {
     sidebarIntegrations: "Integrationer",
     sidebarMore: "Mere",
     relatedHeading: "Relateret",
-    relatedAccountsSignIn: "Accounts — log ind (Web)",
-    ql1Label: "Consents — JavaScript",
+    relatedAccountsSignIn: "Intastellar Accounts",
+    ql1Label: "Intastellar Consents — JavaScript",
     ql1Hint: "Snippet, window.INTA, første udrulning",
-    ql2Label: "Consents — WordPress",
+    ql2Label: "Intastellar Consents — WordPress",
     ql2Hint: "Installation og konfiguration af plugin",
-    ql3Label: "Accounts — React og plain JS",
-    ql3Hint: "SDK på npm, HTML/JS på inta.dev, pladsholdereksempler",
-    ql4Label: "Accounts — ren HTML / CSS / JS",
-    ql4Hint: "Statiske sites uden framework — migreret js-docs",
-    ql5Label: "Accounts — kom i gang",
+    ql3Label: "Intastellar Accounts — React & JavaScript",
+    ql3Hint: "Add sign-in with the React SDK or a few lines of JavaScript, with copy-ready examples",
+    ql4Label: "Intastellar Accounts — Plain HTML / CSS / JS",
+    ql4Hint: "Add sign-in to a static site with no framework or build step",
+    ql5Label: "Intastellar Accounts — Get started",
     ql5Hint: "Registrer klient, SDK vs. manuelt OAuth, flows",
-    ql6Label: "Accounts — authorization code-flow",
+    ql6Label: "Intastellar Accounts — Authorization code flow",
     ql6Hint: "PKCE, callback, token-udveksling",
     copyCode: "Kopiér kode",
     copied: "Kopieret",
@@ -375,8 +369,7 @@ export const da: MessageTree = {
     loginFeatureSaved: "Gem dokumenter på din profil og fortsæt, hvor du slap",
     loginFeatureLinked: "Log ind med Intastellar eller GitHub – samme portal-konto",
     loginDivider: "eller",
-    loginGitHubHint:
-      "Samme portal-konto og gemte dokumenter som Intastellar, når du har autoriseret på GitHub.",
+    loginGitHubHint: "GitHub and Intastellar sign in to the same portal account, with the same saved docs and API keys.",
     loginGitHubErrorDisabled:
       "GitHub-login er ikke konfigureret på denne server.",
     loginGitHubErrorDenied: "GitHub-autorisering blev annulleret.",
@@ -429,8 +422,7 @@ export const da: MessageTree = {
     newKeyBanner:
       "Nøgle oprettet. Den fulde hemmelighed står i tabellen nedenfor — brug {{copyKey}} dér. Du kan skjule den med øje-ikonet; åbn øjet når som helst mens du er logget ind for at vise og kopiere igen (vi gemmer en krypteret kopi på serveren).",
     dismiss: "Luk",
-    optionalHintBeforeHttps:
-      "Valgfrit log ind-domæne og logo-URL bruges med Intastellar Sign-In (vi gemmer værtsnavnet; logo skal være ",
+    optionalHintBeforeHttps: "The optional sign-in domain and logo URL are used by Sign in with Intastellar (we store the hostname; the logo must be ",
     optionalHintAfterHttps: ").",
     labelField: "Etiket",
     requiredMark: "*",
@@ -461,7 +453,7 @@ export const da: MessageTree = {
     openSignInRow: "Log ind",
     closeEditor: "Luk",
     revoke: "Tilbagekald",
-    editSignInTitle: "Intastellar Sign-In — domæne og logo for denne nøgle",
+    editSignInTitle: "Intastellar Accounts sign-in — domain & logo for this key",
     logoUrlHttps: "Logo-URL (https)",
     placeholderLogoShort: "https://…",
     saveSignInSettings: "Gem log ind-indstillinger",

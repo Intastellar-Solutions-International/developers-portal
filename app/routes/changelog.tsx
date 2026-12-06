@@ -232,7 +232,7 @@ export default function ChangelogPage() {
           )}
           className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tabClass(platform === "signin")}`}
         >
-          Intastellar Sign-In
+          Intastellar Accounts
         </Link>
       </div>
 
@@ -275,7 +275,7 @@ export default function ChangelogPage() {
             id="signin-heading"
             className="text-lg font-semibold text-fg"
           >
-            Intastellar Sign-In
+            Intastellar Accounts
           </h2>
           <p className="mt-1 text-sm text-fg-muted">
             The web SDK is published as{" "}
@@ -291,7 +291,7 @@ export default function ChangelogPage() {
 
           <div
             className="mt-6 flex flex-wrap gap-2 rounded-xl border border-line bg-surface-muted p-1"
-            aria-label="Sign-In: npm or GitHub"
+            aria-label="Intastellar Accounts: npm or GitHub"
           >
             <Link
               to={changelogHref("signin", "npm")}

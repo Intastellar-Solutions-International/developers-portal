@@ -1,10 +1,18 @@
 import { NavLink } from "react-router";
 
 import type { SidebarSection } from "~/lib/docs.server";
+import { useI18n } from "~/providers/i18n-provider";
 
 export type ExtraNavSection = {
   heading: string;
   items: { href: string; label: string; external?: boolean }[];
+};
+
+/** Product names come from i18n; unknown slugs fall back to a title-cased slug. */
+const PRODUCT_NAME_KEYS: Record<string, string> = {
+  "cookie-banner": "nav.intastellarConsents",
+  analytics: "nav.intastellarAnalytics",
+  "accounts-sign-in": "nav.intastellarAccounts",
 };
 
 function formatProductTitle(slug: string) {
@@ -39,10 +47,11 @@ export function DocsNavSections({
   extraSections?: ExtraNavSection[];
   onNavigate?: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <>
       <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">
-        {formatProductTitle(product)}
+        {PRODUCT_NAME_KEYS[product] ? t(PRODUCT_NAME_KEYS[product]) : formatProductTitle(product)}
       </p>
       <div className="space-y-6">
         {sections.map((section) => (

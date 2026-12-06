@@ -11,15 +11,13 @@ type DeepStringTree<T> = {
 export const en = {
   meta: {
     homeTitle: "inta.dev · Intastellar Developers",
-    homeDescription:
-      "Documentation, API keys, and integration guides on inta.dev for Intastellar Consents and Intastellar Accounts — both products of Intastellar Solutions International.",
+    homeDescription: "Documentation, API keys, and integration guides for Intastellar Consents, Intastellar Analytics, and Intastellar Accounts.",
   },
   seo: {
     searchTitle: "Search · inta.dev",
     searchDescription: "Search Intastellar developer documentation.",
     changelogTitle: "Changelog · inta.dev",
-    changelogDescription:
-      "Version history for Intastellar Consents, Intastellar Analytics, and Intastellar Sign-In.",
+    changelogDescription: "Version history for Intastellar Consents, Intastellar Analytics, and Intastellar Accounts.",
     legalIndexTitle: "Legal · inta.dev",
     legalIndexDescription:
       "Legal information for inta.dev: privacy, terms, and links to Intastellar Solutions policies and DPA.",
@@ -62,20 +60,20 @@ export const en = {
     opensNewTab: "(opens in new tab)",
     logoHomeTitle: "Intastellar Developers — home",
     changelog: "Changelog",
-    changelogTitle: "Consents, Analytics & Sign-In — npm and GitHub releases",
+    changelogTitle: "Intastellar Consents, Analytics & Accounts — npm and GitHub releases",
     documentation: "Documentation",
     intastellarConsents: "Intastellar Consents",
     intastellarAnalytics: "Intastellar Analytics",
     profile: "Profile",
+    intastellarAccounts: "Intastellar Accounts",
   },
   footer: {
-    tagline:
-      "Documentation, API keys, and integration guides for Intastellar Consents and Intastellar Accounts — both products of Intastellar Solutions International.",
+    tagline: "Documentation, API keys, and integration guides for Intastellar Consents, Intastellar Analytics, and Intastellar Accounts — products of Intastellar Solutions International.",
     documentation: "Documentation",
     allDocs: "All docs",
     intastellarConsents: "Intastellar Consents",
     intastellarAnalytics: "Intastellar Analytics",
-    accountsSignIn: "Accounts — Sign in",
+    accountsSignIn: "Intastellar Accounts",
     searchDocs: "Search docs",
     platform: "Platform",
     home: "Home",
@@ -222,14 +220,10 @@ export const en = {
   docs: {
     breadcrumbDocumentation: "Documentation",
     hubMetaTitleCore: "Documentation",
-    hubMetaDescription:
-      "Documentation for Intastellar developer products: Intastellar Consents, accounts sign-in, and APIs.",
+    hubMetaDescription: "Documentation for Intastellar developer products: Intastellar Consents, Intastellar Analytics, Intastellar Accounts, and APIs.",
     hubEyebrow: "Intastellar developers",
     hubHeading: "Documentation",
-    hubLead:
-      "Guides for cookie consent and web sign-in with Intastellar Accounts — plus API keys and patterns you can reuse across sites and backends.",
-    hubVersionNote:
-      "Doc URLs include a version segment (e.g. /v1/) so we can publish new major guides without breaking bookmarks.",
+    hubLead: "Guides for Intastellar Consents, Intastellar Analytics, and Intastellar Accounts — plus API keys and patterns you can reuse across sites and backends.",
     hubSearchDocs: "Search docs",
     hubChangelog: "Changelog",
     hubApiKeys: "API keys",
@@ -245,18 +239,18 @@ export const en = {
     sidebarIntegrations: "Integrations",
     sidebarMore: "More",
     relatedHeading: "Related",
-    relatedAccountsSignIn: "Accounts — Sign in (Web)",
-    ql1Label: "Consents — JavaScript",
+    relatedAccountsSignIn: "Intastellar Accounts",
+    ql1Label: "Intastellar Consents — JavaScript",
     ql1Hint: "Snippet, window.INTA, first deploy",
-    ql2Label: "Consents — WordPress",
+    ql2Label: "Intastellar Consents — WordPress",
     ql2Hint: "Plugin install and config",
-    ql3Label: "Accounts — React & plain JS",
-    ql3Hint: "SDK on npm, HTML/JS on inta.dev, placeholder examples",
-    ql4Label: "Accounts — Plain HTML / CSS / JS",
-    ql4Hint: "Static sites, no framework — migrated js-docs",
-    ql5Label: "Accounts — Get started",
+    ql3Label: "Intastellar Accounts — React & JavaScript",
+    ql3Hint: "Add sign-in with the React SDK or a few lines of JavaScript, with copy-ready examples",
+    ql4Label: "Intastellar Accounts — Plain HTML / CSS / JS",
+    ql4Hint: "Add sign-in to a static site with no framework or build step",
+    ql5Label: "Intastellar Accounts — Get started",
     ql5Hint: "Register client, SDK vs manual OAuth, flows",
-    ql6Label: "Accounts — Auth code flow",
+    ql6Label: "Intastellar Accounts — Authorization code flow",
     ql6Hint: "PKCE, callback, token exchange",
     copyCode: "Copy code",
     copied: "Copied",
@@ -383,8 +377,7 @@ export const en = {
     loginFeatureSaved: "Save docs to your profile and pick up where you left off",
     loginFeatureLinked: "Sign in with Intastellar or GitHub — same portal account",
     loginDivider: "or",
-    loginGitHubHint:
-      "Same portal account and saved docs as Intastellar after you authorize on GitHub.",
+    loginGitHubHint: "GitHub and Intastellar sign in to the same portal account, with the same saved docs and API keys.",
     loginGitHubErrorDisabled:
       "GitHub sign-in is not configured on this server.",
     loginGitHubErrorDenied: "GitHub authorization was cancelled.",
@@ -437,8 +430,7 @@ export const en = {
     newKeyBanner:
       "Key created. The full secret is in the table below — use {{copyKey}} there. You can hide it with the eye icon; open the eye anytime while signed in to reveal and copy again (we keep an encrypted copy server-side).",
     dismiss: "Dismiss",
-    optionalHintBeforeHttps:
-      "Optional Sign-in domain and logo URL are used with Intastellar Sign-In (hostname we store; logo must be ",
+    optionalHintBeforeHttps: "The optional sign-in domain and logo URL are used by Sign in with Intastellar (we store the hostname; the logo must be ",
     optionalHintAfterHttps: ").",
     labelField: "Label",
     requiredMark: "*",
@@ -469,7 +461,7 @@ export const en = {
     openSignInRow: "Sign-in",
     closeEditor: "Close",
     revoke: "Revoke",
-    editSignInTitle: "Intastellar Sign-In — domain & logo for this key",
+    editSignInTitle: "Intastellar Accounts sign-in — domain & logo for this key",
     logoUrlHttps: "Logo URL (https)",
     placeholderLogoShort: "https://…",
     saveSignInSettings: "Save sign-in settings",

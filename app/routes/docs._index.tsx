@@ -113,12 +113,6 @@ export default function DocsIndex() {
       <p className="mt-4 max-w-2xl text-base leading-relaxed text-fg-muted">
         {t("docs.hubLead")}
       </p>
-      <p className="mt-3 max-w-2xl text-sm text-fg-subtle">
-        {t("docs.hubVersionNote")}{" "}
-        <code className="rounded bg-subtle px-1 py-0.5 font-mono text-xs text-fg-soft">
-          /v1/
-        </code>
-      </p>
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
         <button

@@ -11,7 +11,7 @@ Le flux **code d’autorisation** est le schéma standard de connexion web : le 
 
 Si vous utilisez **`@intastellar/signin-sdk-react`**, la connexion s’exécute généralement dans une **popup** : Intastellar renvoie un jeton à votre page via `postMessage`, le SDK le vérifie, et des hooks optionnels (ex. `loginCallback`) s’exécutent. Dans ce mode, vous ne construisez **pas** manuellement l’URL `GET` authorize ni la requête `POST` token.
 
-Utilisez cette page lorsque vous implémentez vous-même la séquence **authorize + callback + token** (hors React, mobile ou serveur sur mesure). Pour le **SDK React** ou le parcours **JS simple**, voir [Intastellar Sign-In — SDK React et JavaScript simple](/docs/accounts-sign-in/web/integrating-react-and-javascript).
+Utilisez cette page lorsque vous implémentez vous-même la séquence **authorize + callback + token** (hors React, mobile ou serveur sur mesure). Pour le **SDK React** ou le parcours **JS simple**, voir [Intastellar Accounts — SDK React et JavaScript simple](/docs/accounts-sign-in/web/integrating-react-and-javascript).
 
 Les noms de paramètres ci-dessous suivent l’usage **courant** OAuth 2.0 / OIDC — confirmez les noms **exacts**, scopes et URL de découverte dans votre enregistrement client Intastellar et votre guide d’intégration.
 

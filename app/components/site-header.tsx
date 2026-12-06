@@ -149,6 +149,11 @@ function SiteHeaderInner({
     "analytics",
     getDefaultVersionSlug("analytics"),
   );
+  const accountsDocsHref = docHref(
+    locale,
+    "accounts-sign-in",
+    getDefaultVersionSlug("accounts-sign-in"),
+  );
 
   useEffect(() => {
     setMenuOpen(false);
@@ -354,6 +359,13 @@ function SiteHeaderInner({
                 onClick={() => setMenuOpen(false)}
               >
                 {t("nav.intastellarAnalytics")}
+              </NavLink>
+              <NavLink
+                to={accountsDocsHref}
+                className={mobileNavLinkClass}
+                onClick={() => setMenuOpen(false)}
+              >
+                {t("nav.intastellarAccounts")}
               </NavLink>
               <NavLink
                 to={lp("/account/profile")}
