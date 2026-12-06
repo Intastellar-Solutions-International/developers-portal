@@ -401,6 +401,13 @@ export const fr: MessageTree = {
       "Connectez-vous d’abord au portail, puis liez GitHub depuis votre profil.",
     loginGitHubErrorLinkRequiresMongo:
       "La liaison GitHub nécessite MongoDB sur ce serveur.",
+    loginKeysEyebrow: "API keys",
+    loginKeysTitle: "Sign in to create and manage your API keys",
+    loginKeysPointUse: "Keys identify your site or backend to Intastellar. Today they power Sign in with Intastellar (Intastellar Accounts) on your own sites.",
+    loginKeysPointHost: "Each key can have a sign-in domain: the hostname of the site that shows the sign-in button, plus an optional logo for the sign-in window.",
+    loginKeysPointHandle: "Copy a key after you create it and reveal it again later from this page. Keep keys on your server, never in browser code.",
+    loginKeysPointRevoke: "Revoke a key at any time, for example when a site is retired or a key may have leaked.",
+    loginKeysGuide: "How keys work with partner sites",
   },
   apiKeys: {
     metaTitle: "Clés API · inta.dev",

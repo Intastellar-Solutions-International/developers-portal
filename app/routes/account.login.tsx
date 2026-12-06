@@ -6,7 +6,9 @@ import { GitHubSignInCta } from "~/components/github-sign-in-cta";
 import { CheckIcon } from "~/components/ui/icons";
 import { isGitHubOAuthConfigured } from "~/lib/github-oauth.server";
 import { translatePath } from "~/lib/i18n/messages";
-import { withLocalePrefix } from "~/lib/i18n/localized-path";
+import { stripLocalePrefix, withLocalePrefix } from "~/lib/i18n/localized-path";
+import { docHref, getDefaultVersionSlug } from "~/lib/docs-versions";
+import { Link } from "react-router";
 import { resolveLocaleFromRequest } from "~/lib/i18n/resolve-locale.server";
 import { isSafeInternalRedirect } from "~/lib/safe-redirect-path";
 import { resolveMetaLocale } from "~/lib/seo";
@@ -50,7 +52,7 @@ export default function AccountLogin() {
   const { authReady, configured, isLoading, isSignedIn, signin, error } =
     useIntastellarAuth();
   const root = useResolvedRootLoaderData() as RootLoaderData | undefined;
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const githubErrorCode = searchParams.get("github_error");
   const githubErrorMessage =
@@ -97,11 +99,24 @@ export default function AccountLogin() {
     redirectTarget,
   ]);
 
-  const features = [
-    t("account.loginFeatureKeys"),
-    t("account.loginFeatureSaved"),
-    t("account.loginFeatureLinked"),
-  ];
+  /** Coming from /account/api-keys: explain keys next to the sign-in card instead of a generic pitch. */
+  const forApiKeys =
+    isSafeInternalRedirect(redirectTarget) &&
+    stripLocalePrefix(redirectTarget.split(/[?#]/)[0] ?? "").replace(/\/+$/, "") === "/account/api-keys";
+
+  const features = forApiKeys
+    ? [
+        t("account.loginKeysPointUse"),
+        t("account.loginKeysPointHost"),
+        t("account.loginKeysPointHandle"),
+        t("account.loginKeysPointRevoke"),
+      ]
+    : [
+        t("account.loginFeatureKeys"),
+        t("account.loginFeatureSaved"),
+        t("account.loginFeatureLinked"),
+      ];
+  const partnerGuideHref = docHref(locale, "accounts-sign-in", getDefaultVersionSlug("accounts-sign-in"), "web/partner-sites");
 
   return (
     <div className="relative isolate overflow-hidden">
@@ -112,11 +127,18 @@ export default function AccountLogin() {
       <div className="mx-auto grid max-w-6xl content-start items-center gap-8 px-4 py-10 sm:gap-12 sm:py-14 lg:min-h-[calc(100dvh-3.75rem)] lg:grid-cols-[1fr_28rem] lg:content-center lg:gap-20 lg:py-16">
         {/* Pitch */}
         <div className="max-w-lg">
-          <p className="eyebrow">{t("account.loginPanelEyebrow")}</p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-balance text-fg sm:text-5xl sm:leading-[1.08]">
-            {t("account.loginPanelTitle")}
+          <p className="eyebrow">
+            {t(forApiKeys ? "account.loginKeysEyebrow" : "account.loginPanelEyebrow")}
+          </p>
+          <h1
+            className={`mt-3 font-semibold tracking-[-0.025em] text-balance text-fg ${
+              forApiKeys ? "text-3xl sm:text-4xl sm:leading-[1.12]" : "text-3xl sm:text-5xl sm:leading-[1.08]"
+            }`}
+          >
+            {t(forApiKeys ? "account.loginKeysTitle" : "account.loginPanelTitle")}
           </h1>
-          <ul className="mt-8 hidden space-y-4 sm:block">
+          {/* The keys explainer is the point of this page, so it stays visible on small screens too. */}
+          <ul className={`mt-8 space-y-4 ${forApiKeys ? "" : "hidden sm:block"}`}>
             {features.map((f) => (
               <li key={f} className="flex items-start gap-3 text-fg-muted">
                 <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
@@ -126,6 +148,14 @@ export default function AccountLogin() {
               </li>
             ))}
           </ul>
+          {forApiKeys ? (
+            <Link
+              to={partnerGuideHref}
+              className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent-hover"
+            >
+              {t("account.loginKeysGuide")} →
+            </Link>
+          ) : null}
         </div>
 
         {/* Auth card */}

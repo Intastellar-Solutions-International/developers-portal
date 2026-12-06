@@ -65,8 +65,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   const user = publicAccountToResolved(account);
   if (!user) {
     const headers = loaderHeadersFromSetCookie(setCookieHeaders);
+    /** Send visitors back here after sign-in; the login page also explains API keys for this target. */
+    const url = new URL(request.url);
+    const back = encodeURIComponent(`${url.pathname}${url.search}`);
     return redirect(
-      `${withLocalePrefix("/account/login", locale)}${new URL(request.url).search}`,
+      `${withLocalePrefix("/account/login", locale)}?redirect=${back}`,
       { headers },
     );
   }
