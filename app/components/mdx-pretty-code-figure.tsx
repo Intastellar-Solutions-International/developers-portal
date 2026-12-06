@@ -46,7 +46,7 @@ async function copyToClipboard(text: string): Promise<boolean> {
   }
 }
 
-function CopyCodeControl({ getText }: { getText: () => string }) {
+export function CopyCodeControl({ getText }: { getText: () => string }) {
   const { t } = useI18n();
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 

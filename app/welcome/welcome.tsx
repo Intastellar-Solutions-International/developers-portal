@@ -1,263 +1,171 @@
-import { Link } from "react-router";
+import { Suspense, type ReactNode } from "react";
+import { Await, Link } from "react-router";
 
+import { CodeTabs } from "~/components/code-tabs";
+import { ArrowRightIcon, ClockIcon, SparkleIcon } from "~/components/ui/icons";
+import type { LatestChangelogEntry } from "~/lib/changelog.server";
 import { docHref, getDefaultVersionSlug } from "~/lib/docs-versions";
+import { formatDateMedium } from "~/lib/format-datetime";
 import { withLocalePrefix } from "~/lib/i18n/localized-path";
 import { requestOpenSearch } from "~/lib/search-overlay-context";
 import { useI18n } from "~/providers/i18n-provider";
-import { ArrowRightIcon, SparkleIcon } from "~/components/ui/icons";
+import type { HomeLoaderData } from "~/routes/home";
 
-function DecoConsents({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 200 120"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden
-    >
-      <rect
-        x="24"
-        y="20"
-        width="152"
-        height="88"
-        rx="10"
-        className="fill-sky-200/60 dark:fill-sky-400/20"
-      />
-      <rect
-        x="40"
-        y="36"
-        width="88"
-        height="8"
-        rx="4"
-        className="fill-sky-400/50 dark:fill-sky-300/40"
-      />
-      <rect
-        x="40"
-        y="52"
-        width="120"
-        height="6"
-        rx="3"
-        className="fill-sky-300/40 dark:fill-sky-400/25"
-      />
-      <rect
-        x="40"
-        y="66"
-        width="96"
-        height="6"
-        rx="3"
-        className="fill-sky-300/40 dark:fill-sky-400/25"
-      />
-      <circle cx="160" cy="78" r="22" className="fill-sky-500/30 dark:fill-sky-400/35" />
-      <path
-        d="M154 78l6 6 12-14"
-        className="stroke-sky-600 dark:stroke-sky-300"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+type Tone = "sky" | "emerald" | "violet" | "amber";
 
-function DecoAccounts({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 200 120"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden
-    >
-      <rect
-        x="48"
-        y="24"
-        width="104"
-        height="76"
-        rx="12"
-        className="fill-violet-200/70 dark:fill-violet-400/15"
-      />
-      <circle cx="100" cy="52" r="18" className="fill-violet-400/45 dark:fill-violet-300/35" />
-      <path
-        d="M70 92c6-14 54-14 60 0"
-        className="stroke-violet-500/50 dark:stroke-violet-300/45"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <rect
-        x="152"
-        y="44"
-        width="28"
-        height="36"
-        rx="6"
-        className="fill-violet-300/50 dark:fill-violet-500/25"
-      />
-    </svg>
-  );
-}
-
-function DecoAnalytics({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 200 120"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden
-    >
-      <rect x="18" y="76" width="22" height="32" rx="3" className="fill-emerald-400/45 dark:fill-emerald-400/30" />
-      <rect x="50" y="58" width="22" height="50" rx="3" className="fill-emerald-500/55 dark:fill-emerald-400/45" />
-      <rect x="82" y="38" width="22" height="70" rx="3" className="fill-emerald-500/65 dark:fill-emerald-400/55" />
-      <rect x="114" y="48" width="22" height="60" rx="3" className="fill-emerald-500/55 dark:fill-emerald-400/45" />
-      <rect x="146" y="24" width="22" height="84" rx="3" className="fill-emerald-600/50 dark:fill-emerald-400/60" />
-      <path
-        d="M29 72 L61 54 L93 34 L125 44 L157 20"
-        className="stroke-emerald-500/65 dark:stroke-emerald-300/55"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="29" cy="72" r="3.5" className="fill-emerald-500/80 dark:fill-emerald-300/70" />
-      <circle cx="157" cy="20" r="3.5" className="fill-emerald-500/80 dark:fill-emerald-300/70" />
-    </svg>
-  );
-}
-
-function DecoPlatform({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 200 120"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden
-    >
-      <rect
-        x="28"
-        y="28"
-        width="144"
-        height="64"
-        rx="8"
-        className="fill-amber-200/50 dark:fill-amber-400/12"
-      />
-      <path
-        d="M44 52h112M44 68h72M44 84h96"
-        className="stroke-amber-600/35 dark:stroke-amber-300/30"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <rect
-        x="132"
-        y="72"
-        width="40"
-        height="28"
-        rx="6"
-        className="fill-brand/25 dark:fill-brand/20"
-      />
-    </svg>
-  );
-}
-
-type ProductTone = "sky" | "emerald" | "violet" | "amber";
-
-/** Tinted illustration panel + CTA color per product; the card chrome itself is shared. */
-const TONE_CLASSES: Record<ProductTone, { panel: string; cta: string }> = {
-  sky: {
-    panel: "from-sky-50 to-sky-100/40 dark:from-sky-400/[0.07] dark:to-transparent",
-    cta: "text-sky-700 dark:text-sky-300",
-  },
-  emerald: {
-    panel: "from-emerald-50 to-emerald-100/40 dark:from-emerald-400/[0.07] dark:to-transparent",
-    cta: "text-emerald-700 dark:text-emerald-300",
-  },
-  violet: {
-    panel: "from-violet-50 to-violet-100/40 dark:from-violet-400/[0.07] dark:to-transparent",
-    cta: "text-violet-700 dark:text-violet-300",
-  },
-  amber: {
-    panel: "from-amber-50 to-amber-100/40 dark:from-amber-400/[0.07] dark:to-transparent",
-    cta: "text-accent",
-  },
+/** Product tag colors, shared by task cards and the changelog strip. */
+const TAG_CLASSES: Record<Tone, string> = {
+  sky: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
+  emerald: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  violet: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
+  amber: "bg-accent-soft text-accent",
 };
 
-function ProductCard({
+const PRODUCT_TONE: Record<LatestChangelogEntry["product"], Tone> = {
+  consents: "sky",
+  analytics: "emerald",
+  accounts: "violet",
+};
+
+const PRODUCT_NAME_KEY: Record<LatestChangelogEntry["product"], string> = {
+  consents: "nav.intastellarConsents",
+  analytics: "nav.intastellarAnalytics",
+  accounts: "nav.intastellarAccounts",
+};
+
+/** Changelog tab for each product (see `platform` search param in routes/changelog.tsx). */
+const CHANGELOG_PLATFORM: Record<LatestChangelogEntry["product"], string> = {
+  consents: "consents",
+  analytics: "analytics",
+  accounts: "signin",
+};
+
+function ProductTag({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return (
+    <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${TAG_CLASSES[tone]}`}>
+      {children}
+    </span>
+  );
+}
+
+function TaskCard({
   to,
   tone,
+  product,
   title,
   body,
+  time,
   cta,
-  Deco,
+  preview,
 }: {
   to: string;
-  tone: ProductTone;
+  tone: Tone;
+  product: string;
   title: string;
   body: string;
+  time: string;
   cta: string;
-  Deco: (props: { className?: string }) => React.ReactNode;
+  preview: ReactNode;
 }) {
-  const c = TONE_CLASSES[tone];
+  const { t } = useI18n();
   return (
-    <Link to={to} className="card-interactive group flex flex-col overflow-hidden">
-      <div
-        className={`pointer-events-none flex justify-center border-b border-line bg-linear-to-b px-6 pt-6 ${c.panel}`}
-      >
-        <Deco className="h-24 w-full max-w-44 transition-transform duration-300 group-hover:scale-[1.03]" />
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <h2 className="text-base font-semibold tracking-tight text-fg">{title}</h2>
-        <p className="mt-1.5 flex-1 text-sm leading-relaxed text-fg-muted">{body}</p>
-        <span className={`mt-5 inline-flex items-center gap-1.5 text-sm font-semibold ${c.cta}`}>
-          {cta}
-          <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
+    <Link to={to} className="card-interactive group flex flex-col p-5 hover:border-brand/50">
+      <div className="flex items-center justify-between gap-3">
+        <ProductTag tone={tone}>{product}</ProductTag>
+        <span className="inline-flex items-center gap-1 text-xs text-fg-subtle">
+          <ClockIcon className="size-3.5" />
+          <span className="sr-only">{t("home.timeEstimateAria")}: </span>
+          {time}
         </span>
       </div>
+      <h3 className="mt-4 text-base font-semibold tracking-tight text-fg">{title}</h3>
+      <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">{body}</p>
+      <div className="mt-4 flex-1">{preview}</div>
+      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
+        {cta}
+        <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
+      </span>
     </Link>
   );
 }
 
-export function Welcome() {
+function SnippetPreview({ html }: { html: string }) {
+  return (
+    <div
+      className="code-frame [&_pre.shiki]:px-3 [&_pre.shiki]:py-2.5 [&_pre.shiki]:text-[0.72rem]"
+      aria-hidden
+      // Highlighted on the server from static snippets in routes/home.tsx.
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}
+
+/** A small crop of the API keys screen instead of code. */
+function ApiKeyPreview() {
+  const { t } = useI18n();
+  return (
+    <div className="code-frame flex items-center justify-between gap-3 px-3 py-2.5" aria-hidden>
+      <div className="min-w-0">
+        <p className="text-[11px] font-medium text-fg-subtle">{t("home.taskApiKeyMask")}</p>
+        <p className="truncate font-mono text-xs text-fg">inta_live_••••••••••••</p>
+      </div>
+    </div>
+  );
+}
+
+function LatestChangelog({ entries }: { entries: LatestChangelogEntry[] | null }) {
+  const { t, locale } = useI18n();
+  if (!entries?.length) {
+    return <p className="text-sm text-fg-subtle">{t("home.latestError")}</p>;
+  }
+  return (
+    <ul className="grid gap-3 md:grid-cols-3">
+      {entries.map((e) => (
+        <li key={`${e.product}-${e.title}-${e.date}`}>
+          <Link
+            to={withLocalePrefix(`/changelog?platform=${CHANGELOG_PLATFORM[e.product]}`, locale)}
+            className="card-interactive flex h-full flex-col gap-2 p-4 hover:border-brand/50"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <ProductTag tone={PRODUCT_TONE[e.product]}>{t(PRODUCT_NAME_KEY[e.product])}</ProductTag>
+              <time dateTime={e.date} className="text-xs text-fg-subtle">
+                {formatDateMedium(e.date)}
+              </time>
+            </div>
+            <p className="line-clamp-2 text-sm font-medium text-fg">{e.title}</p>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function LatestSkeleton() {
+  return (
+    <ul className="grid gap-3 md:grid-cols-3" aria-hidden>
+      {[0, 1, 2].map((i) => (
+        <li key={i} className="h-[5.5rem] animate-pulse rounded-xl border border-line bg-surface" />
+      ))}
+    </ul>
+  );
+}
+
+export function Welcome({ data }: { data: HomeLoaderData }) {
   const { t, locale } = useI18n();
   const lp = (path: string) => withLocalePrefix(path, locale);
   const vCb = getDefaultVersionSlug("cookie-banner");
   const vAcc = getDefaultVersionSlug("accounts-sign-in");
   const vAna = getDefaultVersionSlug("analytics");
 
-  const jsStart = docHref(locale, "cookie-banner", vCb, "javascript/getting-started");
-  const accStart = docHref(locale, "accounts-sign-in", vAcc, "web/getting-started");
+  const consentsStart = docHref(locale, "cookie-banner", vCb, "quickstart");
+  const analyticsStart = docHref(locale, "analytics", vAna, "getting-started");
+  const accountsStart = docHref(locale, "accounts-sign-in", vAcc, "web/integrating-react-and-javascript");
 
-  const products = [
-    {
-      to: docHref(locale, "cookie-banner", vCb),
-      tone: "sky",
-      title: t("home.cardConsentsTitle"),
-      body: t("home.cardConsentsBody"),
-      cta: t("home.cardConsentsCta"),
-      Deco: DecoConsents,
-    },
-    {
-      to: docHref(locale, "analytics", vAna),
-      tone: "emerald",
-      title: t("home.cardAnalyticsTitle"),
-      body: t("home.cardAnalyticsBody"),
-      cta: t("home.cardAnalyticsCta"),
-      Deco: DecoAnalytics,
-    },
-    {
-      to: docHref(locale, "accounts-sign-in", vAcc),
-      tone: "violet",
-      title: t("home.cardAccountsTitle"),
-      body: t("home.cardAccountsBody"),
-      cta: t("home.cardAccountsCta"),
-      Deco: DecoAccounts,
-    },
-    {
-      to: lp("/docs"),
-      tone: "amber",
-      title: t("home.cardAllTitle"),
-      body: t("home.cardAllBody"),
-      cta: t("home.cardAllCta"),
-      Deco: DecoPlatform,
-    },
-  ] as const;
+  const heroTabs = [
+    { id: "consents", label: t("home.tabConsents"), ...data.hero.consents },
+    { id: "analytics", label: t("home.tabAnalytics"), ...data.hero.analytics },
+    { id: "accounts", label: t("home.tabAccounts"), ...data.hero.accounts },
+  ];
 
   return (
     <div className="text-fg">
@@ -271,8 +179,8 @@ export function Welcome() {
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(var(--line)_1px,transparent_1px),linear-gradient(90deg,var(--line)_1px,transparent_1px)] bg-size-[3rem_3rem] opacity-50 mask-[radial-gradient(ellipse_at_top_left,black,transparent_65%)]"
         />
-        <div className="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:pb-20 sm:pt-20">
-          <div className="max-w-3xl">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 pb-14 pt-12 sm:pb-20 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:gap-14">
+          <div className="min-w-0">
             <h1 className="text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-6xl sm:leading-[1.05]">
               {t("home.heroTitle")}
             </h1>
@@ -285,75 +193,120 @@ export function Welcome() {
               <span className="font-medium text-accent">{t("home.heroLeadBrand")}</span>
               {t("home.heroLead4")}
             </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link to={lp("/docs")} className="btn-primary px-5 py-2.5">
+                {t("home.cardAllCta")}
+                <ArrowRightIcon />
+              </Link>
+              <button
+                type="button"
+                onClick={() => requestOpenSearch()}
+                className="btn-secondary px-4 py-2.5 font-medium text-fg-soft"
+              >
+                <SparkleIcon className="size-4 text-accent" />
+                {t("home.searchDocs")}
+                <kbd className="ml-1 hidden rounded border border-line bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-fg-subtle sm:inline">
+                  ⌘K
+                </kbd>
+              </button>
+            </div>
+            <nav
+              className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
+              aria-label={t("home.quickStartsLabel")}
+            >
+              <span className="font-medium text-fg-subtle">{t("home.quickStartsLabel")}:</span>
+              {(
+                [
+                  [consentsStart, "home.quickConsents"],
+                  [analyticsStart, "home.quickAnalytics"],
+                  [accountsStart, "home.quickAccounts"],
+                ] as const
+              ).map(([href, key]) => (
+                <Link
+                  key={key}
+                  to={href}
+                  className="font-medium text-fg-soft underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-current"
+                >
+                  {t(key)}
+                </Link>
+              ))}
+            </nav>
           </div>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link to={lp("/docs")} className="btn-primary px-5 py-2.5">
-              {t("home.cardAllCta")}
+          <CodeTabs tabs={heroTabs} label={t("home.heroCodeLabel")} className="min-w-0" />
+        </div>
+      </section>
+
+      {/* Task-first entry points */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:py-16" aria-labelledby="home-tasks">
+        <h2 id="home-tasks" className="text-2xl font-semibold tracking-tight">
+          {t("home.tasksHeading")}
+        </h2>
+        <p className="mt-2 text-fg-muted">{t("home.tasksHint")}</p>
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <TaskCard
+            to={consentsStart}
+            tone="sky"
+            product={t("nav.intastellarConsents")}
+            title={t("home.taskBannerTitle")}
+            body={t("home.taskBannerBody")}
+            time={t("home.taskBannerTime")}
+            cta={t("home.taskCta")}
+            preview={<SnippetPreview html={data.tasks.banner.html} />}
+          />
+          <TaskCard
+            to={analyticsStart}
+            tone="emerald"
+            product={t("nav.intastellarAnalytics")}
+            title={t("home.taskTrackTitle")}
+            body={t("home.taskTrackBody")}
+            time={t("home.taskTrackTime")}
+            cta={t("home.taskCta")}
+            preview={<SnippetPreview html={data.tasks.track.html} />}
+          />
+          <TaskCard
+            to={accountsStart}
+            tone="violet"
+            product={t("nav.intastellarAccounts")}
+            title={t("home.taskSigninTitle")}
+            body={t("home.taskSigninBody")}
+            time={t("home.taskSigninTime")}
+            cta={t("home.taskCta")}
+            preview={<SnippetPreview html={data.tasks.signin.html} />}
+          />
+          <TaskCard
+            to={lp("/account/api-keys")}
+            tone="amber"
+            product={t("home.taskApiKeyProduct")}
+            title={t("home.taskApiKeyTitle")}
+            body={t("home.taskApiKeyBody")}
+            time={t("home.taskApiKeyTime")}
+            cta={t("home.taskApiKeyCta")}
+            preview={<ApiKeyPreview />}
+          />
+        </div>
+      </section>
+
+      {/* Latest from the changelog */}
+      <section className="border-t border-line bg-surface-muted py-12" aria-labelledby="home-latest">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="home-latest" className="text-lg font-semibold tracking-tight">
+              {t("home.latestHeading")}
+            </h2>
+            <Link
+              to={lp("/changelog")}
+              className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent-hover"
+            >
+              {t("home.latestAll")}
               <ArrowRightIcon />
             </Link>
-            <button
-              type="button"
-              onClick={() => requestOpenSearch()}
-              className="btn-secondary px-4 py-2.5 font-medium text-fg-soft"
-            >
-              <SparkleIcon className="size-4 text-accent" />
-              {t("home.searchDocs")}
-              <kbd className="ml-1 hidden rounded border border-line bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-fg-subtle sm:inline">
-                ⌘K
-              </kbd>
-            </button>
           </div>
-        </div>
-      </section>
-
-      {/* Products */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:py-16">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((p) => (
-            <ProductCard key={p.to} {...p} />
-          ))}
-        </div>
-
-        <div className="mt-10 flex flex-wrap items-center gap-3">
-          <Link to={jsStart} className="btn-secondary font-medium text-fg-soft">
-            {t("home.quickConsents")}
-            <ArrowRightIcon className="opacity-60" />
-          </Link>
-          <Link to={accStart} className="btn-secondary font-medium text-fg-soft">
-            {t("home.quickAccounts")}
-            <ArrowRightIcon className="opacity-60" />
-          </Link>
-          <Link to={lp("/account/login")} className="btn-ghost font-medium sm:ml-auto">
-            {t("home.signInPortal")}
-            <ArrowRightIcon className="opacity-60" />
-          </Link>
-        </div>
-      </section>
-
-      {/* Secondary band */}
-      <section className="border-t border-line bg-surface-muted py-16">
-        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              {t("home.bandTitle")}
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-fg-muted">{t("home.bandBody")}</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => requestOpenSearch()}
-              className="btn btn-inverse px-5 py-2.5"
-            >
-              <SparkleIcon className="size-4" />
-              {t("home.openSearch")}
-            </button>
-            <Link to={lp("/changelog")} className="btn-secondary px-5 py-2.5">
-              {t("home.changelog")}
-            </Link>
-            <Link to={lp("/account/api-keys")} className="btn-secondary px-5 py-2.5">
-              {t("home.apiKeys")}
-            </Link>
+          <div className="mt-5">
+            <Suspense fallback={<LatestSkeleton />}>
+              <Await resolve={data.latest} errorElement={<LatestChangelog entries={null} />}>
+                {(entries) => <LatestChangelog entries={entries} />}
+              </Await>
+            </Suspense>
           </div>
         </div>
       </section>

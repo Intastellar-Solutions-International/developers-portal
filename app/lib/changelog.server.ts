@@ -315,3 +315,34 @@ export async function getChangelogData(): Promise<ChangelogData> {
   }
   return cached?.data ?? fresh;
 }
+
+export type ChangelogProduct = "consents" | "analytics" | "accounts";
+
+export type LatestChangelogEntry = {
+  product: ChangelogProduct;
+  title: string;
+  date: string;
+};
+
+/** Newest dated entries across all products, for the home page strip. */
+export async function getLatestChangelogEntries(limit = 3): Promise<LatestChangelogEntry[]> {
+  const d = await getChangelogData();
+  const fromGithub = (product: ChangelogProduct, r: RenderedGithubChangelog) =>
+    r.entries.flatMap((e) => (e.date ? [{ product, title: e.title || e.tag, date: e.date }] : []));
+  const accounts = fromGithub("accounts", d.signinGithub);
+  /** npm patch releases are frequent; only use them when the repo has no dated releases. */
+  const accountsNpm = accounts.length
+    ? []
+    : d.signinNpm.entries.flatMap((e) =>
+        e.date
+          ? [{ product: "accounts" as const, title: `${d.signinNpm.packageName} ${e.version}`, date: e.date }]
+          : [],
+      );
+  const all: LatestChangelogEntry[] = [
+    ...fromGithub("consents", d.consents),
+    ...fromGithub("analytics", d.analytics),
+    ...accounts,
+    ...accountsNpm,
+  ];
+  return all.sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);
+}
