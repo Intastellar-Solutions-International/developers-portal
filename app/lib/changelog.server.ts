@@ -54,6 +54,12 @@ function parseRepo(repo: string): { owner: string; name: string } | null {
   return { owner, name };
 }
 
+/**
+ * Upstream calls must never hang a navigation: abort slow GitHub / npm responses and let the
+ * page render its error state instead.
+ */
+const FETCH_TIMEOUT_MS = 5000;
+
 function githubHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
@@ -86,7 +92,10 @@ export async function fetchGithubChangelog(
   const headers = githubHeaders();
 
   try {
-    const relRes = await fetch(`${base}/releases?per_page=50`, { headers });
+    const relRes = await fetch(`${base}/releases?per_page=50`, {
+      headers,
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
     if (relRes.ok) {
       const data = (await relRes.json()) as Array<{
         tag_name: string;
@@ -118,7 +127,10 @@ export async function fetchGithubChangelog(
 
   if (entries.length === 0) {
     try {
-      const tagRes = await fetch(`${base}/tags?per_page=50`, { headers });
+      const tagRes = await fetch(`${base}/tags?per_page=50`, {
+        headers,
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
       if (tagRes.ok) {
         const tags = (await tagRes.json()) as Array<{ name: string }>;
         for (const t of tags) {
@@ -180,6 +192,7 @@ export async function fetchNpmPackageVersions(
   try {
     const res = await fetch(url, {
       headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (!res.ok) {
       return {
@@ -216,4 +229,89 @@ export async function fetchNpmPackageVersions(
       error: "Failed to reach registry.npmjs.org.",
     };
   }
+}
+
+const DEFAULT_CONSENTS_REPO = "felixaschultz/intastellar-cookie-solutions";
+const DEFAULT_SIGNIN_REPO = "Intastellar-Solutions-International/intastellar-signin";
+const DEFAULT_SIGNIN_NPM_PACKAGE = "@intastellar/signin-sdk-react";
+
+export type RenderedChangelogEntry = ChangelogEntry & { renderedBody: string };
+export type RenderedGithubChangelog = Omit<GithubChangelogResult, "entries"> & {
+  entries: RenderedChangelogEntry[];
+};
+
+export type ChangelogData = {
+  consents: RenderedGithubChangelog;
+  signinGithub: RenderedGithubChangelog;
+  analytics: RenderedGithubChangelog;
+  analyticsRepoConfigured: boolean;
+  signinNpm: NpmChangelogResult;
+};
+
+async function renderEntries(result: GithubChangelogResult): Promise<RenderedGithubChangelog> {
+  return {
+    ...result,
+    entries: await Promise.all(
+      result.entries.map(async (e) => ({
+        ...e,
+        renderedBody: e.body ? await markdownToHtml(e.body) : "",
+      })),
+    ),
+  };
+}
+
+async function fetchChangelogData(): Promise<ChangelogData> {
+  const consentsRepo = (process.env.CHANGELOG_GITHUB_REPO ?? DEFAULT_CONSENTS_REPO).trim();
+  const signinRepo = (process.env.SIGNIN_CHANGELOG_GITHUB_REPO ?? DEFAULT_SIGNIN_REPO).trim();
+  const signinNpmPackage = (process.env.SIGNIN_NPM_PACKAGE ?? DEFAULT_SIGNIN_NPM_PACKAGE).trim();
+  const analyticsRepo = (process.env.ANALYTICS_CHANGELOG_GITHUB_REPO ?? "").trim();
+
+  const [consentsRaw, signinGithubRaw, analyticsRaw, signinNpm] = await Promise.all([
+    fetchGithubChangelog(consentsRepo),
+    fetchGithubChangelog(signinRepo),
+    analyticsRepo
+      ? fetchGithubChangelog(analyticsRepo)
+      : Promise.resolve<GithubChangelogResult>({ entries: [], repo: "", error: null }),
+    fetchNpmPackageVersions(signinNpmPackage),
+  ]);
+
+  const [consents, signinGithub, analytics] = await Promise.all([
+    renderEntries(consentsRaw),
+    renderEntries(signinGithubRaw),
+    renderEntries(analyticsRaw),
+  ]);
+
+  return {
+    consents,
+    signinGithub,
+    analytics,
+    analyticsRepoConfigured: Boolean(analyticsRepo),
+    signinNpm,
+  };
+}
+
+/** Fresh for 10 minutes; also keeps unauthenticated GitHub calls well under the hourly rate limit. */
+const CHANGELOG_TTL_MS = 10 * 60 * 1000;
+let cached: { data: ChangelogData; at: number } | null = null;
+let inflight: Promise<ChangelogData> | null = null;
+
+function hasUpstreamError(d: ChangelogData): boolean {
+  return Boolean(d.consents.error || d.signinGithub.error || d.analytics.error || d.signinNpm.error);
+}
+
+/**
+ * Changelog for all products, cached per server instance. Concurrent requests share one upstream
+ * fetch, and a failed refresh keeps serving the last good copy instead of an error page.
+ */
+export async function getChangelogData(): Promise<ChangelogData> {
+  if (cached && Date.now() - cached.at < CHANGELOG_TTL_MS) return cached.data;
+  inflight ??= fetchChangelogData().finally(() => {
+    inflight = null;
+  });
+  const fresh = await inflight;
+  if (!hasUpstreamError(fresh)) {
+    cached = { data: fresh, at: Date.now() };
+    return fresh;
+  }
+  return cached?.data ?? fresh;
 }

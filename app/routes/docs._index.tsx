@@ -7,9 +7,10 @@ import { withLocalePrefix } from "~/lib/i18n/localized-path";
 import { resolveLocaleFromRequest } from "~/lib/i18n/resolve-locale.server";
 import { requestOpenSearch } from "~/lib/search-overlay-context";
 import { buildDocsHubMeta, resolveMetaLocale } from "~/lib/seo";
+import type { Locale } from "~/lib/i18n/locale";
 import { translatePath } from "~/lib/i18n/messages";
 import { useI18n } from "~/providers/i18n-provider";
-import { SearchIcon } from "~/components/ui/icons";
+import { ChevronDownIcon, SearchIcon } from "~/components/ui/icons";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const locale = resolveLocaleFromRequest(request);
@@ -30,6 +31,16 @@ export function meta({ data, loaderData, location, matches }: Route.MetaArgs) {
   }
   return buildDocsHubMeta(location.pathname, payload.locale);
 }
+
+/** Heading anchors on the localized Debugging page (rehype-slug of each translated heading). */
+const DEBUGGING_ANCHORS: Record<Locale, { banner: string; persist: string }> = {
+  en: { banner: "banner-does-not-appear", persist: "consent-choice-does-not-stick" },
+  de: { banner: "banner-erscheint-nicht", persist: "einwilligungswahl-bleibt-nicht-bestehen" },
+  da: { banner: "banner-vises-ikke", persist: "samtykkevalg-holder-ikke" },
+  fr: { banner: "la-bannière-napparaît-pas", persist: "le-choix-de-consentement-ne-persiste-pas" },
+  nl: { banner: "banner-verschijnt-niet", persist: "toestemmingskeuze-blijft-niet-bestaan" },
+  "pt-br": { banner: "o-banner-não-aparece", persist: "a-escolha-de-consentimento-não-persiste" },
+};
 
 export default function DocsIndex() {
   const { products, locale } = useLoaderData<typeof loader>();
@@ -81,6 +92,15 @@ export default function DocsIndex() {
       ),
     },
   ];
+
+  const debuggingHref = docHref(locale, "cookie-banner", vCb, "debugging");
+  const faq = [
+    { q: "docs.faqBannerQ", a: "docs.faqBannerA", link: "docs.faqBannerLink", href: `${debuggingHref}#${DEBUGGING_ANCHORS[locale].banner}` },
+    { q: "docs.faqPersistQ", a: "docs.faqPersistA", link: "docs.faqPersistLink", href: `${debuggingHref}#${DEBUGGING_ANCHORS[locale].persist}` },
+    { q: "docs.faqSpaQ", a: "docs.faqSpaA", link: "docs.faqSpaLink", href: docHref(locale, "cookie-banner", vCb, "javascript/spa-and-ssr") },
+    { q: "docs.faqGcmQ", a: "docs.faqGcmA", link: "docs.faqGcmLink", href: docHref(locale, "cookie-banner", vCb, "google-consent-mode") },
+    { q: "docs.faqHelpQ", a: "docs.faqHelpA", link: "docs.faqHelpLink", href: "https://support.intastellarsolutions.com/gdpr-cookiebanner/faq" },
+  ] as const;
 
   return (
     <div>
@@ -184,6 +204,50 @@ export default function DocsIndex() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="mt-14 scroll-mt-24" id="faq" aria-labelledby="docs-faq">
+        <h2 id="docs-faq" className="text-lg font-semibold text-fg">
+          {t("docs.faqHeading")}
+        </h2>
+        <p className="mt-1 text-sm text-fg-subtle">{t("docs.faqHint")}</p>
+        <div className="card mt-6 divide-y divide-line">
+          {faq.map((item) => {
+            const external = item.href.startsWith("http");
+            return (
+              <details key={item.q} className="group px-5 py-1 [&_summary::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-3.5 font-medium text-fg">
+                  {t(item.q)}
+                  <ChevronDownIcon className="size-4 shrink-0 text-fg-faint transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="pb-4 text-sm leading-relaxed text-fg-muted">
+                  <p>{t(item.a)}</p>
+                  <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+                    {external ? (
+                      <a href={item.href} target="_blank" rel="noreferrer noopener" className="font-medium text-accent hover:text-accent-hover">
+                        {t(item.link)} ↗
+                      </a>
+                    ) : (
+                      <Link to={item.href} className="font-medium text-accent hover:text-accent-hover">
+                        {t(item.link)} →
+                      </Link>
+                    )}
+                    {item.q === "docs.faqHelpQ" ? (
+                      <a
+                        href="https://github.com/felixaschultz/intastellar-cookie-solutions/issues"
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="font-medium text-accent hover:text-accent-hover"
+                      >
+                        {t("docs.faqHelpGithub")} ↗
+                      </a>
+                    ) : null}
+                  </p>
+                </div>
+              </details>
+            );
+          })}
+        </div>
       </section>
     </div>
   );

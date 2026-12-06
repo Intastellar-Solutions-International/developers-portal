@@ -7,61 +7,13 @@ import type {
   NpmChangelogEntry,
   NpmChangelogResult,
 } from "~/lib/changelog.server";
-import {
-  fetchGithubChangelog,
-  fetchNpmPackageVersions,
-  markdownToHtml,
-} from "~/lib/changelog.server";
+import { getChangelogData } from "~/lib/changelog.server";
 import { formatDateMedium } from "~/lib/format-datetime";
 import { translatePath } from "~/lib/i18n/messages";
 import { resolveMetaLocale } from "~/lib/seo";
 
-const DEFAULT_CONSENTS_REPO = "felixaschultz/intastellar-cookie-solutions";
-const DEFAULT_SIGNIN_REPO = "Intastellar-Solutions-International/intastellar-signin";
-const SIGNIN_NPM_PACKAGE = "@intastellar/signin-sdk-react";
-
 export async function loader(_: Route.LoaderArgs) {
-  const consentsRepo = (
-    process.env.CHANGELOG_GITHUB_REPO ?? DEFAULT_CONSENTS_REPO
-  ).trim();
-  const signinRepo = (
-    process.env.SIGNIN_CHANGELOG_GITHUB_REPO ?? DEFAULT_SIGNIN_REPO
-  ).trim();
-  const signinNpmPackage = (
-    process.env.SIGNIN_NPM_PACKAGE ?? SIGNIN_NPM_PACKAGE
-  ).trim();
-  const analyticsRepo = (process.env.ANALYTICS_CHANGELOG_GITHUB_REPO ?? "").trim();
-
-  const [consentsRaw, signinGithubRaw, analyticsRaw, signinNpm] = await Promise.all([
-    fetchGithubChangelog(consentsRepo),
-    fetchGithubChangelog(signinRepo),
-    analyticsRepo ? fetchGithubChangelog(analyticsRepo) : Promise.resolve<GithubChangelogResult>({ entries: [], repo: "", error: null }),
-    fetchNpmPackageVersions(signinNpmPackage),
-  ]);
-
-  const renderEntries = async (result: GithubChangelogResult) => ({
-    ...result,
-    entries: await Promise.all(
-      result.entries.map(async (e) => ({
-        ...e,
-        renderedBody: e.body ? await markdownToHtml(e.body) : "",
-      })),
-    ),
-  });
-
-  const [consents, signinGithub, analytics] = await Promise.all([
-    renderEntries(consentsRaw),
-    renderEntries(signinGithubRaw),
-    renderEntries(analyticsRaw),
-  ]);
-
-  return {
-    consents,
-    signinGithub,
-    analytics,
-    analyticsRepoConfigured: Boolean(analyticsRepo),
-    signinNpm,
-  };
+  return getChangelogData();
 }
 
 export function meta({ matches, location }: Route.MetaArgs) {
