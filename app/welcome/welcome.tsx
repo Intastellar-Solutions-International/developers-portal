@@ -209,27 +209,6 @@ export function Welcome({ data }: { data: HomeLoaderData }) {
                 <ShortcutHint className="ml-1 hidden rounded border border-line bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-fg-subtle sm:inline" />
               </button>
             </div>
-            <nav
-              className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
-              aria-label={t("home.quickStartsLabel")}
-            >
-              <span className="font-medium text-fg-subtle">{t("home.quickStartsLabel")}:</span>
-              {(
-                [
-                  [consentsStart, "home.quickConsents"],
-                  [analyticsStart, "home.quickAnalytics"],
-                  [accountsStart, "home.quickAccounts"],
-                ] as const
-              ).map(([href, key]) => (
-                <Link
-                  key={key}
-                  to={href}
-                  className="font-medium text-fg-soft underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-current"
-                >
-                  {t(key)}
-                </Link>
-              ))}
-            </nav>
           </div>
           <CodeTabs tabs={heroTabs} label={t("home.heroCodeLabel")} className="min-w-0" />
         </div>
