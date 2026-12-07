@@ -29,7 +29,9 @@ export const mdxComponents = {
   ),
   a: (props: ComponentPropsWithoutRef<"a">) => {
     const { href, children, ...rest } = props;
-    if (href?.startsWith("/")) {
+    /** Static files from `public/` (e.g. `/openapi/status.openapi.json`) are not routes: no locale prefix, full page load. */
+    const isStaticFile = /^\/(?:[^?#]*\/)?[^/?#]+\.[a-z0-9]+(?:[?#]|$)/i.test(href ?? "");
+    if (href?.startsWith("/") && !isStaticFile) {
       return (
         <MdxInternalLink href={href} {...rest}>
           {children}
