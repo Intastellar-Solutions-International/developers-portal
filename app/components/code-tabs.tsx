@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { Link } from "react-router";
 
 import { CopyCodeControl } from "~/components/mdx-pretty-code-figure";
 
@@ -9,6 +10,8 @@ export type CodeTab = {
   code: string;
   /** Pre-highlighted HTML from `highlightCode` (server-rendered, trusted). */
   html: string;
+  /** Optional link under the code, e.g. to this tab's full quick start. */
+  footer?: { href: string; label: string };
 };
 
 /**
@@ -88,6 +91,16 @@ export function CodeTabs({
         // Highlighted on the server from static snippets in the codebase.
         dangerouslySetInnerHTML={{ __html: current.html }}
       />
+      {current.footer ? (
+        <div className="flex justify-end border-t border-line bg-[var(--code-header-bg)] px-4 py-2.5">
+          <Link
+            to={current.footer.href}
+            className="text-sm font-semibold text-accent transition-colors hover:text-accent-hover"
+          >
+            {current.footer.label} →
+          </Link>
+        </div>
+      ) : null}
     </div>
   );
 }

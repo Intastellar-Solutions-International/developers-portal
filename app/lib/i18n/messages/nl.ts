@@ -86,7 +86,7 @@ export const nl: MessageTree = {
     statusDegraded: "Sommige controles falen",
   },
   home: {
-    heroTitle: "Gebouwd met Intastellar",
+    heroTitle: "Ship consent and sign-in in minutes",
     heroLead1: "Documentatie, gidsen en tools om ",
     heroLeadConsent: "AVG-conforme toestemming",
     heroLead2: " en ",
@@ -95,7 +95,6 @@ export const nl: MessageTree = {
     heroLeadBrand: "inta.dev",
     heroLead4: ".",
     searchDocs: "Zoek in documentatie",
-    cardAllCta: "Alles bekijken",
     heroCodeLabel: "Install snippets",
     tabConsents: "Consents",
     tabAnalytics: "Analytics",
@@ -122,6 +121,10 @@ export const nl: MessageTree = {
     latestHeading: "Latest from the changelog",
     latestAll: "View changelog",
     latestError: "Recent releases couldn't be loaded right now.",
+    heroPrimaryCta: "Start with Consents · 2 min",
+    fullQuickstart: "Full Quickstart",
+    bannerPreviewCaption: "The Intastellar Consents banner your visitors see.",
+    bannerPreviewAlt: "Intastellar Consents cookie banner with Accept and Decline all buttons and toggles for Necessary, Functional, Analytics and Marketing",
   },
   intaTryout: {
     introBeforePrivacy:

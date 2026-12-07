@@ -86,7 +86,7 @@ export const de: MessageTree = {
     statusDegraded: "Einige Prüfungen schlagen fehl",
   },
   home: {
-    heroTitle: "Mit Intastellar gebaut",
+    heroTitle: "Ship consent and sign-in in minutes",
     heroLead1: "Dokumentation, Anleitungen und Werkzeuge, um ",
     heroLeadConsent: "DSGVO-konforme Einwilligung",
     heroLead2: " und ",
@@ -96,7 +96,6 @@ export const de: MessageTree = {
     heroLeadBrand: "inta.dev",
     heroLead4: ".",
     searchDocs: "Dokumentation durchsuchen",
-    cardAllCta: "Alles durchsuchen",
     heroCodeLabel: "Install snippets",
     tabConsents: "Consents",
     tabAnalytics: "Analytics",
@@ -123,6 +122,10 @@ export const de: MessageTree = {
     latestHeading: "Latest from the changelog",
     latestAll: "View changelog",
     latestError: "Recent releases couldn't be loaded right now.",
+    heroPrimaryCta: "Start with Consents · 2 min",
+    fullQuickstart: "Full Quickstart",
+    bannerPreviewCaption: "The Intastellar Consents banner your visitors see.",
+    bannerPreviewAlt: "Intastellar Consents cookie banner with Accept and Decline all buttons and toggles for Necessary, Functional, Analytics and Marketing",
   },
   intaTryout: {
     introBeforePrivacy:

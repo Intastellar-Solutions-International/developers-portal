@@ -86,7 +86,7 @@ export const da: MessageTree = {
     statusDegraded: "Nogle tjek fejler",
   },
   home: {
-    heroTitle: "Bygget med Intastellar",
+    heroTitle: "Ship consent and sign-in in minutes",
     heroLead1: "Dokumentation, vejledninger og værktøjer til at levere ",
     heroLeadConsent: "GDPR-venlig samtykke",
     heroLead2: " og ",
@@ -95,7 +95,6 @@ export const da: MessageTree = {
     heroLeadBrand: "inta.dev",
     heroLead4: ".",
     searchDocs: "Søg i dokumentationen",
-    cardAllCta: "Gennemse alt",
     heroCodeLabel: "Install snippets",
     tabConsents: "Consents",
     tabAnalytics: "Analytics",
@@ -122,6 +121,10 @@ export const da: MessageTree = {
     latestHeading: "Latest from the changelog",
     latestAll: "View changelog",
     latestError: "Recent releases couldn't be loaded right now.",
+    heroPrimaryCta: "Start with Consents · 2 min",
+    fullQuickstart: "Full Quickstart",
+    bannerPreviewCaption: "The Intastellar Consents banner your visitors see.",
+    bannerPreviewAlt: "Intastellar Consents cookie banner with Accept and Decline all buttons and toggles for Necessary, Functional, Analytics and Marketing",
   },
   intaTryout: {
     introBeforePrivacy:

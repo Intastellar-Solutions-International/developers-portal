@@ -162,10 +162,12 @@ export function Welcome({ data }: { data: HomeLoaderData }) {
   const analyticsStart = docHref(locale, "analytics", vAna, "getting-started");
   const accountsStart = docHref(locale, "accounts-sign-in", vAcc, "web/integrating-react-and-javascript");
 
+  /** Each tab links to the guide its snippet comes from. */
+  const fullQuickstart = t("home.fullQuickstart");
   const heroTabs = [
-    { id: "consents", label: t("home.tabConsents"), ...data.hero.consents },
-    { id: "analytics", label: t("home.tabAnalytics"), ...data.hero.analytics },
-    { id: "accounts", label: t("home.tabAccounts"), ...data.hero.accounts },
+    { id: "consents", label: t("home.tabConsents"), ...data.hero.consents, footer: { href: consentsStart, label: fullQuickstart } },
+    { id: "analytics", label: t("home.tabAnalytics"), ...data.hero.analytics, footer: { href: analyticsStart, label: fullQuickstart } },
+    { id: "accounts", label: t("home.tabAccounts"), ...data.hero.accounts, footer: { href: accountsStart, label: fullQuickstart } },
   ];
 
   return (
@@ -195,8 +197,8 @@ export function Welcome({ data }: { data: HomeLoaderData }) {
               {t("home.heroLead4")}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to={lp("/docs")} className="btn-primary px-5 py-2.5">
-                {t("home.cardAllCta")}
+              <Link to={consentsStart} className="btn-primary px-5 py-2.5">
+                {t("home.heroPrimaryCta")}
                 <ArrowRightIcon />
               </Link>
               <button
@@ -210,7 +212,24 @@ export function Welcome({ data }: { data: HomeLoaderData }) {
               </button>
             </div>
           </div>
-          <CodeTabs tabs={heroTabs} label={t("home.heroCodeLabel")} className="min-w-0" />
+          <div className="min-w-0">
+            <CodeTabs tabs={heroTabs} label={t("home.heroCodeLabel")} />
+            {/* A real crop of the banner (captured from inta.dev), not a mock-up. */}
+            <figure className="mt-5 flex items-center gap-4">
+              <img
+                src="/images/home/consents-banner-preview.jpg"
+                alt={t("home.bannerPreviewAlt")}
+                width={1100}
+                height={592}
+                loading="lazy"
+                decoding="async"
+                className="w-40 shrink-0 rounded-lg border border-line shadow-card sm:w-48"
+              />
+              <figcaption className="text-sm text-fg-subtle">
+                {t("home.bannerPreviewCaption")}
+              </figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 

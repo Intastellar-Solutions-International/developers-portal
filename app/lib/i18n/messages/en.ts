@@ -94,7 +94,7 @@ export const en = {
     statusDegraded: "Some checks are failing",
   },
   home: {
-    heroTitle: "Built with Intastellar",
+    heroTitle: "Ship consent and sign-in in minutes",
     heroLead1: "Documentation, guides, and tools to ship ",
     heroLeadConsent: "GDPR-aligned consent",
     heroLead2: " and ",
@@ -104,7 +104,6 @@ export const en = {
     heroLeadBrand: "inta.dev",
     heroLead4: ".",
     searchDocs: "Search docs",
-    cardAllCta: "Browse everything",
     heroCodeLabel: "Install snippets",
     tabConsents: "Consents",
     tabAnalytics: "Analytics",
@@ -132,6 +131,10 @@ export const en = {
     latestHeading: "Latest from the changelog",
     latestAll: "View changelog",
     latestError: "Recent releases couldn't be loaded right now.",
+    heroPrimaryCta: "Start with Consents · 2 min",
+    fullQuickstart: "Full Quickstart",
+    bannerPreviewCaption: "The Intastellar Consents banner your visitors see.",
+    bannerPreviewAlt: "Intastellar Consents cookie banner with Accept and Decline all buttons and toggles for Necessary, Functional, Analytics and Marketing",
   },
   intaTryout: {
     introBeforePrivacy:
