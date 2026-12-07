@@ -1,0 +1,78 @@
+---
+title: Migrér fra Cookiebot eller OneTrust
+description: Udskift Cookiebot eller OneTrust med Intastellar Consents – mapping af konfiguration, blokering af scripts, GTM-triggere og en skift trin for trin.
+sidebar_label: Migrér fra Cookiebot / OneTrust
+order: 60
+lastUpdated: "2026-12-06"
+related:
+  - title: Hurtigstart
+    href: /docs/cookie-banner/quickstart
+  - title: Google Tag Manager
+    href: /docs/cookie-banner/google-tag-manager
+  - title: Google Consent Mode v2
+    href: /docs/cookie-banner/google-consent-mode
+  - title: Sådan virker det
+    href: /docs/cookie-banner/how-it-works
+---
+
+# Migrér fra Cookiebot eller OneTrust
+
+At skifte CMP handler mest om tre ting: udskift scriptet, flyt dine indstillinger ind i `window.INTA`, og peg de tags om, der ventede på den gamle CMP's samtykkesignal. Planlæg et kort tidsrum, hvor du tester på staging først.
+
+## Den største forskel: blokering af scripts
+
+Cookiebot (`data-blockingmode="auto"`) og OneTrust kan automatisk omskrive eller holde script-tags tilbage. **Intastellar Consents omskriver ikke hårdkodede `<script>`-tags** ([Sådan virker det](/docs/cookie-banner/how-it-works)). For hver tracker skal du enten:
+
+- indlæse den via **GTM** med en samtykkeafhængig trigger (anbefales), eller
+- holde den ude af HTML'en og indsætte den efter samtykke fra din egen kode.
+
+Lav en oversigt over dine trackere før skiftet, så ingen af dem begynder at køre ubetinget.
+
+## Mapping af konfiguration
+
+### Cookiebot
+
+| Cookiebot | Intastellar Consents | Bemærkninger |
+| --- | --- | --- |
+| `<script src="https://consent.cookiebot.com/uc.js" data-cbid="…">` | `window.INTA = {…}` + `<script src="https://cdn.intastellar.eu/uc.js">` | Fjern Cookiebot-tagget; tilføj begge Intastellar-tags allerøverst i `<head>`. |
+| Domænegruppe (`data-cbid`) | `settings.rootDomain` | Dit cookiedomæne, f.eks. `example.com`. |
+| Link til privatlivs-/cookiepolitik | `policy_link` / `settings.privacy_policy` | Skal være en tilgængelig HTTPS-side, ellers forbliver banneret skjult. |
+| Bannerlogo, farve, virksomhed | `settings.logo`, `settings.color`, `settings.company` | Se [`window.INTA`-reference](/docs/cookie-banner/javascript/inta-schema). |
+| `data-blockingmode="auto"` | Ingen tilsvarende | Beskyt trackere via GTM (se ovenfor). |
+| `data-cookieconsent="statistics"` på scripts | GTM-trigger på samtykkehændelsen | Scripts omskrives ikke automatisk. |
+| GTM-hændelser (`cookie_consent_statistics`, …) | dataLayer-hændelsen `cookie_consent_update` | Se [Hændelser og API](/docs/cookie-banner/javascript/events-and-api). |
+| Kategorier: Nødvendige, Præferencer, Statistik, Marketing | Nødvendige, Statistik, Marketing | Gennemgå hver præferencecookie, og tildel den den kategori, der passer til dens formål. |
+
+### OneTrust
+
+| OneTrust | Intastellar Consents | Bemærkninger |
+| --- | --- | --- |
+| `otSDKStub.js` med `data-domain-script="…"` | `window.INTA = {…}` + `uc.js` | Fjern begge OneTrust-scripts og funktionen `OptanonWrapper`. |
+| Strengt nødvendige (`C0001`) | Nødvendige | Altid slået til. Angiv påkrævede cookienavne i `settings.requiredCookies`. |
+| Ydeevne (`C0002`) | Statistik | |
+| Funktionelle (`C0003`) | Gennemgå pr. cookie | Tildel hver funktionel cookie den kategori, der passer til dens formål. |
+| Målretning (`C0004`), sociale medier (`C0005`) | Marketing | |
+| `class="optanon-category-C0002"` + `type="text/plain"` | GTM-trigger på samtykkehændelsen | Scripts omskrives ikke automatisk. |
+| `OnetrustActiveGroups` / `OptanonWrapper()` | dataLayer-hændelsen `cookie_consent_update` | Se [Hændelser og API](/docs/cookie-banner/javascript/events-and-api). |
+| Geolokationsregler | Indbygget håndtering af regioner | Se [Sprog og regioner](/docs/cookie-banner/locale-and-regions). |
+
+## Skift trin for trin
+
+1. **Lav en oversigt over trackere.** Notér alle scripts og GTM-tags, der afhang af den gamle CMP, med deres kategori.
+2. **Tilføj Intastellar på staging.** Fjern det gamle CMP-script, og indsæt snippettet fra [Hurtigstart](/docs/cookie-banner/quickstart) allerøverst i `<head>` med mappingen ovenfor til `window.INTA`.
+3. **Flyt trackere bag samtykke.** Erstat i GTM den gamle CMP's triggere med triggere på hændelsen `cookie_consent_update` ([Google Tag Manager](/docs/cookie-banner/google-tag-manager)). Fjern eventuelle `type="text/plain"`- og kategoriattributter fra den gamle CMP.
+4. **Bevar Google Consent Mode.** Sæt `settings.gtagId`, så standardværdier og opdateringer fortsætter ([Google Consent Mode v2](/docs/cookie-banner/google-consent-mode)).
+5. **Test** i et privat vindue (se nedenfor), og udgiv derefter til produktion.
+6. **Ryd op.** Fjern resterende cookies fra den gamle CMP fra din cookieerklæring og politiktekst.
+
+## Bekræft, at det virker
+
+I et privat vindue:
+
+| Tjek | Forventet resultat |
+| --- | --- |
+| Gammel CMP | Ingen anmodninger til `consent.cookiebot.com` eller `cdn.cookielaw.org` i DevTools → Netværk. |
+| Banner | Intastellar-banneret vises; `uc.js` indlæses fra `cdn.intastellar.eu` før alle trackere. |
+| Før valget | Ingen analytics- eller marketinganmodninger (højst cookieløse Consent Mode-pings). |
+| Efter accept | Trackere for de accepterede kategorier kører; GTM Preview viser `cookie_consent_update`. |
+| Genindlæs | Valget bevares, uden at banneret dukker op igen. |

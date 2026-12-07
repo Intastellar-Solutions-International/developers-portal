@@ -1,0 +1,33 @@
+---
+title: SPA et clients JavaScript
+sidebar_label: SPA et JavaScript
+description: "Ajoutez « Se connecter avec Intastellar » à une application monopage en toute sécurité : le flux popup du SDK, des jetons hors d’atteinte et la vérification côté serveur."
+order: 50
+lastUpdated: "2026-12-06"
+---
+
+# SPA et clients JavaScript
+
+Les applications monopages ne peuvent pas garder de secrets, et elles n’en ont pas besoin : le paquet [`@intastellar/signin-sdk-react`](https://www.npmjs.com/package/@intastellar/signin-sdk-react) (ou son équivalent en [JavaScript simple](/docs/accounts-sign-in/web/plain-html-css-js)) ouvre la connexion Intastellar dans une **popup** et renvoie un jeton à votre page.
+
+Pour des exemples React et JavaScript vanilla prêts à l’emploi, voir [Intastellar Accounts — SDK React et JavaScript simple](/docs/accounts-sign-in/web/integrating-react-and-javascript).
+
+## Vérifier côté backend
+
+Si votre SPA communique avec votre propre API, envoyez-y le jeton et vérifiez-le avant de créer une session :
+
+- Votre API appelle `GET https://apis.intastellaraccounts.com/verify` avec le jeton ([référence API](/docs/api/accounts)).
+- Le navigateur ne reçoit alors qu’un **cookie de session opaque** (HttpOnly, Secure) de votre API.
+- Les jetons n’ont jamais besoin d’être stockés dans `localStorage`.
+
+Si vous gérez le jeton entièrement dans le navigateur, gardez-le en mémoire, évitez `localStorage` et considérez une faille XSS comme une compromission totale de la session.
+
+## Popups et iframes
+
+- N’intégrez pas la connexion Intastellar dans une iframe ; le SDK l’ouvre dans une popup.
+- Appelez `signin()` directement depuis un gestionnaire de clic pour que les navigateurs ne bloquent pas la popup.
+- Vérifiez `event.origin` à chaque `postMessage` avant de faire confiance aux données.
+
+## Suite
+
+[Accounts pour les sites partenaires](/docs/accounts-sign-in/web/partner-sites) — vérification du jeton et hôtes autorisés de bout en bout.

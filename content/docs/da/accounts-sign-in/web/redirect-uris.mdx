@@ -1,0 +1,30 @@
+---
+title: Login- og redirect-URI'er
+sidebar_label: Login-URI'er
+description: Registrér de præcise login-URI'er, som Intastellar Accounts må sende besøgende tilbage til, og undgå typiske fejl med uoverensstemmelser.
+order: 30
+lastUpdated: "2026-12-06"
+---
+
+# Login- og redirect-URI'er
+
+Intastellar fuldfører kun login for **forhåndsregistrerede** URI'er. SDK'et sender en **login-URI** med hvert login (parameteren `continue`). Hvis du ikke sætter `loginUri`, udleder SDK'et den fra den aktuelle side: **værtsnavn + port + sti** (uden `https://`). Registrér de værdier, du faktisk sender.
+
+## Tommelfingerregler
+
+1. **HTTPS i produktion** – `localhost` er som regel fint under udvikling; produktion bør bruge HTTPS.
+2. **Præcis match** – `app.example.com/login` og `app.example.com/login/` er forskellige. Registrér den form, du bruger.
+3. **Lås den fast** – sæt `loginUri` eksplicit i produktion, så den ikke ændrer sig med den side, knappen står på.
+
+## Flere miljøer
+
+Registrér separate login-URI'er (eller separate klient-ID'er) til:
+
+- Lokal udvikling (for eksempel `localhost:5173`)
+- Staging
+- Produktion
+
+## Efter et domæneskift
+
+Hvis dit sites offentlige værtsnavn ændres (for eksempel efter en migrering), så opdatér de registrerede login-URI'er – og **login-domænet** på din [API-nøgle](/docs/accounts-sign-in/web/partner-sites) – til den nye vært, før du flytter trafikken.
+

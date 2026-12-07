@@ -1,0 +1,38 @@
+---
+title: Déconnexion, erreurs et dépannage
+sidebar_label: Déconnexion et erreurs
+description: "Terminez les sessions Intastellar Accounts en toute sécurité et corrigez les problèmes de connexion courants : popups bloquées, URI de connexion qui ne correspondent pas et sessions qui ne s’effacent pas."
+order: 70
+lastUpdated: "2026-12-06"
+---
+
+# Déconnexion, erreurs et dépannage
+
+## Déconnexion
+
+1. **Supprimez le cookie client d’Intastellar sur votre origine** — appelez **`Intastellar.accounts.signout()`**. Il supprime le cookie **`inta_account`** (propriétaire, sur l’origine de votre site). Chargez le script accounts d’Intastellar avant l’appel, et protégez l’appel si l’API peut être absente (par exemple `Intastellar?.accounts?.signout?.()`). Avec le hook React, appelez **`logout()`**.
+2. **Terminez la session de votre application** — supprimez ou invalidez **votre** cookie de session (par exemple HttpOnly) et tout enregistrement de session côté serveur. La déconnexion du SDK ne remplace pas votre propre session backend.
+3. **URL de retour** — renvoyez le visiteur vers une page publique de votre site.
+
+## Problèmes fréquents
+
+| Symptôme | Cause probable | Solution |
+| --- | --- | --- |
+| Rien ne se passe au clic | Le navigateur a bloqué la popup | Appelez `signin()` directement depuis le gestionnaire de clic ; autorisez les popups pour votre origine |
+| La popup s’ouvre puis se ferme sans connexion | L’URI de connexion n’est pas enregistrée | Enregistrez l’URI exacte envoyée par le SDK — voir [URI de connexion et de redirection](/docs/accounts-sign-in/web/redirect-uris) |
+| `loginCallback` ne s’exécute jamais | Votre page n’accuse pas réception du jeton | Répondez immédiatement au `postMessage` de la popup — voir [HTML, CSS et JavaScript simples](/docs/accounts-sign-in/web/plain-html-css-js) |
+| Votre backend refuse le jeton | Jeton expiré ou modifié | Vérifiez avec `GET /verify` juste après la connexion ([référence API](/docs/api/accounts)) |
+| Toujours « connecté » après la déconnexion | Une seule des deux sessions a été supprimée | Supprimez à la fois le cookie du SDK (`signout()` / `logout()`) **et** votre propre session |
+
+## SDK React (popup)
+
+- **Popup bloquée** — le SDK ouvre une nouvelle fenêtre ; les navigateurs peuvent la bloquer si l’appel ne provient pas d’un clic.
+- **`logout` ou `signout` global** — le **`logout`** du hook termine la session client de votre application ; l’API client sous-jacente est **`Intastellar.accounts.signout()`**, qui supprime le cookie **`inta_account`** sur votre origine.
+- **De nouveau connecté juste après la déconnexion** — la session de connexion propre à Intastellar sur `intastellaraccounts.com` peut subsister : la popup suivante peut alors aboutir sans demander de mot de passe. Supprimer les cookies de votre site ne déconnecte pas le visiteur d’Intastellar. Voir [Sessions, cookies et jetons](/docs/accounts-sign-in/web/sessions-and-cookies).
+
+## Liste de vérification
+
+- L’[URI de connexion](/docs/accounts-sign-in/web/redirect-uris) correspond **exactement** à la valeur enregistrée (schéma, hôte, chemin).
+- `signin()` est déclenché par un clic, et les popups sont autorisées.
+- Votre écouteur `message` vérifie `event.origin` et accuse réception du jeton immédiatement.
+- Votre serveur vérifie le jeton avant de créer une session.

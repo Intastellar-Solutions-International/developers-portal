@@ -1,0 +1,78 @@
+---
+title: Von Cookiebot oder OneTrust migrieren
+description: Ersetzen Sie Cookiebot oder OneTrust durch Intastellar Consents – Konfigurations-Mapping, Skript-Blockierung, GTM-Trigger und eine Umstellung Schritt für Schritt.
+sidebar_label: Von Cookiebot / OneTrust migrieren
+order: 60
+lastUpdated: "2026-12-06"
+related:
+  - title: Schnellstart
+    href: /docs/cookie-banner/quickstart
+  - title: Google Tag Manager
+    href: /docs/cookie-banner/google-tag-manager
+  - title: Google Consent Mode v2
+    href: /docs/cookie-banner/google-consent-mode
+  - title: So funktioniert es
+    href: /docs/cookie-banner/how-it-works
+---
+
+# Von Cookiebot oder OneTrust migrieren
+
+Ein CMP-Wechsel besteht im Wesentlichen aus drei Schritten: das Skript ersetzen, Ihre Einstellungen in `window.INTA` übertragen und die Tags umstellen, die auf das Einwilligungssignal der alten CMP gewartet haben. Planen Sie ein kurzes Zeitfenster ein, in dem Sie zuerst auf Staging testen.
+
+## Der größte Unterschied: Skript-Blockierung
+
+Cookiebot (`data-blockingmode="auto"`) und OneTrust können Script-Tags automatisch umschreiben oder zurückhalten. **Intastellar Consents schreibt fest eingebundene `<script>`-Tags nicht um** ([So funktioniert es](/docs/cookie-banner/how-it-works)). Für jeden Tracker gilt entweder:
+
+- über **GTM** mit einem einwilligungsabhängigen Trigger laden (empfohlen), oder
+- aus dem HTML heraushalten und nach der Einwilligung aus Ihrem eigenen Code einfügen.
+
+Erfassen Sie Ihre Tracker vor der Umstellung, damit keiner bedingungslos startet.
+
+## Konfigurations-Mapping
+
+### Cookiebot
+
+| Cookiebot | Intastellar Consents | Hinweise |
+| --- | --- | --- |
+| `<script src="https://consent.cookiebot.com/uc.js" data-cbid="…">` | `window.INTA = {…}` + `<script src="https://cdn.intastellar.eu/uc.js">` | Cookiebot-Tag entfernen; beide Intastellar-Tags ganz oben in `<head>` einfügen. |
+| Domain-Gruppe (`data-cbid`) | `settings.rootDomain` | Ihre Cookie-Domain, z. B. `example.com`. |
+| Link zur Datenschutz- / Cookie-Richtlinie | `policy_link` / `settings.privacy_policy` | Muss eine erreichbare HTTPS-Seite sein, sonst bleibt das Banner verborgen. |
+| Banner-Logo, Farbe, Firma | `settings.logo`, `settings.color`, `settings.company` | Siehe [`window.INTA`-Referenz](/docs/cookie-banner/javascript/inta-schema). |
+| `data-blockingmode="auto"` | Keine Entsprechung | Tracker über GTM absichern (siehe oben). |
+| `data-cookieconsent="statistics"` an Skripten | GTM-Trigger auf das Einwilligungsereignis | Skripte werden nicht automatisch umgeschrieben. |
+| GTM-Ereignisse (`cookie_consent_statistics`, …) | dataLayer-Ereignis `cookie_consent_update` | Siehe [Ereignisse und API](/docs/cookie-banner/javascript/events-and-api). |
+| Kategorien: Notwendig, Präferenzen, Statistik, Marketing | Notwendig, Statistik, Marketing | Prüfen Sie jedes Präferenz-Cookie und ordnen Sie es der Kategorie zu, die zu seinem Zweck passt. |
+
+### OneTrust
+
+| OneTrust | Intastellar Consents | Hinweise |
+| --- | --- | --- |
+| `otSDKStub.js` mit `data-domain-script="…"` | `window.INTA = {…}` + `uc.js` | Beide OneTrust-Skripte und die Funktion `OptanonWrapper` entfernen. |
+| Unbedingt erforderlich (`C0001`) | Notwendig | Immer aktiv. Erforderliche Cookie-Namen in `settings.requiredCookies` angeben. |
+| Leistung (`C0002`) | Statistik | |
+| Funktional (`C0003`) | Pro Cookie prüfen | Ordnen Sie jedes funktionale Cookie der Kategorie zu, die zu seinem Zweck passt. |
+| Targeting (`C0004`), Social Media (`C0005`) | Marketing | |
+| `class="optanon-category-C0002"` + `type="text/plain"` | GTM-Trigger auf das Einwilligungsereignis | Skripte werden nicht automatisch umgeschrieben. |
+| `OnetrustActiveGroups` / `OptanonWrapper()` | dataLayer-Ereignis `cookie_consent_update` | Siehe [Ereignisse und API](/docs/cookie-banner/javascript/events-and-api). |
+| Geolokalisierungsregeln | Integrierte Regionsbehandlung | Siehe [Sprache und Regionen](/docs/cookie-banner/locale-and-regions). |
+
+## Umstellung Schritt für Schritt
+
+1. **Tracker erfassen.** Listen Sie jedes Skript und jeden GTM-Tag auf, der von der alten CMP abhing, samt Kategorie.
+2. **Intastellar auf Staging einbinden.** Entfernen Sie das alte CMP-Skript und fügen Sie das Snippet aus dem [Schnellstart](/docs/cookie-banner/quickstart) ganz oben in `<head>` ein, mit dem Mapping oben für `window.INTA`.
+3. **Tracker hinter die Einwilligung stellen.** Ersetzen Sie in GTM die Trigger der alten CMP durch Trigger auf das Ereignis `cookie_consent_update` ([Google Tag Manager](/docs/cookie-banner/google-tag-manager)). Entfernen Sie übrig gebliebene `type="text/plain"`- bzw. Kategorie-Attribute der alten CMP.
+4. **Google Consent Mode weiter nutzen.** Setzen Sie `settings.gtagId`, damit Standardwerte und Aktualisierungen weiterlaufen ([Google Consent Mode v2](/docs/cookie-banner/google-consent-mode)).
+5. **Testen** Sie in einem privaten Fenster (siehe unten) und veröffentlichen Sie dann in der Produktion.
+6. **Aufräumen.** Entfernen Sie übrig gebliebene Cookies der alten CMP aus Ihrer Cookie-Erklärung und Ihren Richtlinientexten.
+
+## Prüfen, ob es funktioniert
+
+In einem privaten Fenster:
+
+| Prüfung | Erwartetes Ergebnis |
+| --- | --- |
+| Alte CMP | Keine Anfragen an `consent.cookiebot.com` oder `cdn.cookielaw.org` unter DevTools → Netzwerk. |
+| Banner | Das Intastellar-Banner erscheint; `uc.js` lädt vor jedem Tracker von `cdn.intastellar.eu`. |
+| Vor der Wahl | Keine Analytics- oder Marketing-Anfragen (höchstens cookielose Consent-Mode-Pings). |
+| Nach dem Akzeptieren | Tracker der akzeptierten Kategorien laufen; die GTM-Vorschau zeigt `cookie_consent_update`. |
+| Neu laden | Die Wahl bleibt bestehen, ohne dass das Banner erneut erscheint. |

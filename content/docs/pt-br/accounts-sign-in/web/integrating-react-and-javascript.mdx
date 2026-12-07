@@ -5,6 +5,8 @@ description: "Integre Intastellar Accounts com @intastellar/signin-sdk-react ou 
 order: 12
 ---
 
+# Intastellar Accounts — SDK React e JavaScript puro
+
 Este guia descreve **como integrar** o Intastellar Accounts no navegador. Usa valores **ilustrativos** (`your-client-id`, `https://app.example.com`, endpoints de exemplo). **Não** trate caminho, nome de cookie ou variável de ambiente aqui como cópia de um deploy de produção específico.
 
 Detalhes autoritativos do pacote:
@@ -93,19 +95,17 @@ Uma propriedade de documentação para desenvolvedores pode oferecer **ferrament
 
 ## Verifique se funciona
 
-{/* TODO(translate): section below is an English placeholder */}
+Abra o seu app em uma janela anônima e confira cada etapa:
 
-Open your app in a private window and check each step:
-
-| Step | Expected result |
+| Etapa | Resultado esperado |
 | --- | --- |
-| Page load | The **Sign in with Intastellar** button renders (or your own button calling `signin()`). |
-| Click | A popup opens on `www.intastellaraccounts.com` showing the Intastellar sign-in. |
-| Sign in | The popup closes and `loginCallback` receives the account; with the hook, `isSignedIn` becomes `true`. |
-| Reload | You stay signed in: the SDK stored its first-party `inta_acc` cookie on your domain. |
-| Sign out | `logout()` clears the session and the button shows again. |
+| Carregar a página | O botão **Entrar com Intastellar** aparece (ou o seu próprio botão que chama `signin()`). |
+| Clique | Um pop-up abre em `www.intastellaraccounts.com` com o login da Intastellar. |
+| Login | O pop-up fecha e o `loginCallback` recebe a conta; com o hook, `isSignedIn` passa a ser `true`. |
+| Recarregar | Você continua logado: o SDK guardou o cookie próprio `inta_acc` no seu domínio. |
+| Logout | `logout()` apaga a sessão e o botão aparece de novo. |
 
-If the popup closes without signing in, check that your origin is registered for the client ([Redirect URIs and callbacks](/docs/accounts-sign-in/web/redirect-uris)) and that popups aren't blocked. More fixes: [Logout, errors, and troubleshooting](/docs/accounts-sign-in/web/logout-and-errors).
+Se o pop-up fechar sem fazer login, confira se a sua origem está registrada para o cliente ([URIs de login e de redirecionamento](/docs/accounts-sign-in/web/redirect-uris)) e se os pop-ups não estão bloqueados. Mais soluções: [Logout, erros e solução de problemas](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Próximos passos
 

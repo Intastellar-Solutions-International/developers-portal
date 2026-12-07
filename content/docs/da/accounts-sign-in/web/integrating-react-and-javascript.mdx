@@ -5,6 +5,8 @@ description: "Integrér Intastellar Accounts med @intastellar/signin-sdk-react e
 order: 12
 ---
 
+# Intastellar Accounts — React SDK og plain JavaScript
+
 Denne guide beskriver **hvordan du** integrerer Intastellar Accounts i browseren. Den bruger **illustrative** værdier (`your-client-id`, `https://app.example.com`, eksempel-endpoints). **Behandl ikke** stier, cookienavne eller miljøvariabler her som en kopi af et bestemt produktions-deployment.
 
 Autoritative pakkedetaljer:
@@ -93,19 +95,17 @@ En developer-docs-property kan tilbyde **ekstra værktøjer** efter login (f.eks
 
 ## Bekræft, at det virker
 
-{/* TODO(translate): section below is an English placeholder */}
+Åbn din app i et privat vindue, og tjek hvert trin:
 
-Open your app in a private window and check each step:
-
-| Step | Expected result |
+| Trin | Forventet resultat |
 | --- | --- |
-| Page load | The **Sign in with Intastellar** button renders (or your own button calling `signin()`). |
-| Click | A popup opens on `www.intastellaraccounts.com` showing the Intastellar sign-in. |
-| Sign in | The popup closes and `loginCallback` receives the account; with the hook, `isSignedIn` becomes `true`. |
-| Reload | You stay signed in: the SDK stored its first-party `inta_acc` cookie on your domain. |
-| Sign out | `logout()` clears the session and the button shows again. |
+| Sideindlæsning | Knappen **Log ind med Intastellar** vises (eller din egen knap, der kalder `signin()`). |
+| Klik | En popup åbner på `www.intastellaraccounts.com` med Intastellars login. |
+| Log ind | Popuppen lukker, og `loginCallback` modtager kontoen; med hooket bliver `isSignedIn` til `true`. |
+| Genindlæs | Du forbliver logget ind: SDK'et har gemt sin førstepartscookie `inta_acc` på dit domæne. |
+| Log ud | `logout()` rydder sessionen, og knappen vises igen. |
 
-If the popup closes without signing in, check that your origin is registered for the client ([Redirect URIs and callbacks](/docs/accounts-sign-in/web/redirect-uris)) and that popups aren't blocked. More fixes: [Logout, errors, and troubleshooting](/docs/accounts-sign-in/web/logout-and-errors).
+Hvis popuppen lukker uden login, så tjek, at din origin er registreret for klienten ([Login- og redirect-URI'er](/docs/accounts-sign-in/web/redirect-uris)), og at popups ikke er blokeret. Flere løsninger: [Log ud, fejl og fejlfinding](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Næste skridt
 

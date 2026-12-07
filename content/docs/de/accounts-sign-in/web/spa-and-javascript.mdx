@@ -1,0 +1,33 @@
+---
+title: SPAs und JavaScript-Clients
+sidebar_label: SPAs & JavaScript
+description: „Mit Intastellar anmelden“ sicher in eine Single-Page-App einbauen – der Popup-Ablauf des SDK, Tokens außer Reichweite halten und serverseitige Prüfung.
+order: 50
+lastUpdated: "2026-12-06"
+---
+
+# SPAs und JavaScript-Clients
+
+Single-Page-Apps können keine Geheimnisse bewahren, und das müssen sie auch nicht: Das Paket [`@intastellar/signin-sdk-react`](https://www.npmjs.com/package/@intastellar/signin-sdk-react) (oder das Gegenstück in [reinem JavaScript](/docs/accounts-sign-in/web/plain-html-css-js)) öffnet die Intastellar-Anmeldung in einem **Popup** und gibt ein Token an Ihre Seite zurück.
+
+Sofort nutzbare Beispiele für React und Vanilla JavaScript finden Sie unter [Intastellar Accounts — React-SDK und Plain JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript).
+
+## Im Backend prüfen
+
+Wenn Ihre SPA mit Ihrer eigenen API spricht, senden Sie das Token dorthin und prüfen Sie es, bevor Sie eine Sitzung anlegen:
+
+- Ihre API ruft `GET https://apis.intastellaraccounts.com/verify` mit dem Token auf ([API-Referenz](/docs/api/accounts)).
+- Der Browser erhält von Ihrer API dann nur ein **undurchsichtiges Sitzungscookie** (HttpOnly, Secure).
+- Tokens müssen nie in `localStorage` liegen.
+
+Wenn Sie das Token vollständig im Browser verarbeiten, halten Sie es im Arbeitsspeicher, meiden Sie `localStorage` und betrachten Sie XSS als vollständige Übernahme der Sitzung.
+
+## Popups und iframes
+
+- Betten Sie die Intastellar-Anmeldung nicht in einen iframe ein; das SDK öffnet sie in einem Popup.
+- Rufen Sie `signin()` direkt in einem Klick-Handler auf, damit Browser das Popup nicht blockieren.
+- Prüfen Sie bei jedem `postMessage` die `event.origin`, bevor Sie den Daten vertrauen.
+
+## Weiter
+
+[Accounts für Partner-Websites](/docs/accounts-sign-in/web/partner-sites) – Token-Prüfung und erlaubte Hosts von Anfang bis Ende.

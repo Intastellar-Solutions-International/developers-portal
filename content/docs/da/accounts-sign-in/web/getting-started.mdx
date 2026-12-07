@@ -1,0 +1,48 @@
+---
+title: Weblogin — Kom godt i gang
+sidebar_label: Kom godt i gang
+description: Sådan virker "Log ind med Intastellar" på nettet – popup-flowet, hvad du skal registrere, og hvordan du planlægger sessioner.
+order: 10
+lastUpdated: "2026-12-06"
+---
+
+# Weblogin — Kom godt i gang
+
+"Log ind med Intastellar" kører i en **popup**: din side åbner Intastellars hostede login, den besøgende logger ind dér, og popuppen giver et **token** tilbage til din side. Du bygger ikke selv omdirigeringer eller tokenudveksling.
+
+| Du bygger … | Start her |
+| ----------------- | ---------- |
+| **React**-app | [Intastellar Accounts — React SDK og plain JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript) – bruger den [officielle npm-pakke](https://www.npmjs.com/package/@intastellar/signin-sdk-react?activeTab=readme). |
+| **Ren HTML / CSS / JS** | [Plain HTML, CSS og JavaScript](/docs/accounts-sign-in/web/plain-html-css-js) – uden framework. |
+| **Et partnersite** med egen backend | [Accounts til partnersites](/docs/accounts-sign-in/web/partner-sites) – API-nøgle, tilladt vært og verificering af token. |
+
+## 1. Det skal du bruge
+
+- **Klient-ID** (`clientId`) – opret en [API-nøgle](/account/api-keys) i udviklerportalen; nøglen er dit klient-ID.
+- **Appnavn** (`appName`) – vises for besøgende som tjenestens navn.
+- Dine **login-URI'er** – de sider, der viser login-knappen. Se [Login- og redirect-URI'er](/docs/accounts-sign-in/web/redirect-uris).
+- **HTTPS** i produktion og tilladte popups for din origin.
+
+## 2. Sådan virker popup-flowet
+
+1. Din side åbner det hostede login (`www.intastellaraccounts.com`) i en popup – SDK'ets knap eller `signin()` klarer det for dig.
+2. Den besøgende logger ind hos Intastellar.
+3. Popuppen sender et **token** til din side med `postMessage`; din side kvitterer for det.
+4. SDK'et gemmer sessionen i en førstepartscookie `inta_acc` på dit domæne og kalder din `loginCallback`.
+5. Har du en backend, verificerer den tokenet med `GET https://apis.intastellaraccounts.com/verify`, før den stoler på det.
+
+Guiden [Plain HTML, CSS og JavaScript](/docs/accounts-sign-in/web/plain-html-css-js) viser hvert trin i detaljer.
+
+## 3. Planlæg sessioner
+
+Beslut, hvordan **dit site** husker brugeren:
+
+- **Kun SDK** – SDK'ets førstepartscookie er nok til apps på klientsiden.
+- **Din egen session** – renderer du sider på en server, så verificér tokenet dér, og sæt en **HttpOnly**-sessionscookie.
+
+Se [Sessioner, cookies og tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
+
+## Næste skridt
+
+- [Intastellar Accounts — React SDK og plain JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript)
+- [Accounts til partnersites](/docs/accounts-sign-in/web/partner-sites)

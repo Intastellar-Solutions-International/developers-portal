@@ -1,0 +1,48 @@
+---
+title: Webaanmelding — Aan de slag
+sidebar_label: Aan de slag
+description: Zo werkt ‘Inloggen met Intastellar’ op het web — de pop-upflow, wat u moet registreren en hoe u sessies plant.
+order: 10
+lastUpdated: "2026-12-06"
+---
+
+# Webaanmelding — Aan de slag
+
+‘Inloggen met Intastellar’ draait in een **pop-up**: uw pagina opent de gehoste aanmelding van Intastellar, de bezoeker logt daar in en de pop-up geeft een **token** terug aan uw pagina. Redirects of tokenuitwisseling bouwt u niet zelf.
+
+| U bouwt… | Begin hier |
+| ----------------- | ---------- |
+| Een **React**-app | [Intastellar Accounts — React-SDK en plat JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript) — gebruikt het [officiële npm-pakket](https://www.npmjs.com/package/@intastellar/signin-sdk-react?activeTab=readme). |
+| **Platte HTML / CSS / JS** | [Platte HTML, CSS en JavaScript](/docs/accounts-sign-in/web/plain-html-css-js) — zonder framework. |
+| **Een partnersite** met een eigen backend | [Accounts voor partnersites](/docs/accounts-sign-in/web/partner-sites) — API-sleutel, toegestane host en tokencontrole. |
+
+## 1. Wat u nodig hebt
+
+- **Client-ID** (`clientId`) — maak een [API-sleutel](/account/api-keys) aan in het ontwikkelaarsportaal; de sleutel is uw client-ID.
+- **App-naam** (`appName`) — wordt aan bezoekers getoond als naam van de dienst.
+- Uw **login-URI's** — de pagina's met de inlogknop. Zie [Login- en redirect-URI's](/docs/accounts-sign-in/web/redirect-uris).
+- **HTTPS** in productie, en pop-ups toegestaan voor uw origin.
+
+## 2. Zo werkt de pop-upflow
+
+1. Uw pagina opent de gehoste aanmelding (`www.intastellaraccounts.com`) in een pop-up — de knop van de SDK of `signin()` doet dit voor u.
+2. De bezoeker logt in bij Intastellar.
+3. De pop-up stuurt met `postMessage` een **token** naar uw pagina; uw pagina bevestigt de ontvangst.
+4. De SDK slaat de sessie op in een first-party cookie `inta_acc` op uw domein en roept uw `loginCallback` aan.
+5. Hebt u een backend, dan controleert die het token met `GET https://apis.intastellaraccounts.com/verify` voordat hij het vertrouwt.
+
+De gids [Platte HTML, CSS en JavaScript](/docs/accounts-sign-in/web/plain-html-css-js) toont elke stap in detail.
+
+## 3. Sessies plannen
+
+Bepaal hoe **uw site** de gebruiker onthoudt:
+
+- **Alleen de SDK** — de first-party cookie van de SDK volstaat voor apps aan de clientzijde.
+- **Uw eigen sessie** — rendert u pagina's op een server, controleer het token dan daar en zet een **HttpOnly**-sessiecookie.
+
+Zie [Sessies, cookies en tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
+
+## Volgende stappen
+
+- [Intastellar Accounts — React-SDK en plat JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript)
+- [Accounts voor partnersites](/docs/accounts-sign-in/web/partner-sites)

@@ -1,0 +1,86 @@
+---
+title: Next.js
+description: Indlæs Intastellar Consents fra dit Next.js-root-layout (App Router eller Pages Router), så banneret kører før analytics på alle ruter.
+sidebar_label: Next.js
+order: 10
+lastUpdated: "2026-12-06"
+related:
+  - title: SPA'er og SSR
+    href: /docs/cookie-banner/javascript/spa-and-ssr
+  - title: Hurtigstart
+    href: /docs/cookie-banner/quickstart
+  - title: Google Consent Mode v2
+    href: /docs/cookie-banner/google-consent-mode
+---
+
+# Next.js
+
+Tilføj de to scripts fra Intastellar Consents til **root-layoutet**, så de er en del af den server-renderede HTML på alle ruter. Baggrund for, hvorfor rækkefølgen betyder noget i hydrerede apps: [SPA'er og SSR](/docs/cookie-banner/javascript/spa-and-ssr).
+
+## App Router (`app/layout.tsx`)
+
+```tsx
+// app/layout.tsx
+const intaConfig = {
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: {
+    rootDomain: "YOURDOMAIN.com",
+    company: "Your company name",
+  },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: `window.INTA = ${JSON.stringify(intaConfig)};` }}
+        />
+        <script src="https://cdn.intastellar.eu/uc.js" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+Placér de to tags **over** alle analytics-, annonce- og pixel-scripts. Hvis du bruger `next/script` til analytics, kører det efter denne inline-rækkefølge i dokumentet.
+
+## Pages Router (`pages/_document.tsx`)
+
+```tsx
+// pages/_document.tsx
+import { Head, Html, Main, NextScript } from "next/document";
+
+const intaConfig = {
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: { rootDomain: "YOURDOMAIN.com", company: "Your company name" },
+};
+
+export default function Document() {
+  return (
+    <Html lang="en">
+      <Head>
+        <script
+          dangerouslySetInnerHTML={{ __html: `window.INTA = ${JSON.stringify(intaConfig)};` }}
+        />
+        <script src="https://cdn.intastellar.eu/uc.js" />
+      </Head>
+      <body>
+        <Main />
+        <NextScript />
+      </body>
+    </Html>
+  );
+}
+```
+
+## Almindelige fejl
+
+- **At indlæse banneret i en sidekomponent.** Klientkomponenter monteres efter hydrering, så trackere i layoutet kan nå at køre først. Brug altid root-layoutet eller `_document`.
+- **At tilføje det to gange.** En ekstra kopi (for eksempel fra et GTM-tag) nulstiller samtykkevalget. Behold præcis én.
+- **Navigation på klientsiden.** Du behøver ikke køre scripts igen ved ruteskift; banneret er indlæst i hele sessionen.
+
+## Bekræft, at det virker
+
+Åbn et privat vindue, og indlæs en vilkårlig rute. Banneret skal vises, og i DevTools → Netværk skal `uc.js` indlæses fra `cdn.intastellar.eu` før dine analytics-anmodninger. Gå til en anden rute: bannerets tilstand må ikke nulstilles. Flere tjek: [Hurtigstart → Bekræft, at det virker](/docs/cookie-banner/quickstart).

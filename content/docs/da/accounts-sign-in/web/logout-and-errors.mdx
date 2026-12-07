@@ -1,0 +1,38 @@
+---
+title: Log ud, fejl og fejlfinding
+sidebar_label: Log ud og fejl
+description: Afslut sessioner i Intastellar Accounts sikkert, og løs typiske loginproblemer – blokerede popups, login-URI'er, der ikke matcher, og sessioner, der ikke vil ryddes.
+order: 70
+lastUpdated: "2026-12-06"
+---
+
+# Log ud, fejl og fejlfinding
+
+## Log ud
+
+1. **Ryd Intastellars klientcookie på din origin** – kald **`Intastellar.accounts.signout()`**. Den sletter cookien **`inta_account`** (førsteparts på dit sites origin). Indlæs Intastellars accounts-script, før du kalder den, og beskyt kaldet, hvis API'et kan mangle (for eksempel `Intastellar?.accounts?.signout?.()`). Med React-hooket kalder du **`logout()`**.
+2. **Ryd din applikationssession** – slet eller ugyldiggør **din** sessionscookie (for eksempel HttpOnly) og eventuelle sessionsdata på serveren. SDK'ets log ud erstatter ikke din egen backend-session.
+3. **Retur-URL** – send den besøgende til en offentlig side på dit site.
+
+## Almindelige problemer
+
+| Symptom | Sandsynlig årsag | Løsning |
+| --- | --- | --- |
+| Der sker intet ved klik | Browseren blokerede popuppen | Kald `signin()` direkte fra klik-handleren; tillad popups for din origin |
+| Popuppen åbner og lukker uden login | Login-URI'en er ikke registreret | Registrér den præcise URI, som SDK'et sender – se [Login- og redirect-URI'er](/docs/accounts-sign-in/web/redirect-uris) |
+| `loginCallback` kører aldrig | Din side kvitterer ikke for tokenet | Svar straks på popuppens `postMessage` – se [Plain HTML, CSS og JavaScript](/docs/accounts-sign-in/web/plain-html-css-js) |
+| Din backend afviser tokenet | Tokenet er udløbet eller ændret | Verificér med `GET /verify` lige efter login ([API-reference](/docs/api/accounts)) |
+| Stadig "logget ind" efter log ud | Kun én af de to sessioner blev ryddet | Ryd både SDK-cookien (`signout()` / `logout()`) **og** din egen session |
+
+## React SDK (popup)
+
+- **Popup blokeret** – SDK'et åbner et nyt vindue; browsere kan blokere det, hvis kaldet ikke kommer fra et klik.
+- **`logout` vs. globalt `signout`** – hookets **`logout`** afslutter klientsessionen for din app; det underliggende klient-API er **`Intastellar.accounts.signout()`**, som sletter cookien **`inta_account`** på din origin.
+- **Logget ind igen lige efter log ud** – Intastellars egen loginsession på `intastellaraccounts.com` kan bestå, så næste popup kan gennemføres uden at spørge om adgangskode. At rydde dit sites cookies logger ikke den besøgende ud af Intastellar selv. Se [Sessioner, cookies og tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
+
+## Tjekliste til fejlfinding
+
+- [Login-URI'en](/docs/accounts-sign-in/web/redirect-uris) matcher den registrerede værdi **præcist** (skema, vært, sti).
+- `signin()` kører fra et klik, og popups er tilladt.
+- Din `message`-listener tjekker `event.origin` og kvitterer straks for tokenet.
+- Din server verificerer tokenet, før den opretter en session.

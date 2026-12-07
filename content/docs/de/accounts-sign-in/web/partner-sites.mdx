@@ -1,0 +1,87 @@
+---
+title: Accounts für Partner-Websites
+description: „Mit Intastellar anmelden“ auf einer Partner-Website einbauen – API-Schlüssel erstellen, Host und Redirect-URIs registrieren, den Button einfügen und das Token prüfen, bevor Sie Nutzerdaten freigeben.
+sidebar_label: Partner-Websites
+order: 5
+lastUpdated: "2026-12-06"
+related:
+  - title: Login- und Redirect-URIs
+    href: /docs/accounts-sign-in/web/redirect-uris
+  - title: Intastellar Accounts — React-SDK und Plain JavaScript
+    href: /docs/accounts-sign-in/web/integrating-react-and-javascript
+  - title: API-Referenz — Intastellar Accounts
+    href: /docs/api/accounts
+---
+
+# Accounts für Partner-Websites
+
+Dieser Leitfaden richtet sich an Partner, deren Besucher sich auf **ihrer eigenen Website** mit einem Intastellar-Konto anmelden sollen. Sie richten vier Dinge ein:
+
+1. Einen **API-Schlüssel** – er ist Ihre **Client-ID** – mit der **Anmelde-Domain** Ihrer Website.
+2. Ihre **Redirect- / Login-URIs**.
+3. Den Button **Mit Intastellar anmelden**.
+4. Die **Token-Prüfung** auf Ihrem Server, bevor Sie Nutzerdaten anzeigen oder speichern.
+
+## 1. API-Schlüssel erstellen und Anmelde-Domain festlegen
+
+1. Melden Sie sich im [Entwicklerportal](/account/login) an und öffnen Sie [API-Schlüssel](/account/api-keys).
+2. Erstellen Sie einen Schlüssel mit einer **Bezeichnung**, die die Website nennt (zum Beispiel `shop.example.com production`).
+3. Setzen Sie die **Anmelde-Domain** auf den Hostnamen, der den Button zeigt, zum Beispiel `shop.example.com` (ohne `https://`, ohne Pfad).
+4. Fügen Sie optional eine **HTTPS-Logo-URL** hinzu. Das Logo erscheint im Anmeldefenster von Intastellar.
+
+**Ihr API-Schlüssel ist Ihre Client-ID.** Sie übergeben ihn dem Anmelde-Button als `clientId`, daher ist er im Code Ihrer Seite sichtbar – das ist so vorgesehen. Intastellar prüft damit jede Anmeldeanfrage und zeigt Ihr Logo im Anmeldefenster, sofern Sie eines festgelegt haben. Wird ein Schlüssel missbraucht, widerrufen Sie ihn und erstellen einen neuen.
+
+## 2. Redirect- und Login-URIs registrieren
+
+Intastellar schickt Besucher nur an **vorab registrierte** URLs zurück. Registrieren Sie die exakten URLs für jede Umgebung (lokal, Staging, Produktion) – Schema, Host und Pfad müssen übereinstimmen. Details und häufige Fehler: [Login- und Redirect-URIs](/docs/accounts-sign-in/web/redirect-uris).
+
+## 3. Den Button „Mit Intastellar anmelden“ einfügen
+
+Mit React nutzen Sie die SDK-Komponente:
+
+```jsx
+import { IntastellarButton } from "@intastellar/signin-sdk-react";
+
+export function SignIn() {
+  return (
+    <IntastellarButton
+      clientId="inta_live_…" // your API key
+      loginCallback={async (account) => {
+        // Send the token to your server for verification (step 4) before trusting it.
+      }}
+    />
+  );
+}
+```
+
+Ohne React folgen Sie [Plain HTML, CSS und JavaScript](/docs/accounts-sign-in/web/plain-html-css-js): Öffnen Sie die gehostete Anmeldung in einem Popup, warten Sie per `postMessage` auf das Token und bestätigen Sie den Empfang.
+
+Wenn sich die Person anmeldet, erhält Ihre Seite ein **Token**. Behandeln Sie es als nicht vertrauenswürdig, bis Ihr Server es geprüft hat.
+
+## 4. Das Token prüfen, bevor Sie Nutzerdaten freigeben
+
+Senden Sie das Token an **Ihr Backend** und prüfen Sie es dort bei Intastellar Accounts, bevor Sie eine Sitzung anlegen, Profildaten anzeigen oder etwas speichern:
+
+```http
+GET https://apis.intastellaraccounts.com/verify
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+Fahren Sie nur fort, wenn die Prüfung erfolgreich ist. Legen Sie dann **Ihre eigene** Sitzung an (zum Beispiel ein HttpOnly-Cookie) – siehe [Sitzungen, Cookies und Tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
+
+Prüfen Sie außerdem bei jeder Anfrage:
+
+- Die `event.origin` des `postMessage` entspricht den erwarteten Intastellar-Origins.
+- Das Token wird nach der Abmeldung nicht erneut verwendet.
+
+## Prüfen, ob es funktioniert
+
+| Prüfung | Erwartetes Ergebnis |
+| --- | --- |
+| Button | Erscheint auf Ihrer Anmelde-Domain; ein Klick öffnet das Intastellar-Popup. |
+| Branding | Das Popup zeigt Ihr Logo, sofern Sie eines am Schlüssel hinterlegt haben. |
+| Falscher Schlüssel | Mit einem widerrufenen oder falsch eingegebenen Schlüssel wird die Anmeldung nicht abgeschlossen. |
+| Callback | Nach der Anmeldung erhält Ihre Seite ein Token und sendet es an Ihren Server. |
+| Prüfung | Der Aufruf von `/verify` durch Ihren Server ist erfolgreich, und erst dann ist die Person angemeldet. |
+| Ungültiges Token | Ein verändertes Token an Ihren Server führt zu **keiner** Sitzung. |

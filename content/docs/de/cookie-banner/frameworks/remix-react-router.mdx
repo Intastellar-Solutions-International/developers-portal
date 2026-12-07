@@ -1,0 +1,70 @@
+---
+title: Remix / React Router
+description: Laden Sie Intastellar Consents aus dem Root-Layout in React Router 7 (Framework-Modus) oder Remix, damit das Banner auf jeder Route vor Analytics läuft.
+sidebar_label: Remix / React Router
+order: 11
+lastUpdated: "2026-12-06"
+related:
+  - title: SPAs und SSR
+    href: /docs/cookie-banner/javascript/spa-and-ssr
+  - title: Next.js
+    href: /docs/cookie-banner/frameworks/nextjs
+  - title: Schnellstart
+    href: /docs/cookie-banner/quickstart
+---
+
+# Remix / React Router
+
+In React Router 7 (Framework-Modus) und Remix rendert der `Layout`-Export in `app/root.tsx` den `<head>` des Dokuments für jede Route. Fügen Sie die Skripte von Intastellar Consents dort ein, vor `<Meta />`, `<Links />` und allen Analytics. inta.dev lädt sein eigenes Banner genau so.
+
+## `app/root.tsx`
+
+```tsx
+// app/root.tsx
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+
+const intaBoot = `window.INTA = ${JSON.stringify({
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: {
+    rootDomain: "YOURDOMAIN.com",
+    company: "Your company name",
+  },
+})};`;
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* Consent first: before analytics and other third-party tags */}
+        <script dangerouslySetInnerHTML={{ __html: intaBoot }} />
+        <script src="https://cdn.intastellar.eu/uc.js" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export default function App() {
+  return <Outlet />;
+}
+```
+
+In Remix v2 importieren Sie dieselben Komponenten aus `@remix-run/react` statt aus `react-router`.
+
+## Hinweise
+
+- **Routenmodule können es nicht laden.** Ein `<script>` in einer Routenkomponente wird erst nach Beginn der Hydrierung gerendert; lassen Sie das Banner in `Layout`.
+- **Error Boundaries.** `Layout` umschließt auch Ihre `ErrorBoundary`, sodass das Banner auch auf Fehlerseiten funktioniert.
+- **Nur eine Kopie.** Wenn GTM `uc.js` ebenfalls einfügt, entfernen Sie eine davon, damit die Einwilligungswahl bestehen bleibt.
+
+## Prüfen, ob es funktioniert
+
+Öffnen Sie ein privates Fenster und laden Sie die Startroute. Das Banner sollte erscheinen, und unter DevTools → Netzwerk sollte `uc.js` vor Analytics-Anfragen von `cdn.intastellar.eu` laden. Wechseln Sie zwischen Routen: Die gespeicherte Wahl muss bestehen bleiben. Weitere Prüfungen: [Schnellstart → Prüfen, ob es funktioniert](/docs/cookie-banner/quickstart).

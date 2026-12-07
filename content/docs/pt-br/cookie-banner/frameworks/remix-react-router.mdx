@@ -1,0 +1,70 @@
+---
+title: Remix / React Router
+description: Carregue o Intastellar Consents a partir do Layout raiz no React Router 7 (modo framework) ou no Remix para que o banner rode antes do analytics em todas as rotas.
+sidebar_label: Remix / React Router
+order: 11
+lastUpdated: "2026-12-06"
+related:
+  - title: SPAs e SSR
+    href: /docs/cookie-banner/javascript/spa-and-ssr
+  - title: Next.js
+    href: /docs/cookie-banner/frameworks/nextjs
+  - title: Início rápido
+    href: /docs/cookie-banner/quickstart
+---
+
+# Remix / React Router
+
+No React Router 7 (modo framework) e no Remix, o export `Layout` em `app/root.tsx` renderiza o `<head>` do documento para todas as rotas. Coloque os scripts do Intastellar Consents ali, antes de `<Meta />`, `<Links />` e de qualquer analytics. O próprio inta.dev carrega o banner dessa forma.
+
+## `app/root.tsx`
+
+```tsx
+// app/root.tsx
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+
+const intaBoot = `window.INTA = ${JSON.stringify({
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: {
+    rootDomain: "YOURDOMAIN.com",
+    company: "Your company name",
+  },
+})};`;
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* Consent first: before analytics and other third-party tags */}
+        <script dangerouslySetInnerHTML={{ __html: intaBoot }} />
+        <script src="https://cdn.intastellar.eu/uc.js" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export default function App() {
+  return <Outlet />;
+}
+```
+
+No Remix v2, importe os mesmos componentes de `@remix-run/react` em vez de `react-router`.
+
+## Observações
+
+- **Módulos de rota não conseguem carregá-lo.** Um `<script>` dentro de um componente de rota é renderizado depois que a hidratação começa; mantenha o banner no `Layout`.
+- **Error boundaries.** O `Layout` também envolve seu `ErrorBoundary`, então o banner funciona nas páginas de erro.
+- **Só uma cópia.** Se o GTM também injeta o `uc.js`, remova uma das duas para que a escolha de consentimento seja mantida.
+
+## Verifique se funciona
+
+Abra uma janela anônima e carregue a rota inicial. O banner deve aparecer e, em DevTools → Rede, o `uc.js` deve carregar de `cdn.intastellar.eu` antes das requisições de analytics. Navegue entre as rotas: a escolha salva precisa ser mantida. Mais verificações: [Início rápido → Verifique se funciona](/docs/cookie-banner/quickstart).

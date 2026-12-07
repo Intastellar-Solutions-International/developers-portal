@@ -1,0 +1,87 @@
+---
+title: Accounts til partnersites
+description: Tilføj "Log ind med Intastellar" til et partnersite – opret en API-nøgle, registrér din vært og dine redirect-URI'er, tilføj knappen, og verificér tokenet, før du frigiver brugerdata.
+sidebar_label: Partnersites
+order: 5
+lastUpdated: "2026-12-06"
+related:
+  - title: Login- og redirect-URI'er
+    href: /docs/accounts-sign-in/web/redirect-uris
+  - title: Intastellar Accounts — React SDK og plain JavaScript
+    href: /docs/accounts-sign-in/web/integrating-react-and-javascript
+  - title: API-reference — Intastellar Accounts
+    href: /docs/api/accounts
+---
+
+# Accounts til partnersites
+
+Denne guide er til partnere, der vil lade besøgende logge ind på **deres eget site** med en Intastellar-konto. Du sætter fire ting op:
+
+1. En **API-nøgle** – den er dit **klient-ID** – med dit sites **login-domæne**.
+2. Dine **redirect- / login-URI'er**.
+3. Knappen **Log ind med Intastellar**.
+4. **Verificering af token** på din server, før du viser eller gemmer brugerdata.
+
+## 1. Opret en API-nøgle, og angiv dit login-domæne
+
+1. Log ind på [udviklerportalen](/account/login), og åbn [API-nøgler](/account/api-keys).
+2. Opret en nøgle med en **etiket**, der navngiver sitet (for eksempel `shop.example.com production`).
+3. Sæt **login-domænet** til det værtsnavn, der viser knappen, for eksempel `shop.example.com` (uden `https://` og uden sti).
+4. Tilføj eventuelt en **HTTPS-logo-URL**. Logoet vises i Intastellars loginvindue.
+
+**Din API-nøgle er dit klient-ID.** Du giver den til login-knappen som `clientId`, så den er synlig i din sides kode – det er forventet. Intastellar bruger den til at verificere hver loginanmodning og til at vise dit logo i loginvinduet, hvis du har angivet et. Bliver en nøgle misbrugt, så tilbagekald den, og opret en ny.
+
+## 2. Registrér dine redirect- og login-URI'er
+
+Intastellar sender kun besøgende tilbage til **forhåndsregistrerede** URL'er. Registrér de præcise URL'er for hvert miljø (lokalt, staging, produktion) – skema, vært og sti skal matche. Detaljer og almindelige fejl: [Login- og redirect-URI'er](/docs/accounts-sign-in/web/redirect-uris).
+
+## 3. Tilføj knappen "Log ind med Intastellar"
+
+Med React bruger du SDK-komponenten:
+
+```jsx
+import { IntastellarButton } from "@intastellar/signin-sdk-react";
+
+export function SignIn() {
+  return (
+    <IntastellarButton
+      clientId="inta_live_…" // your API key
+      loginCallback={async (account) => {
+        // Send the token to your server for verification (step 4) before trusting it.
+      }}
+    />
+  );
+}
+```
+
+Uden React følger du [Plain HTML, CSS og JavaScript](/docs/accounts-sign-in/web/plain-html-css-js): åbn det hostede login i en popup, vent på tokenet via `postMessage`, og kvittér for det.
+
+Når den besøgende logger ind, modtager din side et **token**. Betragt det som upålideligt, indtil din server har verificeret det.
+
+## 4. Verificér tokenet, før du frigiver brugerdata
+
+Send tokenet til **din backend**, og verificér det hos Intastellar Accounts, før du opretter en session, viser profildata eller gemmer noget:
+
+```http
+GET https://apis.intastellaraccounts.com/verify
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+Fortsæt kun, hvis verificeringen lykkes. Opret derefter **din egen** session (for eksempel en HttpOnly-cookie) – se [Sessioner, cookies og tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
+
+Tjek desuden ved hver anmodning:
+
+- At `event.origin` for `postMessage` matcher de Intastellar-origins, du forventer.
+- At tokenet ikke genbruges efter log ud.
+
+## Bekræft, at det virker
+
+| Tjek | Forventet resultat |
+| --- | --- |
+| Knap | Vises på dit login-domæne; et klik åbner Intastellar-popuppen. |
+| Branding | Popuppen viser dit logo, hvis du har angivet et på nøglen. |
+| Forkert nøgle | Med en tilbagekaldt eller forkert indtastet nøgle gennemføres login ikke. |
+| Callback | Efter login modtager din side et token og sender det til din server. |
+| Verificering | Din servers kald til `/verify` lykkes, og først derefter er brugeren logget ind. |
+| Ugyldigt token | Et ændret token sendt til din server giver **ingen** session. |

@@ -1,0 +1,87 @@
+---
+title: Accounts para sites parceiros
+description: "Adicione o \"Entrar com Intastellar\" a um site parceiro: crie uma chave de API, registre seu host e suas URIs de redirecionamento, adicione o botão e verifique o token antes de liberar dados do usuário."
+sidebar_label: Sites parceiros
+order: 5
+lastUpdated: "2026-12-06"
+related:
+  - title: URIs de login e de redirecionamento
+    href: /docs/accounts-sign-in/web/redirect-uris
+  - title: Intastellar Accounts — SDK React e JavaScript puro
+    href: /docs/accounts-sign-in/web/integrating-react-and-javascript
+  - title: Referência da API — Intastellar Accounts
+    href: /docs/api/accounts
+---
+
+# Accounts para sites parceiros
+
+Este guia é para parceiros que querem que os visitantes entrem no **próprio site** deles com uma conta Intastellar. Você vai configurar quatro coisas:
+
+1. Uma **chave de API** — ela é o seu **ID de cliente** — com o **domínio de login** do seu site.
+2. Suas **URIs de redirecionamento / login**.
+3. O botão **Entrar com Intastellar**.
+4. A **verificação do token** no seu servidor antes de mostrar ou guardar qualquer dado do usuário.
+
+## 1. Crie uma chave de API e defina o domínio de login
+
+1. Entre no [portal do desenvolvedor](/account/login) e abra [Chaves de API](/account/api-keys).
+2. Crie uma chave com um **rótulo** que identifique o site (por exemplo `shop.example.com production`).
+3. Defina o **domínio de login** como o nome do host que mostra o botão, por exemplo `shop.example.com` (sem `https://` e sem caminho).
+4. Se quiser, adicione uma **URL de logo HTTPS**. Ela aparece na janela de login da Intastellar.
+
+**Sua chave de API é o seu ID de cliente.** Você a passa para o botão de login como `clientId`, então ela fica visível no código da página — isso é esperado. A Intastellar a usa para verificar cada pedido de login e para mostrar o seu logo na janela de login, se você tiver definido um. Se uma chave for usada indevidamente, revogue-a e crie outra.
+
+## 2. Registre suas URIs de redirecionamento e de login
+
+A Intastellar só devolve visitantes para URLs **registradas previamente**. Registre as URLs exatas de cada ambiente (local, staging, produção) — esquema, host e caminho precisam coincidir. Detalhes e erros comuns: [URIs de login e de redirecionamento](/docs/accounts-sign-in/web/redirect-uris).
+
+## 3. Adicione o botão "Entrar com Intastellar"
+
+Com React, use o componente do SDK:
+
+```jsx
+import { IntastellarButton } from "@intastellar/signin-sdk-react";
+
+export function SignIn() {
+  return (
+    <IntastellarButton
+      clientId="inta_live_…" // your API key
+      loginCallback={async (account) => {
+        // Send the token to your server for verification (step 4) before trusting it.
+      }}
+    />
+  );
+}
+```
+
+Sem React, siga [HTML, CSS e JavaScript puros](/docs/accounts-sign-in/web/plain-html-css-js): abra o login hospedado em um pop-up, espere o token via `postMessage` e confirme o recebimento.
+
+Quando o visitante entra, sua página recebe um **token**. Considere-o não confiável até o seu servidor verificá-lo.
+
+## 4. Verifique o token antes de liberar dados do usuário
+
+Envie o token para o **seu backend** e verifique-o no Intastellar Accounts antes de criar uma sessão, mostrar dados de perfil ou guardar qualquer coisa:
+
+```http
+GET https://apis.intastellaraccounts.com/verify
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+Só continue se a verificação der certo. Depois crie a **sua própria** sessão (por exemplo, um cookie HttpOnly) — veja [Sessões, cookies e tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
+
+Confira também, a cada requisição:
+
+- Se o `event.origin` do `postMessage` corresponde às origens da Intastellar que você espera.
+- Se o token não é reutilizado depois do logout.
+
+## Verifique se funciona
+
+| Verificação | Resultado esperado |
+| --- | --- |
+| Botão | Aparece no seu domínio de login; um clique abre o pop-up da Intastellar. |
+| Marca | O pop-up mostra o seu logo, se você tiver definido um na chave. |
+| Chave errada | Com uma chave revogada ou digitada errado, o login não é concluído. |
+| Callback | Depois do login, sua página recebe um token e o envia para o seu servidor. |
+| Verificação | A chamada do seu servidor para `/verify` dá certo, e só então o usuário fica logado. |
+| Token inválido | Um token alterado enviado ao seu servidor **não** gera sessão. |

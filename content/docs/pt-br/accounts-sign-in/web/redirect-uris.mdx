@@ -1,0 +1,30 @@
+---
+title: URIs de login e de redirecionamento
+sidebar_label: URIs de login
+description: Registre as URIs de login exatas para as quais o Intastellar Accounts pode devolver os visitantes e evite erros comuns de divergência.
+order: 30
+lastUpdated: "2026-12-06"
+---
+
+# URIs de login e de redirecionamento
+
+A Intastellar só conclui o login para URIs **registradas previamente**. O SDK envia uma **URI de login** em cada login (o parâmetro `continue`). Se você não definir `loginUri`, o SDK a deriva da página atual: **nome do host + porta + caminho** (sem `https://`). Registre os valores que você realmente envia.
+
+## Regras práticas
+
+1. **HTTPS em produção** — `localhost` costuma funcionar no desenvolvimento; a produção deve usar HTTPS.
+2. **Correspondência exata** — `app.example.com/login` e `app.example.com/login/` são diferentes. Registre a forma que você usa.
+3. **Fixe o valor** — defina `loginUri` explicitamente em produção para que ela não mude conforme a página onde o botão está.
+
+## Vários ambientes
+
+Registre URIs de login separadas (ou IDs de cliente separados) para:
+
+- Desenvolvimento local (por exemplo `localhost:5173`)
+- Staging
+- Produção
+
+## Depois de uma mudança de domínio
+
+Se o nome do host público do seu site mudar (por exemplo, depois de uma migração), atualize as URIs de login registradas — e o **domínio de login** da sua [chave de API](/docs/accounts-sign-in/web/partner-sites) — para o novo host antes de mudar o tráfego.
+

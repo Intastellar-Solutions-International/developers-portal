@@ -1,0 +1,33 @@
+---
+title: SPAs e clientes JavaScript
+sidebar_label: SPAs e JavaScript
+description: "Adicione o \"Entrar com Intastellar\" a uma single-page app com segurança: o fluxo em pop-up do SDK, tokens fora de alcance e verificação no servidor."
+order: 50
+lastUpdated: "2026-12-06"
+---
+
+# SPAs e clientes JavaScript
+
+Single-page apps não conseguem guardar segredos, e nem precisam: o pacote [`@intastellar/signin-sdk-react`](https://www.npmjs.com/package/@intastellar/signin-sdk-react) (ou o equivalente em [JavaScript puro](/docs/accounts-sign-in/web/plain-html-css-js)) abre o login da Intastellar em um **pop-up** e devolve um token para a sua página.
+
+Para exemplos prontos de React e JavaScript vanilla, veja [Intastellar Accounts — SDK React e JavaScript puro](/docs/accounts-sign-in/web/integrating-react-and-javascript).
+
+## Verifique no seu backend
+
+Se a sua SPA conversa com a sua própria API, envie o token para ela e verifique-o antes de criar uma sessão:
+
+- Sua API chama `GET https://apis.intastellaraccounts.com/verify` com o token ([referência da API](/docs/api/accounts)).
+- O navegador então recebe da sua API apenas um **cookie de sessão opaco** (HttpOnly, Secure).
+- Os tokens nunca precisam ficar no `localStorage`.
+
+Se você tratar o token inteiramente no navegador, mantenha-o na memória, evite o `localStorage` e considere um XSS como comprometimento total da sessão.
+
+## Pop-ups e iframes
+
+- Não incorpore o login da Intastellar em um iframe; o SDK o abre em um pop-up.
+- Chame `signin()` diretamente de um manipulador de clique para que os navegadores não bloqueiem o pop-up.
+- Confira o `event.origin` a cada `postMessage` antes de confiar nos dados.
+
+## Próximo
+
+[Accounts para sites parceiros](/docs/accounts-sign-in/web/partner-sites) — verificação do token e hosts permitidos do início ao fim.

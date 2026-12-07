@@ -1,0 +1,38 @@
+---
+title: Abmeldung, Fehler und Fehlersuche
+sidebar_label: Abmeldung & Fehler
+description: Sitzungen von Intastellar Accounts sicher beenden und typische Anmeldeprobleme beheben – blockierte Popups, abweichende Login-URIs und Sitzungen, die sich nicht löschen lassen.
+order: 70
+lastUpdated: "2026-12-06"
+---
+
+# Abmeldung, Fehler und Fehlersuche
+
+## Abmeldung
+
+1. **Den Client-Cookie von Intastellar auf Ihrer Origin löschen** – rufen Sie **`Intastellar.accounts.signout()`** auf. Damit wird das Cookie **`inta_account`** gelöscht (First-Party auf der Origin Ihrer Website). Laden Sie vorher das Accounts-Skript von Intastellar und sichern Sie den Aufruf ab, falls die API fehlen könnte (zum Beispiel `Intastellar?.accounts?.signout?.()`). Mit dem React-Hook rufen Sie **`logout()`** auf.
+2. **Ihre App-Sitzung beenden** – löschen oder entwerten Sie **Ihr** Sitzungscookie (zum Beispiel HttpOnly) und jeden serverseitigen Sitzungseintrag. Die Abmeldung im SDK ersetzt nicht Ihre eigene Backend-Sitzung.
+3. **Rücksprung-URL** – leiten Sie die Person auf eine öffentliche Seite Ihrer Website.
+
+## Häufige Probleme
+
+| Symptom | Wahrscheinliche Ursache | Lösung |
+| --- | --- | --- |
+| Beim Klick passiert nichts | Der Browser hat das Popup blockiert | `signin()` direkt im Klick-Handler aufrufen; Popups für Ihre Origin erlauben |
+| Popup öffnet sich und schließt sich ohne Anmeldung | Die Login-URI ist nicht registriert | Die exakte URI registrieren, die das SDK sendet – siehe [Login- und Redirect-URIs](/docs/accounts-sign-in/web/redirect-uris) |
+| `loginCallback` läuft nie | Ihre Seite bestätigt das Token nicht | Sofort auf das `postMessage` des Popups antworten – siehe [Plain HTML, CSS und JavaScript](/docs/accounts-sign-in/web/plain-html-css-js) |
+| Ihr Backend lehnt das Token ab | Token abgelaufen oder verändert | Direkt nach der Anmeldung mit `GET /verify` prüfen ([API-Referenz](/docs/api/accounts)) |
+| Nach der Abmeldung noch „angemeldet“ | Nur eine der beiden Sitzungen wurde beendet | Sowohl das SDK-Cookie (`signout()` / `logout()`) **als auch** Ihre eigene Sitzung löschen |
+
+## React-SDK (Popup)
+
+- **Popup blockiert** – das SDK öffnet ein neues Fenster; Browser können es blockieren, wenn der Aufruf nicht von einem Klick kommt.
+- **`logout` vs. globales `signout`** – das **`logout`** des Hooks beendet die Client-Sitzung Ihrer App; die zugrunde liegende Client-API ist **`Intastellar.accounts.signout()`**, die das Cookie **`inta_account`** auf Ihrer Origin löscht.
+- **Direkt nach der Abmeldung wieder angemeldet** – die eigene Anmeldesitzung von Intastellar auf `intastellaraccounts.com` kann bestehen bleiben, sodass das nächste Popup ohne Passwortabfrage durchläuft. Das Löschen der Cookies Ihrer Website meldet die Person nicht bei Intastellar selbst ab. Siehe [Sitzungen, Cookies und Tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
+
+## Checkliste zur Fehlersuche
+
+- Die [Login-URI](/docs/accounts-sign-in/web/redirect-uris) stimmt **exakt** mit dem registrierten Wert überein (Schema, Host, Pfad).
+- `signin()` wird durch einen Klick ausgelöst, und Popups sind erlaubt.
+- Ihr `message`-Listener prüft `event.origin` und bestätigt das Token sofort.
+- Ihr Server prüft das Token, bevor er eine Sitzung anlegt.

@@ -1,0 +1,87 @@
+---
+title: Accounts pour les sites partenaires
+description: "Ajoutez « Se connecter avec Intastellar » à un site partenaire : créez une clé API, enregistrez votre hôte et vos URI de redirection, ajoutez le bouton et vérifiez le jeton avant de communiquer des données utilisateur."
+sidebar_label: Sites partenaires
+order: 5
+lastUpdated: "2026-12-06"
+related:
+  - title: URI de connexion et de redirection
+    href: /docs/accounts-sign-in/web/redirect-uris
+  - title: Intastellar Accounts — SDK React et JavaScript simple
+    href: /docs/accounts-sign-in/web/integrating-react-and-javascript
+  - title: Référence API — Intastellar Accounts
+    href: /docs/api/accounts
+---
+
+# Accounts pour les sites partenaires
+
+Ce guide s’adresse aux partenaires qui veulent permettre aux visiteurs de se connecter sur **leur propre site** avec un compte Intastellar. Vous allez configurer quatre éléments :
+
+1. Une **clé API** — c’est votre **identifiant client** — avec le **domaine de connexion** de votre site.
+2. Vos **URI de redirection / de connexion**.
+3. Le bouton **Se connecter avec Intastellar**.
+4. La **vérification du jeton** sur votre serveur avant d’afficher ou d’enregistrer des données utilisateur.
+
+## 1. Créer une clé API et définir le domaine de connexion
+
+1. Connectez-vous au [portail développeurs](/account/login) et ouvrez [Clés API](/account/api-keys).
+2. Créez une clé avec un **libellé** qui nomme le site (par exemple `shop.example.com production`).
+3. Définissez le **domaine de connexion** sur le nom d’hôte qui affiche le bouton, par exemple `shop.example.com` (sans `https://` ni chemin).
+4. Ajoutez éventuellement une **URL de logo HTTPS**. Le logo s’affiche dans la fenêtre de connexion Intastellar.
+
+**Votre clé API est votre identifiant client.** Vous la transmettez au bouton de connexion en tant que `clientId` : elle est donc visible dans le code de votre page, et c’est normal. Intastellar s’en sert pour vérifier chaque demande de connexion et pour afficher votre logo dans la fenêtre de connexion, si vous en avez défini un. Si une clé est utilisée de manière abusive, révoquez-la et créez-en une nouvelle.
+
+## 2. Enregistrer vos URI de redirection et de connexion
+
+Intastellar ne renvoie les visiteurs que vers des URL **enregistrées à l’avance**. Enregistrez les URL exactes pour chaque environnement (local, préproduction, production) — le schéma, l’hôte et le chemin doivent correspondre. Détails et erreurs fréquentes : [URI de connexion et de redirection](/docs/accounts-sign-in/web/redirect-uris).
+
+## 3. Ajouter le bouton « Se connecter avec Intastellar »
+
+Avec React, utilisez le composant du SDK :
+
+```jsx
+import { IntastellarButton } from "@intastellar/signin-sdk-react";
+
+export function SignIn() {
+  return (
+    <IntastellarButton
+      clientId="inta_live_…" // your API key
+      loginCallback={async (account) => {
+        // Send the token to your server for verification (step 4) before trusting it.
+      }}
+    />
+  );
+}
+```
+
+Sans React, suivez [HTML, CSS et JavaScript simples](/docs/accounts-sign-in/web/plain-html-css-js) : ouvrez la connexion hébergée dans une popup, attendez le jeton via `postMessage` et accusez-en réception.
+
+Lorsque le visiteur se connecte, votre page reçoit un **jeton**. Considérez-le comme non fiable tant que votre serveur ne l’a pas vérifié.
+
+## 4. Vérifier le jeton avant de communiquer des données utilisateur
+
+Envoyez le jeton à **votre backend**, puis vérifiez-le auprès d’Intastellar Accounts avant de créer une session, d’afficher des données de profil ou d’enregistrer quoi que ce soit :
+
+```http
+GET https://apis.intastellaraccounts.com/verify
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+Ne poursuivez que si la vérification réussit. Créez ensuite **votre propre** session (par exemple un cookie HttpOnly) — voir [Sessions, cookies et jetons](/docs/accounts-sign-in/web/sessions-and-cookies).
+
+Vérifiez aussi, à chaque requête :
+
+- Que l’`event.origin` du `postMessage` correspond aux origines Intastellar attendues.
+- Que le jeton n’est pas réutilisé après la déconnexion.
+
+## Vérifier que tout fonctionne
+
+| Vérification | Résultat attendu |
+| --- | --- |
+| Bouton | S’affiche sur votre domaine de connexion ; un clic ouvre la popup Intastellar. |
+| Image de marque | La popup affiche votre logo, si vous en avez défini un sur la clé. |
+| Mauvaise clé | Avec une clé révoquée ou mal saisie, la connexion n’aboutit pas. |
+| Callback | Après la connexion, votre page reçoit un jeton et l’envoie à votre serveur. |
+| Vérification | L’appel de votre serveur à `/verify` réussit, et seulement alors l’utilisateur est connecté. |
+| Jeton invalide | Un jeton modifié envoyé à votre serveur n’ouvre **aucune** session. |

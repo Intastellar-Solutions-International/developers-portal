@@ -1,0 +1,48 @@
+---
+title: Web-Anmeldung — Erste Schritte
+sidebar_label: Erste Schritte
+description: So funktioniert „Mit Intastellar anmelden“ im Web – der Popup-Ablauf, was Sie registrieren müssen und wie Sie Sitzungen planen.
+order: 10
+lastUpdated: "2026-12-06"
+---
+
+# Web-Anmeldung — Erste Schritte
+
+„Mit Intastellar anmelden“ läuft in einem **Popup**: Ihre Seite öffnet die von Intastellar gehostete Anmeldung, die Person meldet sich dort an, und das Popup übergibt ein **Token** an Ihre Seite. Weiterleitungen oder Token-Austausch bauen Sie nicht selbst.
+
+| Sie bauen … | Hier starten |
+| ----------------- | ---------- |
+| **React**-App | [Intastellar Accounts — React-SDK und Plain JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript) – nutzt das [offizielle npm-Paket](https://www.npmjs.com/package/@intastellar/signin-sdk-react?activeTab=readme). |
+| **Plain HTML / CSS / JS** | [Plain HTML, CSS und JavaScript](/docs/accounts-sign-in/web/plain-html-css-js) – ohne Framework. |
+| **Eine Partner-Website** mit eigenem Backend | [Accounts für Partner-Websites](/docs/accounts-sign-in/web/partner-sites) – API-Schlüssel, erlaubter Host und Token-Prüfung. |
+
+## 1. Was Sie brauchen
+
+- **Client-ID** (`clientId`) – erstellen Sie im Entwicklerportal einen [API-Schlüssel](/account/api-keys); der Schlüssel ist Ihre Client-ID.
+- **App-Name** (`appName`) – wird Besuchern als Name des Dienstes angezeigt.
+- Ihre **Login-URIs** – die Seiten mit dem Anmelde-Button. Siehe [Login- und Redirect-URIs](/docs/accounts-sign-in/web/redirect-uris).
+- **HTTPS** in der Produktion und erlaubte Popups für Ihre Origin.
+
+## 2. So funktioniert der Popup-Ablauf
+
+1. Ihre Seite öffnet die gehostete Anmeldung (`www.intastellaraccounts.com`) in einem Popup – das übernimmt der Button des SDK bzw. `signin()`.
+2. Die Person meldet sich bei Intastellar an.
+3. Das Popup sendet per `postMessage` ein **Token** an Ihre Seite; Ihre Seite bestätigt den Empfang.
+4. Das SDK speichert die Sitzung in einem First-Party-Cookie `inta_acc` auf Ihrer Domain und ruft Ihren `loginCallback` auf.
+5. Falls Sie ein Backend haben, prüft es das Token mit `GET https://apis.intastellaraccounts.com/verify`, bevor es ihm vertraut.
+
+Der Leitfaden [Plain HTML, CSS und JavaScript](/docs/accounts-sign-in/web/plain-html-css-js) zeigt jeden Schritt im Detail.
+
+## 3. Sitzungen planen
+
+Legen Sie fest, wie **Ihre Website** sich an die Person erinnert:
+
+- **Nur SDK** – das First-Party-Cookie des SDK reicht für clientseitige Apps.
+- **Eigene Sitzung** – wenn Sie Seiten auf dem Server rendern, prüfen Sie das Token dort und setzen ein **HttpOnly**-Sitzungscookie.
+
+Siehe [Sitzungen, Cookies und Tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
+
+## Nächste Schritte
+
+- [Intastellar Accounts — React-SDK und Plain JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript)
+- [Accounts für Partner-Websites](/docs/accounts-sign-in/web/partner-sites)

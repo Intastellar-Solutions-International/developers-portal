@@ -5,6 +5,8 @@ description: "Intastellar Accounts mit @intastellar/signin-sdk-react oder Vanill
 order: 12
 ---
 
+# Intastellar Accounts — React-SDK und Plain JavaScript
+
 Dieser Leitfaden beschreibt **wie Sie** Intastellar Accounts im Browser integrieren. Er nutzt **illustrative** Werte (`your-client-id`, `https://app.example.com`, Beispiel-Endpunkte). **Keinen** Pfad, Cookie-Namen oder Umgebungsvariablen hier als Abbild eines konkreten Produktiv-Deployments verstehen.
 
 Maßgebliche Paketdetails:
@@ -93,19 +95,17 @@ Eine Developer-Docs-Property kann nach Anmeldung **zusätzliche Tools** anbieten
 
 ## Prüfen, ob es funktioniert
 
-{/* TODO(translate): section below is an English placeholder */}
+Öffnen Sie Ihre App in einem privaten Fenster und prüfen Sie jeden Schritt:
 
-Open your app in a private window and check each step:
-
-| Step | Expected result |
+| Schritt | Erwartetes Ergebnis |
 | --- | --- |
-| Page load | The **Sign in with Intastellar** button renders (or your own button calling `signin()`). |
-| Click | A popup opens on `www.intastellaraccounts.com` showing the Intastellar sign-in. |
-| Sign in | The popup closes and `loginCallback` receives the account; with the hook, `isSignedIn` becomes `true`. |
-| Reload | You stay signed in: the SDK stored its first-party `inta_acc` cookie on your domain. |
-| Sign out | `logout()` clears the session and the button shows again. |
+| Seite laden | Der Button **Mit Intastellar anmelden** erscheint (oder Ihr eigener Button, der `signin()` aufruft). |
+| Klick | Ein Popup öffnet sich auf `www.intastellaraccounts.com` mit der Intastellar-Anmeldung. |
+| Anmelden | Das Popup schließt sich und `loginCallback` erhält das Konto; mit dem Hook wird `isSignedIn` zu `true`. |
+| Neu laden | Sie bleiben angemeldet: Das SDK hat sein First-Party-Cookie `inta_acc` auf Ihrer Domain gespeichert. |
+| Abmelden | `logout()` beendet die Sitzung, und der Button erscheint wieder. |
 
-If the popup closes without signing in, check that your origin is registered for the client ([Redirect URIs and callbacks](/docs/accounts-sign-in/web/redirect-uris)) and that popups aren't blocked. More fixes: [Logout, errors, and troubleshooting](/docs/accounts-sign-in/web/logout-and-errors).
+Wenn sich das Popup ohne Anmeldung schließt, prüfen Sie, ob Ihre Origin für den Client registriert ist ([Login- und Redirect-URIs](/docs/accounts-sign-in/web/redirect-uris)) und ob Popups blockiert werden. Weitere Lösungen: [Abmeldung, Fehler und Fehlersuche](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Nächste Schritte
 

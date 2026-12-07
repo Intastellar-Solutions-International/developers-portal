@@ -5,6 +5,8 @@ description: "Integreer Intastellar Accounts met @intastellar/signin-sdk-react o
 order: 12
 ---
 
+# Intastellar Accounts — React-SDK en plat JavaScript
+
 Deze gids beschrijft **hoe u** Intastellar Accounts in de browser integreert. Er worden **illustratieve** waarden gebruikt (`your-client-id`, `https://app.example.com`, voorbeeldendpoints). **Beschouw** geen pad, cookienaam of omgevingsvariabele hier als kopie van een specifieke productie-implementatie.
 
 Officiële pakketdetails:
@@ -93,19 +95,17 @@ Een developer-documentatieproperty kan **extra tools** na aanmelding bieden (bij
 
 ## Controleren of het werkt
 
-{/* TODO(translate): section below is an English placeholder */}
+Open uw app in een privévenster en controleer elke stap:
 
-Open your app in a private window and check each step:
-
-| Step | Expected result |
+| Stap | Verwacht resultaat |
 | --- | --- |
-| Page load | The **Sign in with Intastellar** button renders (or your own button calling `signin()`). |
-| Click | A popup opens on `www.intastellaraccounts.com` showing the Intastellar sign-in. |
-| Sign in | The popup closes and `loginCallback` receives the account; with the hook, `isSignedIn` becomes `true`. |
-| Reload | You stay signed in: the SDK stored its first-party `inta_acc` cookie on your domain. |
-| Sign out | `logout()` clears the session and the button shows again. |
+| Pagina laden | De knop **Inloggen met Intastellar** verschijnt (of uw eigen knop die `signin()` aanroept). |
+| Klik | Er opent een pop-up op `www.intastellaraccounts.com` met de aanmelding van Intastellar. |
+| Inloggen | De pop-up sluit en `loginCallback` ontvangt het account; met de hook wordt `isSignedIn` `true`. |
+| Herladen | U blijft ingelogd: de SDK heeft zijn first-party cookie `inta_acc` op uw domein opgeslagen. |
+| Uitloggen | `logout()` wist de sessie en de knop verschijnt weer. |
 
-If the popup closes without signing in, check that your origin is registered for the client ([Redirect URIs and callbacks](/docs/accounts-sign-in/web/redirect-uris)) and that popups aren't blocked. More fixes: [Logout, errors, and troubleshooting](/docs/accounts-sign-in/web/logout-and-errors).
+Sluit de pop-up zonder dat u bent ingelogd, controleer dan of uw origin voor de client is geregistreerd ([Login- en redirect-URI's](/docs/accounts-sign-in/web/redirect-uris)) en of pop-ups niet worden geblokkeerd. Meer oplossingen: [Uitloggen, fouten en probleemoplossing](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Volgende stappen
 

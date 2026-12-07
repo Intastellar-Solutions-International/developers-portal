@@ -1,0 +1,48 @@
+---
+title: Connexion web — Premiers pas
+sidebar_label: Premiers pas
+description: "Comment fonctionne « Se connecter avec Intastellar » sur le web : le flux en popup, ce que vous devez enregistrer et comment gérer les sessions."
+order: 10
+lastUpdated: "2026-12-06"
+---
+
+# Connexion web — Premiers pas
+
+« Se connecter avec Intastellar » fonctionne dans une **popup** : votre page ouvre la connexion hébergée par Intastellar, le visiteur s’y connecte et la popup renvoie un **jeton** à votre page. Vous n’avez ni redirections ni échange de jetons à développer.
+
+| Vous construisez… | Commencez ici |
+| ----------------- | ---------- |
+| Une application **React** | [Intastellar Accounts — SDK React et JavaScript simple](/docs/accounts-sign-in/web/integrating-react-and-javascript) — utilise le [paquet npm officiel](https://www.npmjs.com/package/@intastellar/signin-sdk-react?activeTab=readme). |
+| **HTML / CSS / JS simples** | [HTML, CSS et JavaScript simples](/docs/accounts-sign-in/web/plain-html-css-js) — sans framework. |
+| **Un site partenaire** avec son propre backend | [Accounts pour les sites partenaires](/docs/accounts-sign-in/web/partner-sites) — clé API, hôte autorisé et vérification du jeton. |
+
+## 1. Ce qu’il vous faut
+
+- **Identifiant client** (`clientId`) — créez une [clé API](/account/api-keys) dans le portail développeurs ; cette clé est votre identifiant client.
+- **Nom de l’application** (`appName`) — affiché aux visiteurs comme nom du service.
+- Vos **URI de connexion** — les pages qui affichent le bouton de connexion. Voir [URI de connexion et de redirection](/docs/accounts-sign-in/web/redirect-uris).
+- **HTTPS** en production, et les popups autorisées pour votre origine.
+
+## 2. Fonctionnement du flux en popup
+
+1. Votre page ouvre la connexion hébergée (`www.intastellaraccounts.com`) dans une popup — le bouton du SDK ou `signin()` s’en charge.
+2. Le visiteur se connecte chez Intastellar.
+3. La popup envoie un **jeton** à votre page avec `postMessage` ; votre page en accuse réception.
+4. Le SDK enregistre la session dans un cookie propriétaire `inta_acc` sur votre domaine et appelle votre `loginCallback`.
+5. Si vous avez un backend, il vérifie le jeton avec `GET https://apis.intastellaraccounts.com/verify` avant de lui faire confiance.
+
+Le guide [HTML, CSS et JavaScript simples](/docs/accounts-sign-in/web/plain-html-css-js) détaille chaque étape.
+
+## 3. Gérer les sessions
+
+Décidez comment **votre site** se souvient de l’utilisateur :
+
+- **SDK seul** — le cookie propriétaire du SDK suffit pour les applications côté client.
+- **Votre propre session** — si vous générez les pages côté serveur, vérifiez le jeton sur le serveur et définissez un cookie de session **HttpOnly**.
+
+Voir [Sessions, cookies et jetons](/docs/accounts-sign-in/web/sessions-and-cookies).
+
+## Étapes suivantes
+
+- [Intastellar Accounts — SDK React et JavaScript simple](/docs/accounts-sign-in/web/integrating-react-and-javascript)
+- [Accounts pour les sites partenaires](/docs/accounts-sign-in/web/partner-sites)

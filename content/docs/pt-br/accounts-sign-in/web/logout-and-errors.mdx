@@ -1,0 +1,38 @@
+---
+title: Logout, erros e solução de problemas
+sidebar_label: Logout e erros
+description: "Encerre sessões do Intastellar Accounts com segurança e resolva problemas comuns de login: pop-ups bloqueados, URIs de login que não batem e sessões que não são apagadas."
+order: 70
+lastUpdated: "2026-12-06"
+---
+
+# Logout, erros e solução de problemas
+
+## Logout
+
+1. **Apague o cookie de cliente da Intastellar na sua origem** — chame **`Intastellar.accounts.signout()`**. Ele apaga o cookie **`inta_account`** (próprio, na origem do seu site). Carregue o script de accounts da Intastellar antes da chamada e proteja a chamada caso a API possa não existir (por exemplo `Intastellar?.accounts?.signout?.()`). Com o hook React, chame **`logout()`**.
+2. **Encerre a sessão da sua aplicação** — apague ou invalide o **seu** cookie de sessão (por exemplo HttpOnly) e qualquer registro de sessão no servidor. O logout do SDK não substitui a sua própria sessão no backend.
+3. **URL de retorno** — leve o visitante para uma página pública do seu site.
+
+## Problemas comuns
+
+| Sintoma | Causa provável | Solução |
+| --- | --- | --- |
+| Nada acontece ao clicar | O navegador bloqueou o pop-up | Chame `signin()` diretamente do manipulador de clique; permita pop-ups para a sua origem |
+| O pop-up abre e fecha sem fazer login | A URI de login não está registrada | Registre a URI exata que o SDK envia — veja [URIs de login e de redirecionamento](/docs/accounts-sign-in/web/redirect-uris) |
+| `loginCallback` nunca roda | Sua página não confirma o token | Responda imediatamente ao `postMessage` do pop-up — veja [HTML, CSS e JavaScript puros](/docs/accounts-sign-in/web/plain-html-css-js) |
+| Seu backend rejeita o token | Token expirado ou alterado | Verifique com `GET /verify` logo depois do login ([referência da API](/docs/api/accounts)) |
+| Ainda "logado" depois do logout | Só uma das duas sessões foi apagada | Apague tanto o cookie do SDK (`signout()` / `logout()`) **quanto** a sua própria sessão |
+
+## SDK React (pop-up)
+
+- **Pop-up bloqueado** — o SDK abre uma nova janela; os navegadores podem bloqueá-la se a chamada não vier de um clique.
+- **`logout` x `signout` global** — o **`logout`** do hook encerra a sessão de cliente do seu app; a API de cliente por trás é **`Intastellar.accounts.signout()`**, que apaga o cookie **`inta_account`** na sua origem.
+- **Logado de novo logo depois do logout** — a sessão de login da própria Intastellar em `intastellaraccounts.com` pode continuar ativa, então o próximo pop-up pode concluir sem pedir senha. Apagar os cookies do seu site não desconecta o visitante da Intastellar. Veja [Sessões, cookies e tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
+
+## Checklist de solução de problemas
+
+- A [URI de login](/docs/accounts-sign-in/web/redirect-uris) corresponde **exatamente** ao valor registrado (esquema, host, caminho).
+- `signin()` é disparado por um clique, e os pop-ups estão permitidos.
+- Seu listener de `message` confere o `event.origin` e confirma o token imediatamente.
+- Seu servidor verifica o token antes de criar uma sessão.

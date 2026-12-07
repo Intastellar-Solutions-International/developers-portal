@@ -1,0 +1,30 @@
+---
+title: URI de connexion et de redirection
+sidebar_label: URI de connexion
+description: Enregistrez les URI de connexion exactes vers lesquelles Intastellar Accounts peut renvoyer les visiteurs, et évitez les erreurs de correspondance courantes.
+order: 30
+lastUpdated: "2026-12-06"
+---
+
+# URI de connexion et de redirection
+
+Intastellar ne finalise la connexion que pour des URI **enregistrées à l’avance**. Le SDK envoie une **URI de connexion** à chaque connexion (le paramètre `continue`). Si vous ne définissez pas `loginUri`, le SDK la déduit de la page courante : **nom d’hôte + port + chemin** (sans `https://`). Enregistrez les valeurs que vous envoyez réellement.
+
+## Règles de base
+
+1. **HTTPS en production** — `localhost` convient généralement en développement ; la production doit utiliser HTTPS.
+2. **Correspondance exacte** — `app.example.com/login` et `app.example.com/login/` sont différentes. Enregistrez la forme que vous utilisez.
+3. **Fixez-la** — définissez `loginUri` explicitement en production pour qu’elle ne change pas selon la page qui affiche le bouton.
+
+## Plusieurs environnements
+
+Enregistrez des URI de connexion distinctes (ou des identifiants client distincts) pour :
+
+- Le développement local (par exemple `localhost:5173`)
+- La préproduction
+- La production
+
+## Après un changement de domaine
+
+Si le nom d’hôte public de votre site change (par exemple après une migration), mettez à jour les URI de connexion enregistrées — ainsi que le **domaine de connexion** de votre [clé API](/docs/accounts-sign-in/web/partner-sites) — avec le nouvel hôte avant de basculer le trafic.
+
