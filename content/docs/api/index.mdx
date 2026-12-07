@@ -29,6 +29,15 @@ Endpoints for Intastellar products, grouped by product. Each page lists the HTTP
 | Intastellar Consents | `https://cdn.intastellar.eu` | Banner script (`uc.js`); the banner itself has a JavaScript API, not an HTTP API |
 | inta.dev status | `https://inta.dev/api` | Service status, uptime, status feed |
 
+### Which domain does what
+
+The products run on a few brand domains, one job each:
+
+- **`intastellaraccounts.com`** — Intastellar Accounts: `www.` hosts the sign-in pages, `apis.` the Accounts API.
+- **`consentsmanagement.com`** — Intastellar Analytics: `analytics.` serves the tracking embed and receives events.
+- **`intastellar.eu`** — static files: `cdn.` serves the Intastellar Consents banner script (`uc.js`).
+- **`inta.dev`** — this developer portal, its docs, and the public Status API.
+
 > **TODO (Felix):** list any other production base URLs (for example a Consents or Analytics management API) and whether a sandbox / staging environment exists.
 
 ## Pages
