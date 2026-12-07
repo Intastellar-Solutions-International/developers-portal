@@ -6,6 +6,8 @@ order: 70
 lastUpdated: "2026-12-06"
 ---
 
+# Logout, errors, and troubleshooting
+
 ## Logout
 
 1. **Clear Intastellar's client cookie on your origin** — call **`Intastellar.accounts.signout()`**. It deletes the **`inta_account`** cookie (first-party on your site's origin). Load the Intastellar accounts script before calling it, and guard the call if the API might be absent (for example `Intastellar?.accounts?.signout?.()`). With the React hook, call **`logout()`**.

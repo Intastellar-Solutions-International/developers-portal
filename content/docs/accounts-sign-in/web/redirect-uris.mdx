@@ -6,6 +6,8 @@ order: 30
 lastUpdated: "2026-12-06"
 ---
 
+# Login and redirect URIs
+
 Intastellar only completes sign-in for **pre-registered** URIs. The SDK sends a **login URI** with every sign-in (the `continue` parameter). If you don't set `loginUri`, the SDK derives it from the current page: **hostname + port + pathname** (without `https://`). Register the values you actually send.
 
 ## Rules of thumb
