@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 
 import type { SidebarSection } from "~/lib/docs.server";
+import { useI18n } from "~/providers/i18n-provider";
 
 import {
   DocsNavSections,
@@ -24,6 +25,7 @@ export function DocsMobileNav({
   /** Shown on the right of the mobile top bar (e.g. version switcher). */
   end?: ReactNode;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const titleId = `inta-docs-mnav-${product.replace(/[^a-z0-9-]/gi, "-")}`;
@@ -52,7 +54,7 @@ export function DocsMobileNav({
           onClick={() => setOpen(true)}
         >
           <MenuIcon className="size-5 text-fg-subtle" />
-          Browse docs
+          {t("docs.browseDocs")}
         </button>
         {end ? <div className="shrink-0">{end}</div> : null}
       </div>
@@ -67,18 +69,18 @@ export function DocsMobileNav({
             id={titleId}
             role="dialog"
             aria-modal="true"
-            aria-label="Documentation menu"
+            aria-label={t("docs.menuAria")}
             className="flex h-full w-[min(20rem,88vw)] flex-col border-r border-line bg-surface-muted shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <p className="text-sm font-semibold text-fg">
-                Documentation
+                {t("docs.breadcrumbDocumentation")}
               </p>
               <button
                 type="button"
                 className="rounded-md p-2 text-fg-subtle hover:bg-subtle hover:text-fg-soft"
-                aria-label="Close menu"
+                aria-label={t("nav.closeMenu")}
                 onClick={() => setOpen(false)}
               >
                 <CloseIcon className="size-5" />
@@ -86,7 +88,7 @@ export function DocsMobileNav({
             </div>
             <nav
               className="flex-1 overflow-y-auto p-4"
-              aria-label="Documentation"
+              aria-label={t("docs.breadcrumbDocumentation")}
             >
               <DocsNavSections
                 product={product}

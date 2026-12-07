@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
 import { SearchPanel } from "~/components/search-panel";
+import { useI18n } from "~/providers/i18n-provider";
 import type { SearchDocument } from "~/lib/search-index.server";
 
 export function SearchOverlay({
@@ -16,6 +17,7 @@ export function SearchOverlay({
   loading: boolean;
   onNavigate: (href: string) => void;
 }) {
+  const { t } = useI18n();
   const dialogRef = useRef<HTMLDivElement>(null);
 
   /** Return focus to whatever opened the dialog (header button, ⌘K / Ctrl K target) when it closes. */
@@ -84,7 +86,7 @@ export function SearchOverlay({
       >
         {loading ? (
           <div className="p-8 text-center text-sm text-fg-subtle">
-            Loading search index…
+            {t("search.loading")}
           </div>
         ) : (
           <SearchPanel

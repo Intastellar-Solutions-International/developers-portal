@@ -9,7 +9,10 @@ import type {
 } from "~/lib/changelog.server";
 import { getChangelogData } from "~/lib/changelog.server";
 import { formatDateMedium } from "~/lib/format-datetime";
+import type { Locale } from "~/lib/i18n/locale";
+import { withLocalePrefix } from "~/lib/i18n/localized-path";
 import { translatePath } from "~/lib/i18n/messages";
+import { useI18n } from "~/providers/i18n-provider";
 import { resolveMetaLocale } from "~/lib/seo";
 
 export async function loader(_: Route.LoaderArgs) {
@@ -35,12 +38,13 @@ function formatDate(iso: string | null) {
 type Platform = "consents" | "signin" | "analytics";
 type SigninSource = "npm" | "github";
 
-function changelogHref(platform: Platform, signinSource?: SigninSource) {
-  if (platform === "consents") return "/changelog";
+/** Tab links keep the visitor's language (`/de/changelog?…`). */
+function changelogHref(locale: Locale, platform: Platform, signinSource?: SigninSource) {
+  if (platform === "consents") return withLocalePrefix("/changelog", locale);
   const sp = new URLSearchParams();
   sp.set("platform", platform);
   if (platform === "signin" && signinSource === "github") sp.set("source", "github");
-  return `/changelog?${sp.toString()}`;
+  return withLocalePrefix(`/changelog?${sp.toString()}`, locale);
 }
 
 function tabClass(active: boolean) {
@@ -52,25 +56,24 @@ function tabClass(active: boolean) {
 function GithubEntryList({
   data,
   product,
-  emptyHint,
 }: {
   data: GithubChangelogResult;
   /** Product name for the intro line, e.g. "Intastellar Consents". */
   product: string;
-  emptyHint: string;
 }) {
+  const { t } = useI18n();
   const { entries, repo, error } = data;
   return (
     <>
       <p className="mt-2 text-sm text-fg-muted">
-        Release notes for {product}.{" "}
+        {t("changelog.releaseNotesFor", { product })}{" "}
         <a
           href={`https://github.com/${repo}`}
           className="text-accent hover:text-accent-hover"
           target="_blank"
           rel="noreferrer noopener"
         >
-          View on GitHub ↗
+          {t("changelog.viewOnGitHub")} ↗
         </a>
       </p>
       {error && entries.length === 0 ? (
@@ -85,7 +88,7 @@ function GithubEntryList({
       </ol>
       {entries.length === 0 && !error ? (
         <p className="mt-8 text-sm text-fg-muted">
-          {emptyHint}
+          {t("changelog.empty")}
         </p>
       ) : null}
     </>
@@ -93,6 +96,7 @@ function GithubEntryList({
 }
 
 function GithubEntry({ e }: { e: ChangelogEntry & { renderedBody?: string } }) {
+  const { t } = useI18n();
   return (
     <li className="border-b border-line pb-10">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -108,11 +112,11 @@ function GithubEntry({ e }: { e: ChangelogEntry & { renderedBody?: string } }) {
           {formatDate(e.date) ?? e.tag}
           {e.prerelease ? (
             <span className="ml-2 rounded bg-subtle px-2 py-0.5 text-xs font-medium text-fg-soft">
-              Pre-release
+              {t("changelog.prerelease")}
             </span>
           ) : null}
           {e.source === "tag" ? (
-            <span className="ml-2 text-xs">(tag only)</span>
+            <span className="ml-2 text-xs">{t("changelog.tagOnly")}</span>
           ) : null}
         </span>
       </div>
@@ -123,8 +127,7 @@ function GithubEntry({ e }: { e: ChangelogEntry & { renderedBody?: string } }) {
         />
       ) : e.source === "tag" ? (
         <p className="mt-2 text-sm text-fg-subtle">
-          No GitHub release notes for this tag—open the link to compare on
-          GitHub.
+          {t("changelog.tagNoNotes")}
         </p>
       ) : null}
     </li>
@@ -132,12 +135,13 @@ function GithubEntry({ e }: { e: ChangelogEntry & { renderedBody?: string } }) {
 }
 
 function NpmEntryList({ data }: { data: NpmChangelogResult }) {
+  const { t } = useI18n();
   const { entries, packageName, error } = data;
   const npmWeb = `https://www.npmjs.com/package/${encodeURIComponent(packageName)}`;
   return (
     <>
       <p className="mt-2 text-sm text-fg-muted">
-        Publish history from the npm registry for{" "}
+        {t("changelog.npmIntroBefore")}
         <a
           href={npmWeb}
           className="text-accent hover:text-accent-hover"
@@ -146,8 +150,7 @@ function NpmEntryList({ data }: { data: NpmChangelogResult }) {
         >
           {packageName}
         </a>
-        . Dates reflect package publish time; detailed notes may appear on the
-        GitHub tab when maintainers write releases.
+        {t("changelog.npmIntroAfter")}
       </p>
       {error && entries.length === 0 ? (
         <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-100">
@@ -178,7 +181,7 @@ function NpmEntryList({ data }: { data: NpmChangelogResult }) {
       </ol>
       {entries.length === 0 && !error ? (
         <p className="mt-8 text-sm text-fg-muted">
-          No versions returned from the registry.
+          {t("changelog.npmEmpty")}
         </p>
       ) : null}
     </>
@@ -186,6 +189,7 @@ function NpmEntryList({ data }: { data: NpmChangelogResult }) {
 }
 
 export default function ChangelogPage() {
+  const { t, locale } = useI18n();
   const { consents, signinGithub, analytics, analyticsInConsentsRepo, signinNpm } = useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
   const rawPlatform = searchParams.get("platform");
@@ -197,30 +201,29 @@ export default function ChangelogPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
-        Changelog
+        {t("changelog.title")}
       </h1>
-      <p className="mt-2 text-sm text-fg-muted">
-        Product version history on inta.dev. Choose a platform below.
-      </p>
+      <p className="mt-2 text-sm text-fg-muted">{t("changelog.lead")}</p>
 
       <div
         className="mt-8 flex flex-wrap gap-2 rounded-xl border border-line bg-surface-muted p-1"
-        aria-label="Choose product"
+        aria-label={t("changelog.chooseProduct")}
       >
         <Link
-          to={changelogHref("consents")}
+          to={changelogHref(locale, "consents")}
           className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tabClass(platform === "consents")}`}
         >
           Intastellar Consents
         </Link>
         <Link
-          to={changelogHref("analytics")}
+          to={changelogHref(locale, "analytics")}
           className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tabClass(platform === "analytics")}`}
         >
           Intastellar Analytics
         </Link>
         <Link
           to={changelogHref(
+            locale,
             "signin",
             platform === "signin" ? signinSource : "npm",
           )}
@@ -241,7 +244,6 @@ export default function ChangelogPage() {
           <GithubEntryList
             data={consents}
             product="Intastellar Consents"
-            emptyHint="No releases or tags returned for this repository."
           />
         </section>
       ) : platform === "analytics" ? (
@@ -254,18 +256,16 @@ export default function ChangelogPage() {
           </h2>
           {analyticsInConsentsRepo && analytics.entries.length === 0 ? (
             <p className="mt-2 text-sm text-fg-muted">
-              No Intastellar Analytics releases yet. Analytics ships as part of Intastellar Consents,
-              so until then its changes are in the{" "}
-              <Link to={changelogHref("consents")} className="text-accent hover:text-accent-hover">
-                Intastellar Consents release notes
+              {t("changelog.analyticsEmptyBefore")}
+              <Link to={changelogHref(locale, "consents")} className="text-accent hover:text-accent-hover">
+                {t("changelog.analyticsEmptyLink")}
               </Link>
-              .
+              {t("changelog.analyticsEmptyAfter")}
             </p>
           ) : (
             <GithubEntryList
               data={analytics}
               product="Intastellar Analytics"
-              emptyHint="No releases or tags returned for this repository."
             />
           )}
         </section>
@@ -278,32 +278,28 @@ export default function ChangelogPage() {
             Intastellar Accounts
           </h2>
           <p className="mt-1 text-sm text-fg-muted">
-            The web SDK is published as{" "}
+            {t("changelog.accountsIntroBefore")}
             <strong className="font-medium text-fg-soft">
               {signinNpm.packageName}
             </strong>
-            ; the source repo is{" "}
-            <strong className="font-medium text-fg-soft">
-              {signinGithub.repo}
-            </strong>
-            .
+            {t("changelog.accountsIntroAfter")}
           </p>
 
           <div
             className="mt-6 flex flex-wrap gap-2 rounded-xl border border-line bg-surface-muted p-1"
-            aria-label="Intastellar Accounts: npm or GitHub"
+            aria-label={t("changelog.sourceAria")}
           >
             <Link
-              to={changelogHref("signin", "npm")}
+              to={changelogHref(locale, "signin", "npm")}
               className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tabClass(signinSource === "npm")}`}
             >
-              npm package
+              {t("changelog.tabNpm")}
             </Link>
             <Link
-              to={changelogHref("signin", "github")}
+              to={changelogHref(locale, "signin", "github")}
               className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tabClass(signinSource === "github")}`}
             >
-              GitHub releases
+              {t("changelog.tabGithub")}
             </Link>
           </div>
 
@@ -314,7 +310,6 @@ export default function ChangelogPage() {
               <GithubEntryList
                 data={signinGithub}
                 product="Intastellar Accounts"
-                emptyHint="No releases or tags returned for this repository."
               />
             )}
           </div>

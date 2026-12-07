@@ -309,6 +309,8 @@ export const en = {
     ql11Hint: "API key, allowed host, Sign in with Intastellar, token verification",
     ql12Label: "API reference",
     ql12Hint: "Authentication, base URLs, errors, and endpoints per product",
+    browseDocs: "Browse docs",
+    menuAria: "Documentation menu",
   },
   search: {
     inputAria: "Search documentation",
@@ -322,6 +324,7 @@ export const en = {
       "Esc to close · ⌘K / Ctrl+K from the page · Arrow keys and Enter to open a result",
     pageIntro:
       "Filter by title, product slug, and page content. Keyboard: ⌘K / Ctrl+K opens the search overlay. With the overlay open, use arrow keys and Enter to choose a result.",
+    loading: "Loading search index…",
   },
   profile: {
     metaTitle: "Profile · inta.dev",
@@ -690,6 +693,28 @@ export const en = {
     notifyFlashVerifyInvalid: "This confirmation link is invalid or already used.",
     notifyFlashUnsubMissing: "Unsubscribe link is missing a token.",
     notifyFlashUnsubInvalid: "This unsubscribe link is invalid.",
+  },
+  changelog: {
+    title: "Changelog",
+    lead: "Release notes for every Intastellar product.",
+    chooseProduct: "Choose product",
+    releaseNotesFor: "Release notes for {{product}}.",
+    viewOnGitHub: "View on GitHub",
+    empty: "No releases published yet.",
+    prerelease: "Pre-release",
+    tagOnly: "(tag only)",
+    tagNoNotes: "No release notes for this version. Open it on GitHub to see the changes.",
+    analyticsEmptyBefore: "No Intastellar Analytics releases yet. Analytics ships as part of Intastellar Consents, so until then its changes are in the ",
+    analyticsEmptyLink: "Intastellar Consents release notes",
+    analyticsEmptyAfter: ".",
+    accountsIntroBefore: "The Intastellar Accounts web SDK is published on npm as ",
+    accountsIntroAfter: ".",
+    sourceAria: "Release source",
+    tabNpm: "npm package",
+    tabGithub: "GitHub releases",
+    npmIntroBefore: "Versions of ",
+    npmIntroAfter: " published to npm, newest first. Release notes are on the GitHub releases tab.",
+    npmEmpty: "No versions published yet.",
   },
 } as const;
 
