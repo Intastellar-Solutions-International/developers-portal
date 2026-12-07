@@ -38,7 +38,7 @@ Content-Type: application/json
 
 Call this from **your server** before trusting a token ([partner sites, step 4](/docs/accounts-sign-in/web/partner-sites)).
 
-> **TODO (Felix):** document the success response body (user fields returned) and the error responses (status codes for invalid or expired tokens).
+{/* TODO(Felix): document the success response body (user fields returned) and the error responses (status codes for invalid or expired tokens). */}
 
 ## Get the current user
 
@@ -48,4 +48,4 @@ GET /usercontent/js/getuser?origin=<your-host>
 
 Called from the browser with `credentials: "include"` (CORS). Returns the signed-in user for the first-party session on your domain.
 
-> **TODO (Felix):** document the response fields and the response when no user is signed in.
+{/* TODO(Felix): document the response fields and the response when no user is signed in. */}

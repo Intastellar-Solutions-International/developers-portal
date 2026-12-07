@@ -31,7 +31,7 @@ This guide is for partners who want visitors to sign in on **their own site** wi
 
 **Your API key is your client ID.** You pass it to the sign-in button as `clientId`, so it's visible in your page's code — that's expected. Intastellar uses it to verify each sign-in request and to show your logo in the sign-in window, if you set one. If a key is misused, revoke it and create a new one.
 
-> **TODO (Felix):** confirm whether sign-in requests from hosts other than the key's sign-in domain are rejected.
+{/* TODO(Felix): confirm whether sign-in requests from hosts other than the key's sign-in domain are rejected. */}
 
 ## 2. Register your redirect and login URIs
 
@@ -72,7 +72,7 @@ Content-Type: application/json
 
 Only continue if verification succeeds. Then create **your own** session (for example an HttpOnly cookie) — see [Sessions, cookies, and tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
 
-> **TODO (Felix):** document the `/verify` success and error response bodies (status codes and fields), and whether the request must also carry the API key (header name).
+{/* TODO(Felix): document the `/verify` success and error response bodies (status codes and fields), and whether the request must also carry the API key (header name). */}
 
 Also check, on every request:
 

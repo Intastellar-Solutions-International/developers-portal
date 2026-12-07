@@ -41,7 +41,7 @@ Inventory your trackers before the cutover so none of them start running uncondi
 | `data-blockingmode="auto"` | No equivalent | Gate trackers via GTM (see above). |
 | `data-cookieconsent="statistics"` on scripts | GTM trigger on the consent event | Scripts are not rewritten automatically. |
 | GTM events (`cookie_consent_statistics`, …) | `cookie_consent_update` dataLayer event | See [Events and API](/docs/cookie-banner/javascript/events-and-api). |
-| Categories: Necessary, Preferences, Statistics, Marketing | Necessary, Statistics, Marketing | **TODO (Felix):** confirm whether Intastellar has a separate *Preferences / Functional* category to map Cookiebot "Preferences" to. |
+| Categories: Necessary, Preferences, Statistics, Marketing | Necessary, Statistics, Marketing | Review each Preferences cookie and assign it to the category that fits its purpose. |
 
 ### OneTrust
 
@@ -50,7 +50,7 @@ Inventory your trackers before the cutover so none of them start running uncondi
 | `otSDKStub.js` with `data-domain-script="…"` | `window.INTA = {…}` + `uc.js` | Remove both OneTrust scripts and the `OptanonWrapper` function. |
 | Strictly Necessary (`C0001`) | Necessary | Always on. List required cookie names in `settings.requiredCookies`. |
 | Performance (`C0002`) | Statistics | |
-| Functional (`C0003`) | **TODO (Felix)** | Confirm the target category. |
+| Functional (`C0003`) | Review per cookie | Assign each functional cookie to the category that fits its purpose. |
 | Targeting (`C0004`), Social Media (`C0005`) | Marketing | |
 | `class="optanon-category-C0002"` + `type="text/plain"` | GTM trigger on the consent event | Scripts are not rewritten automatically. |
 | `OnetrustActiveGroups` / `OptanonWrapper()` | `cookie_consent_update` dataLayer event | See [Events and API](/docs/cookie-banner/javascript/events-and-api). |
@@ -65,7 +65,7 @@ Inventory your trackers before the cutover so none of them start running uncondi
 5. **Test** in a private window (see below), then deploy to production.
 6. **Clean up.** Remove leftover old-CMP cookies from your cookie declaration and policy text.
 
-> **TODO (Felix):** can existing Cookiebot or OneTrust consent be carried over, or must visitors choose again after the switch? Most CMP migrations re-ask, but please confirm what Intastellar Consents does.
+{/* TODO(Felix): can existing Cookiebot or OneTrust consent be carried over, or must visitors choose again after the switch? Most CMP migrations re-ask, but please confirm what Intastellar Consents does. */}
 
 ## Verify it works
 
