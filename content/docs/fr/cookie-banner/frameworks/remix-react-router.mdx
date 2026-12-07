@@ -1,0 +1,70 @@
+---
+title: Remix / React Router
+description: Chargez Intastellar Consents depuis le Layout racine de React Router 7 (mode framework) ou de Remix pour que la bannière s’exécute avant l’analytics sur chaque route.
+sidebar_label: Remix / React Router
+order: 11
+lastUpdated: "2026-12-06"
+related:
+  - title: SPA et SSR
+    href: /docs/cookie-banner/javascript/spa-and-ssr
+  - title: Next.js
+    href: /docs/cookie-banner/frameworks/nextjs
+  - title: Démarrage rapide
+    href: /docs/cookie-banner/quickstart
+---
+
+# Remix / React Router
+
+Dans React Router 7 (mode framework) et Remix, l’export `Layout` de `app/root.tsx` rend le `<head>` du document pour chaque route. Placez-y les scripts d’Intastellar Consents, avant `<Meta />`, `<Links />` et tout analytics. inta.dev charge sa propre bannière de cette façon.
+
+## `app/root.tsx`
+
+```tsx
+// app/root.tsx
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+
+const intaBoot = `window.INTA = ${JSON.stringify({
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: {
+    rootDomain: "YOURDOMAIN.com",
+    company: "Your company name",
+  },
+})};`;
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* Consent first: before analytics and other third-party tags */}
+        <script dangerouslySetInnerHTML={{ __html: intaBoot }} />
+        <script src="https://cdn.intastellar.eu/uc.js" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export default function App() {
+  return <Outlet />;
+}
+```
+
+Avec Remix v2, importez les mêmes composants depuis `@remix-run/react` au lieu de `react-router`.
+
+## Remarques
+
+- **Les modules de route ne peuvent pas la charger.** Un `<script>` dans un composant de route est rendu après le début de l’hydratation ; gardez la bannière dans `Layout`.
+- **Error boundaries.** `Layout` englobe aussi votre `ErrorBoundary` : la bannière fonctionne donc sur les pages d’erreur.
+- **Une seule copie.** Si GTM injecte aussi `uc.js`, supprimez l’une des deux pour que le choix de consentement soit conservé.
+
+## Vérifier que tout fonctionne
+
+Ouvrez une fenêtre privée et chargez la route d’accueil. La bannière doit s’afficher et, dans DevTools → Réseau, `uc.js` doit se charger depuis `cdn.intastellar.eu` avant les requêtes d’analytics. Naviguez entre les routes : le choix enregistré doit être conservé. Autres vérifications : [Démarrage rapide → Vérifier que tout fonctionne](/docs/cookie-banner/quickstart).

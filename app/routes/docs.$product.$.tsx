@@ -69,6 +69,14 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     );
   }
 
+  /** Guides for an authorization code flow that Intastellar Accounts doesn't offer (removed). */
+  if (
+    product === "accounts-sign-in" &&
+    (docPath === "web/authorization-code-flow" || docPath === "web/backend-exchange")
+  ) {
+    throw redirect(docHref(locale, product, version, "web/getting-started"), 301);
+  }
+
   const doc = await loadDoc(product, docPath, locale);
   if (!doc) throw data("Not found", { status: 404 });
   const pathname = new URL(request.url).pathname;
@@ -301,7 +309,7 @@ export default function ProductDocPage() {
   const showIntaTryout = loaderTryout || urlTryout;
 
   return (
-    <article className="docs-prose prose prose-zinc max-w-none dark:prose-invert prose-pre:bg-transparent prose-pre:p-0">
+    <article className="docs-prose prose mx-auto w-full max-w-3xl prose-headings:tracking-tight prose-h1:text-3xl prose-h1:font-semibold sm:prose-h1:text-[2.5rem] sm:prose-h1:leading-[1.15] prose-pre:bg-transparent prose-pre:p-0">
       <DocsBreadcrumbs
         items={doc.breadcrumbs}
         toolbar={
@@ -331,6 +339,10 @@ export default function ProductDocPage() {
         previewOrigin={doc.previewOrigin}
         previewHostname={doc.previewHostname}
       />
+      <DocMeta
+        lastUpdated={doc.lastUpdated}
+        lastUpdatedSource={doc.lastUpdatedSource}
+      />
       <RelatedLinks items={doc.related ?? []} />
       {doc.docProfileSaveVariant === "bookmark" ? (
         <DocSaveToProfile
@@ -344,10 +356,6 @@ export default function ProductDocPage() {
         />
       ) : null}
       <DocPrevNext prev={doc.prev} next={doc.next} />
-      <DocMeta
-        lastUpdated={doc.lastUpdated}
-        lastUpdatedSource={doc.lastUpdatedSource}
-      />
     </article>
   );
 }

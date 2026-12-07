@@ -1,10 +1,19 @@
 import { NavLink } from "react-router";
 
 import type { SidebarSection } from "~/lib/docs.server";
+import { useI18n } from "~/providers/i18n-provider";
 
 export type ExtraNavSection = {
   heading: string;
   items: { href: string; label: string; external?: boolean }[];
+};
+
+/** Product names come from i18n; unknown slugs fall back to a title-cased slug. */
+const PRODUCT_NAME_KEYS: Record<string, string> = {
+  "cookie-banner": "nav.intastellarConsents",
+  analytics: "nav.intastellarAnalytics",
+  "accounts-sign-in": "nav.intastellarAccounts",
+  api: "nav.apiReference",
 };
 
 function formatProductTitle(slug: string) {
@@ -18,12 +27,12 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   [
     "block rounded-md px-2 py-1.5 text-sm transition-colors",
     isActive
-      ? "bg-brand/15 font-medium text-brand dark:bg-brand/20 dark:text-brand"
-      : "text-zinc-600 hover:bg-zinc-100 hover:text-brand dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-brand",
+      ? "bg-accent-soft font-medium text-accent"
+      : "text-fg-muted hover:bg-subtle hover:text-fg",
   ].join(" ");
 
 const externalLinkClass =
-  "block rounded-md px-2 py-1.5 text-sm text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-brand dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-brand";
+  "block rounded-md px-2 py-1.5 text-sm text-fg-muted transition-colors hover:bg-subtle hover:text-fg";
 
 export function DocsNavSections({
   product,
@@ -39,15 +48,16 @@ export function DocsNavSections({
   extraSections?: ExtraNavSection[];
   onNavigate?: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <>
-      <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-        {formatProductTitle(product)}
+      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">
+        {PRODUCT_NAME_KEYS[product] ? t(PRODUCT_NAME_KEYS[product]) : formatProductTitle(product)}
       </p>
       <div className="space-y-6">
         {sections.map((section) => (
           <div key={section.heading}>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">
               {section.heading}
             </p>
             <ul className="space-y-0.5">
@@ -68,7 +78,7 @@ export function DocsNavSections({
         ))}
         {extraSections?.map((section) => (
           <div key={section.heading}>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">
               {section.heading}
             </p>
             <ul className="space-y-0.5">

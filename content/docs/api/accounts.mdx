@@ -1,0 +1,51 @@
+---
+title: Intastellar Accounts
+description: Intastellar Accounts endpoints — hosted sign-in URLs, token verification, and current-user lookup, with request and response examples.
+order: 30
+lastUpdated: "2026-12-06"
+related:
+  - title: Plain HTML, CSS, and JavaScript
+    href: /docs/accounts-sign-in/web/plain-html-css-js
+  - title: Accounts for partner sites
+    href: /docs/accounts-sign-in/web/partner-sites
+---
+
+# Intastellar Accounts
+
+Base URL: `https://apis.intastellaraccounts.com` · Hosted sign-in: `https://www.intastellaraccounts.com`
+
+These endpoints are the ones used by [`@intastellar/signin-sdk-react`](https://www.npmjs.com/package/@intastellar/signin-sdk-react) (`dist/api.js`), as described in [Plain HTML, CSS, and JavaScript](/docs/accounts-sign-in/web/plain-html-css-js).
+
+## Hosted sign-in pages
+
+Open in a popup; the visitor signs in on Intastellar and the token is returned to your page via `postMessage`.
+
+| Page | URL |
+| --- | --- |
+| Account chooser (default) | `https://www.intastellaraccounts.com/signin/v2/ws/oauth/oauthchooser` |
+| Email + password | `https://www.intastellaraccounts.com/signin/v2/ws/oauth/pwd` |
+| Sign-up | `https://www.intastellaraccounts.com/Signup/` |
+
+Query parameters include `service` (app name), `continue` (login URI), `entryFlow`, `key` (client ID — your API key), `access_id`, `passive`, `flowName`, `Entry`, `scope`, and optionally `identifier` (email). Build the URL with `IntastellarAPI.buildLoginUrl()` instead of by hand.
+
+## Verify a token
+
+```http
+GET /verify
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+Call this from **your server** before trusting a token ([partner sites, step 4](/docs/accounts-sign-in/web/partner-sites)).
+
+{/* TODO(Felix): document the success response body (user fields returned) and the error responses (status codes for invalid or expired tokens). */}
+
+## Get the current user
+
+```http
+GET /usercontent/js/getuser?origin=<your-host>
+```
+
+Called from the browser with `credentials: "include"` (CORS). Returns the signed-in user for the first-party session on your domain.
+
+{/* TODO(Felix): document the response fields and the response when no user is signed in. */}

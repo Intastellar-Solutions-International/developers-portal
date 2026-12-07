@@ -1,0 +1,144 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "inta.dev Status API",
+    "version": "1.0.0",
+    "description": "Public status, uptime, badge, feed, and email notification endpoints behind https://inta.dev/status. No authentication. Responses are CDN-cached."
+  },
+  "servers": [{ "url": "https://inta.dev" }],
+  "paths": {
+    "/api/status.json": {
+      "get": {
+        "summary": "Current status",
+        "operationId": "getStatus",
+        "responses": {
+          "200": {
+            "description": "Latest probe snapshot, maintenance windows, last deploy, and operator notices.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StatusResponse" } } }
+          }
+        }
+      }
+    },
+    "/api/status/uptime": {
+      "get": {
+        "summary": "Uptime percentage",
+        "operationId": "getUptime",
+        "parameters": [{ "$ref": "#/components/parameters/Locale" }],
+        "responses": {
+          "200": {
+            "description": "Rolling uptime over stored probe history.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UptimeResponse" } } }
+          }
+        }
+      }
+    },
+    "/api/status/uptime/badge": {
+      "get": {
+        "summary": "Embeddable uptime badge (HTML for an iframe)",
+        "operationId": "getUptimeBadge",
+        "parameters": [
+          { "$ref": "#/components/parameters/Locale" },
+          { "name": "theme", "in": "query", "required": false, "schema": { "type": "string", "enum": ["light", "dark"] }, "description": "Omit to follow prefers-color-scheme." }
+        ],
+        "responses": { "200": { "description": "HTML document", "content": { "text/html": { "schema": { "type": "string" } } } } }
+      }
+    },
+    "/api/status/feed.xml": {
+      "get": {
+        "summary": "RSS feed of maintenance and operator notices",
+        "operationId": "getStatusFeed",
+        "parameters": [
+          { "name": "topics", "in": "query", "required": false, "schema": { "type": "string", "example": "maintenance,incidents" }, "description": "Comma-separated: maintenance, incidents. Omit for both." }
+        ],
+        "responses": { "200": { "description": "RSS 2.0", "content": { "application/rss+xml": { "schema": { "type": "string" } } } } }
+      }
+    },
+    "/api/status/subscribe": {
+      "post": {
+        "summary": "Subscribe to status emails",
+        "operationId": "subscribeStatusEmails",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "notifyMaintenance": { "type": "boolean" },
+                  "notifyIncidents": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Confirmation sent or subscription updated", "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "const": true }, "kind": { "type": "string", "enum": ["verify_sent", "updated"] } } } } } },
+          "400": { "$ref": "#/components/responses/Error" },
+          "405": { "$ref": "#/components/responses/Error" },
+          "502": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Locale": { "name": "locale", "in": "query", "required": false, "schema": { "type": "string", "enum": ["en", "de", "da", "fr", "nl", "pt-br"] }, "description": "Falls back to Accept-Language." }
+    },
+    "responses": {
+      "Error": { "description": "Error", "content": { "application/json": { "schema": { "type": "object", "required": ["ok", "error"], "properties": { "ok": { "const": false }, "error": { "type": "string" } } } } } }
+    },
+    "schemas": {
+      "ProbeResult": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "url": { "type": "string", "format": "uri" },
+          "ok": { "type": "boolean" },
+          "statusCode": { "type": ["integer", "null"] },
+          "latencyMs": { "type": ["integer", "null"] },
+          "error": { "type": ["string", "null"] },
+          "regions": { "type": "object", "additionalProperties": true }
+        }
+      },
+      "StatusResponse": {
+        "type": "object",
+        "properties": {
+          "snapshot": {
+            "type": ["object", "null"],
+            "properties": {
+              "checkedAt": { "type": "string", "format": "date-time" },
+              "overallOk": { "type": "boolean" },
+              "results": { "type": "array", "items": { "$ref": "#/components/schemas/ProbeResult" } }
+            }
+          },
+          "maintenance": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+          "deploy": { "type": ["object", "null"], "additionalProperties": true },
+          "manualIncidents": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+        }
+      },
+      "UptimeResponse": {
+        "type": "object",
+        "properties": {
+          "ok": { "const": true },
+          "locale": { "type": "string" },
+          "computedAt": { "type": "string", "format": "date-time" },
+          "source": { "type": "string", "enum": ["history", "no_history"] },
+          "uptimePercent": { "type": ["number", "null"] },
+          "displayPercent": { "type": ["string", "null"] },
+          "passedRuns": { "type": "integer" },
+          "totalRuns": { "type": "integer" },
+          "windowHours": { "type": "integer" },
+          "displayWindowHours": { "type": "integer" },
+          "windowMaxRuns": { "type": "integer" },
+          "statusPageUrl": { "type": "string", "format": "uri" },
+          "badgeEmbedUrl": { "type": "string", "format": "uri" },
+          "widgetTitle": { "type": ["string", "null"] },
+          "widgetDescription": { "type": "string" }
+        }
+      }
+    }
+  }
+}

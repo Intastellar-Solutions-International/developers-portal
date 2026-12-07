@@ -7,12 +7,13 @@ import { withLocalePrefix } from "~/lib/i18n/localized-path";
 import { useI18n } from "~/providers/i18n-provider";
 import { CORPORATE_LEGAL } from "~/lib/legal-links";
 import { requestOpenSearch } from "~/lib/search-overlay-context";
+import { ShortcutHint } from "~/components/shortcut-hint";
 
 const linkClass =
-  "text-zinc-600 transition-colors hover:text-brand dark:text-zinc-400 dark:hover:text-brand";
+  "text-fg-muted transition-colors hover:text-accent";
 
 const headingClass =
-  "text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-500";
+  "text-xs font-semibold uppercase tracking-[0.12em] text-fg";
 
 export function SiteFooter() {
   const { t, locale } = useI18n();
@@ -24,10 +25,10 @@ export function SiteFooter() {
 
   return (
     <footer
-      className="border-t border-zinc-200 bg-zinc-100 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+      className="border-t border-line bg-surface text-fg-muted"
       role="contentinfo"
     >
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:py-14">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-8">
           <div className="sm:col-span-2 lg:col-span-1">
             <Link
@@ -37,7 +38,7 @@ export function SiteFooter() {
             >
               <DevelopersBrandLogo variant="footer" />
             </Link>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-fg-muted">
               {t("footer.tagline")}
             </p>
           </div>
@@ -74,15 +75,21 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link
+                  to={docHref(locale, "api", getDefaultVersionSlug("api"))}
+                  className={linkClass}
+                >
+                  {t("nav.apiReference")}
+                </Link>
+              </li>
+              <li>
                 <button
                   type="button"
                   onClick={() => requestOpenSearch()}
                   className={`${linkClass} text-left`}
                 >
                   {t("footer.searchDocs")}
-                  <span className="ml-1 text-zinc-500 dark:text-zinc-600" aria-hidden>
-                    ⌘K
-                  </span>
+                  <ShortcutHint className="ml-2 rounded border border-line px-1 font-mono text-[10px] text-fg-faint" />
                 </button>
               </li>
             </ul>
@@ -180,7 +187,7 @@ export function SiteFooter() {
             </ul>
           </div>
         </div>
-        <p className="mt-12 border-t border-zinc-200 pt-8 text-center text-xs text-zinc-500 dark:border-zinc-800">
+        <p className="mt-12 border-t border-line pt-8 text-xs text-fg-subtle">
           {t("footer.copyright", { year })}
         </p>
       </div>

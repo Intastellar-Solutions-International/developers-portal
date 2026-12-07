@@ -69,8 +69,10 @@ const SIDEBAR_SECTION_ORDER = [
   "overview",
   "accounts",
   "javascript",
+  "frameworks",
   "wordpress",
   "integrations",
+  "reference",
   "other",
 ] as const;
 
@@ -80,6 +82,8 @@ const SIDEBAR_SECTION_MSG: Record<SidebarSectionId, string> = {
   overview: "docs.sidebarOverview",
   accounts: "docs.sidebarAccounts",
   javascript: "docs.sidebarJavascript",
+  frameworks: "docs.sidebarFrameworks",
+  reference: "docs.sidebarReference",
   wordpress: "docs.sidebarWordpress",
   integrations: "docs.sidebarIntegrations",
   other: "docs.sidebarMore",
@@ -99,15 +103,30 @@ function sidebarSectionId(relFromProduct: string): SidebarSectionId {
     n === "debugging.mdx" ||
     n === "getting-started.mdx" ||
     n === "consent-tiers.mdx" ||
-    n === "troubleshooting.mdx"
+    n === "troubleshooting.mdx" ||
+    // API reference basics
+    n === "authentication.mdx" ||
+    n === "rate-limits.mdx" ||
+    n === "errors.mdx"
   ) {
     return "overview";
+  }
+  // API reference: one page per product
+  if (
+    n === "consents.mdx" ||
+    n === "analytics.mdx" ||
+    n === "accounts.mdx" ||
+    n === "status.mdx"
+  ) {
+    return "reference";
+  }
+  if (n.startsWith("frameworks/") || n === "shopify.mdx" || n === "google-tag-manager.mdx") {
+    return "frameworks";
   }
   if (n.startsWith("web/")) return "accounts";
   if (n.startsWith("javascript/")) return "javascript";
   if (n.startsWith("wordpress/")) return "wordpress";
   if (
-    n === "google-tag-manager.mdx" ||
     n === "google-analytics-4.mdx" ||
     n === "google-consent-mode.mdx" ||
     n === "meta-pixel.mdx" ||
@@ -118,7 +137,6 @@ function sidebarSectionId(relFromProduct: string): SidebarSectionId {
     n === "vwo.mdx" ||
     n === "segment.mdx" ||
     n === "pinterest.mdx" ||
-    n === "shopify.mdx" ||
     n === "openai-ads.mdx" ||
     n === "integrations-overview.mdx"
   ) {

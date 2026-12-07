@@ -1,35 +1,33 @@
 ---
-title: SPA’s en JavaScript-clients
-sidebar_label: SPA’s en JavaScript
-description: Gebruik PKCE zonder client secret, bescherm tokens in de browser en vermijd veelvoorkomende SPA-valkuilen met Intastellar Accounts.
+title: SPA's en JavaScript-clients
+sidebar_label: SPA's en JavaScript
+description: Voeg ‘Inloggen met Intastellar’ veilig toe aan een single-page-app — de pop-upflow van de SDK, tokens buiten bereik houden en controle aan de serverzijde.
 order: 50
+lastUpdated: "2026-12-06"
 ---
 
-Single-page applications kunnen geen **client secret** veilig opslaan. Gebruik de authorization code flow alleen met **PKCE**, **of** het officiële **`@intastellar/signin-sdk-react`**-pakket als u React target en Intastellar dat voor uw client ondersteunt — de SDK gebruikt een **popup** en tokenverificatie in plaats van zelf de authorize-URL en token-`POST` te bedraden.
+# SPA's en JavaScript-clients
 
-Voor React- en vanilla JS-patronen (alleen **placeholder**-voorbeelden), zie [Intastellar Sign-In — React-SDK en plat JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript).
+Single-page-apps kunnen geen geheimen bewaren, en dat hoeft ook niet: het pakket [`@intastellar/signin-sdk-react`](https://www.npmjs.com/package/@intastellar/signin-sdk-react) (of de tegenhanger in [gewoon JavaScript](/docs/accounts-sign-in/web/plain-html-css-js)) opent de aanmelding van Intastellar in een **pop-up** en geeft een token terug aan uw pagina.
 
-## Flow-samenvatting (handmatige code + PKCE)
+Kant-en-klare voorbeelden in React en vanilla JavaScript vindt u in [Intastellar Accounts — React-SDK en plat JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript).
 
-1. Genereer `code_verifier` (hoog-entropie willekeurige string) en leid `code_challenge` af (S256).
-2. Bewaar `code_verifier` waar u het bij callback kunt lezen — bijv. `sessionStorage` voor het tabblad, of een versleutelde cookie via een kleine BFF.
-3. Redirect naar `AUTHORIZATION_ENDPOINT` met `code_challenge` / `code_challenge_method=S256`.
-4. Bij callback stuurt u `code` + `code_verifier` naar uw **backend** (aanbevolen) of naar het token endpoint als het product publieke clients zonder secret toestaat (bevestig in console).
+## Controleren in uw backend
 
-## Geef de voorkeur aan een backend-for-frontend (BFF)
+Praat uw SPA met uw eigen API, stuur het token daarheen en controleer het voordat u een sessie aanmaakt:
 
-Zelfs in een SPA zijn **token-uitwisseling** en **refresh** veiliger op een same-origin API:
+- Uw API roept `GET https://apis.intastellaraccounts.com/verify` aan met het token ([API-referentie](/docs/api/accounts)).
+- De browser krijgt van uw API dan alleen een **ondoorzichtige sessiecookie** (HttpOnly, Secure).
+- Tokens hoeven nooit in `localStorage` te staan.
 
-- De browser krijgt alleen een **opaque sessiecookie** van uw API.
-- Refresh tokens raken nooit `localStorage`.
-- CORS en CSRF zijn op uw domein te beheersen.
+Verwerkt u het token volledig in de browser, houd het dan in het geheugen, vermijd `localStorage` en beschouw XSS als een volledige overname van de sessie.
 
-Als u tokens volledig in de browser moet afhandelen, minimaliseer de levensduur, vermijd `localStorage` voor refresh tokens en plan XSS als volledige compromittering van de sessie.
+## Pop-ups en iframes
 
-## CORS en iframes
+- Sluit de aanmelding van Intastellar niet in een iframe in; de SDK opent hem in een pop-up.
+- Roep `signin()` direct aan vanuit een klikhandler, zodat browsers de pop-up niet blokkeren.
+- Controleer bij elke `postMessage` de `event.origin` voordat u de gegevens vertrouwt.
 
-Embed de Intastellar-aanmeld-UI niet in een verborgen iframe tenzij het product expliciet stille of embedded flows ondersteunt. Geef de voorkeur aan full-page redirect voor aan- en afmelden.
+## Verder
 
-## Volgende
-
-[Server-side (vertrouwelijke) clients](/docs/accounts-sign-in/web/backend-exchange) als u ook een traditionele backend serveert.
+[Accounts voor partnersites](/docs/accounts-sign-in/web/partner-sites) — tokencontrole en toegestane hosts van begin tot eind.

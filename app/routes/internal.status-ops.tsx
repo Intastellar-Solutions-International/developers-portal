@@ -378,7 +378,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 const box =
-  "rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900/50";
+  "card p-5";
 
 export default function InternalStatusOps() {
   const loaderData = useLoaderData<typeof loader>();
@@ -389,12 +389,12 @@ export default function InternalStatusOps() {
   if (loaderData.mode === "disabled") {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16">
-        <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">
+        <h1 className="text-xl font-semibold tracking-tight text-fg">
           Status operations
         </h1>
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-2 text-sm text-fg-muted">
           This route is disabled. Set{" "}
-          <code className="rounded bg-zinc-100 px-1 font-mono text-xs dark:bg-zinc-800">
+          <code className="rounded bg-subtle px-1 font-mono text-xs">
             STATUS_ADMIN_EMAILS
           </code>{" "}
           to a comma-separated list of operator emails.
@@ -406,16 +406,16 @@ export default function InternalStatusOps() {
   if (loaderData.mode === "unauthenticated") {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16">
-        <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">
+        <h1 className="text-xl font-semibold tracking-tight text-fg">
           Status operations
         </h1>
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-2 text-sm text-fg-muted">
           Sign in with an allowed account, then open this URL again.
         </p>
         <p className="mt-4">
           <a
             href="/account/login"
-            className="text-brand hover:text-brand-hover"
+            className="text-accent hover:text-accent-hover"
           >
             Sign in →
           </a>
@@ -427,12 +427,12 @@ export default function InternalStatusOps() {
   if (loaderData.mode === "forbidden") {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16">
-        <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">
+        <h1 className="text-xl font-semibold tracking-tight text-fg">
           Not authorized
         </h1>
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-2 text-sm text-fg-muted">
           Signed in as {loaderData.email}, but this address is not in{" "}
-          <code className="rounded bg-zinc-100 px-1 font-mono text-xs dark:bg-zinc-800">
+          <code className="rounded bg-subtle px-1 font-mono text-xs">
             STATUS_ADMIN_EMAILS
           </code>
           .
@@ -444,12 +444,12 @@ export default function InternalStatusOps() {
   if (loaderData.mode === "no_mongo") {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16">
-        <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">
+        <h1 className="text-xl font-semibold tracking-tight text-fg">
           MongoDB required
         </h1>
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-2 text-sm text-fg-muted">
           Configure{" "}
-          <code className="rounded bg-zinc-100 px-1 font-mono text-xs dark:bg-zinc-800">
+          <code className="rounded bg-subtle px-1 font-mono text-xs">
             MONGODB_URI
           </code>{" "}
           for this project. Signed in as {loaderData.email}.
@@ -462,10 +462,10 @@ export default function InternalStatusOps() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+      <h1 className="text-2xl font-semibold tracking-tight text-fg">
         Status operations
       </h1>
-      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="mt-1 text-sm text-fg-subtle">
         Signed in as {email}. Private tooling — not linked from the public site.
       </p>
 
@@ -479,12 +479,12 @@ export default function InternalStatusOps() {
       ) : null}
 
       <section className={`${box} mt-8`}>
-        <h2 className="text-lg font-medium text-zinc-900 dark:text-zinc-50">
+        <h2 className="text-lg font-medium text-fg">
           Scheduled maintenance
         </h2>
-        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="mt-1 text-xs text-fg-subtle">
           Stored in MongoDB and merged with{" "}
-          <code className="rounded bg-zinc-100 px-1 font-mono dark:bg-zinc-800">
+          <code className="rounded bg-subtle px-1 font-mono">
             STATUS_MAINTENANCE_JSON
           </code>{" "}
           on the public status page (same <code className="font-mono">id</code>{" "}
@@ -495,71 +495,71 @@ export default function InternalStatusOps() {
           <input type="hidden" name="intent" value="create-maintenance" />
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm">
-              <span className="text-zinc-600 dark:text-zinc-400">Id (slug)</span>
+              <span className="text-fg-muted">Id (slug)</span>
               <input
                 name="id"
                 required
-                className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                className="mt-1 field font-mono"
                 placeholder="e.g. db-may-2026"
                 autoComplete="off"
               />
             </label>
             <label className="block text-sm sm:col-span-2">
-              <span className="text-zinc-600 dark:text-zinc-400">Title</span>
+              <span className="text-fg-muted">Title</span>
               <input
                 name="title"
                 required
-                className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                className="mt-1 field"
               />
             </label>
             <label className="block text-sm sm:col-span-2">
-              <span className="text-zinc-600 dark:text-zinc-400">
+              <span className="text-fg-muted">
                 Summary (optional)
               </span>
               <input
                 name="summary"
-                className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                className="mt-1 field"
               />
             </label>
             <label className="block text-sm">
-              <span className="text-zinc-600 dark:text-zinc-400">
+              <span className="text-fg-muted">
                 Starts at (ISO 8601 UTC)
               </span>
               <input
                 name="startsAt"
                 required
-                className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                className="mt-1 field font-mono"
                 placeholder="2026-05-01T02:00:00.000Z"
               />
             </label>
             <label className="block text-sm">
-              <span className="text-zinc-600 dark:text-zinc-400">
+              <span className="text-fg-muted">
                 Ends at (ISO 8601 UTC)
               </span>
               <input
                 name="endsAt"
                 required
-                className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                className="mt-1 field font-mono"
                 placeholder="2026-05-01T04:00:00.000Z"
               />
             </label>
           </div>
           {monitors.length > 0 ? (
             <fieldset>
-              <legend className="text-sm text-zinc-600 dark:text-zinc-400">
+              <legend className="text-sm text-fg-muted">
                 May affect monitors (optional)
               </legend>
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
                 {monitors.map((m) => (
                   <label
                     key={m.id}
-                    className="flex cursor-pointer items-center gap-2 text-sm text-zinc-800 dark:text-zinc-200"
+                    className="flex cursor-pointer items-center gap-2 text-sm text-fg-soft"
                   >
                     <input
                       type="checkbox"
                       name="affectedTargets"
                       value={m.id}
-                      className="rounded border-zinc-300 dark:border-zinc-600"
+                      className="rounded border-line-strong"
                     />
                     {m.name}
                   </label>
@@ -569,31 +569,31 @@ export default function InternalStatusOps() {
           ) : null}
           <button
             type="submit"
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+            className="rounded-lg btn-inverse px-4 py-2 text-sm font-medium"
           >
             Add maintenance window
           </button>
         </Form>
 
         {maintenance.length > 0 ? (
-          <ul className="mt-8 divide-y divide-zinc-200 dark:divide-zinc-700">
+          <ul className="mt-8 divide-y divide-line">
             {maintenance.map((w) => (
               <li
                 key={w.id}
                 className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
-                  <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                  <p className="font-medium text-fg">
                     {w.title}{" "}
-                    <span className="font-mono text-xs text-zinc-500">
+                    <span className="font-mono text-xs text-fg-subtle">
                       ({w.id})
                     </span>
                   </p>
-                  <p className="font-mono text-xs text-zinc-500">
+                  <p className="font-mono text-xs text-fg-subtle">
                     {w.startsAt} → {w.endsAt}
                   </p>
                   {w.affectedTargetIds?.length ? (
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-fg-subtle">
                       Monitors:{" "}
                       {labelsForMonitorIds(w.affectedTargetIds, monitors)}
                     </p>
@@ -613,17 +613,17 @@ export default function InternalStatusOps() {
             ))}
           </ul>
         ) : (
-          <p className="mt-6 text-sm text-zinc-500">No windows in the database yet.</p>
+          <p className="mt-6 text-sm text-fg-subtle">No windows in the database yet.</p>
         )}
       </section>
 
       <section className={`${box} mt-8`}>
-        <h2 className="text-lg font-medium text-zinc-900 dark:text-zinc-50">
+        <h2 className="text-lg font-medium text-fg">
           Incident reports
         </h2>
-        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="mt-1 text-xs text-fg-subtle">
           Shown on the public{" "}
-          <a href="/status" className="text-brand hover:text-brand-hover">
+          <a href="/status" className="text-accent hover:text-accent-hover">
             /status
           </a>{" "}
           page under &quot;Operator notices&quot;. Archiving removes a notice from
@@ -633,28 +633,28 @@ export default function InternalStatusOps() {
         <Form method="post" className="mt-6 space-y-3">
           <input type="hidden" name="intent" value="create-incident" />
           <label className="block text-sm">
-            <span className="text-zinc-600 dark:text-zinc-400">Title</span>
+            <span className="text-fg-muted">Title</span>
             <input
               name="title"
               required
-              className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+              className="mt-1 field"
             />
           </label>
           <label className="block text-sm">
-            <span className="text-zinc-600 dark:text-zinc-400">Report</span>
+            <span className="text-fg-muted">Report</span>
             <textarea
               name="body"
               required
               rows={6}
-              className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+              className="mt-1 field"
             />
           </label>
           <label className="block text-sm">
-            <span className="text-zinc-600 dark:text-zinc-400">Severity</span>
+            <span className="text-fg-muted">Severity</span>
             <select
               name="severity"
               required
-              className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+              className="mt-1 field"
             >
               {MANUAL_INCIDENT_SEVERITIES.map((s) => (
                 <option key={s} value={s}>
@@ -665,20 +665,20 @@ export default function InternalStatusOps() {
           </label>
           {monitors.length > 0 ? (
             <fieldset>
-              <legend className="text-sm text-zinc-600 dark:text-zinc-400">
+              <legend className="text-sm text-fg-muted">
                 Related monitors (optional)
               </legend>
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
                 {monitors.map((m) => (
                   <label
                     key={m.id}
-                    className="flex cursor-pointer items-center gap-2 text-sm text-zinc-800 dark:text-zinc-200"
+                    className="flex cursor-pointer items-center gap-2 text-sm text-fg-soft"
                   >
                     <input
                       type="checkbox"
                       name="affectedTargets"
                       value={m.id}
-                      className="rounded border-zinc-300 dark:border-zinc-600"
+                      className="rounded border-line-strong"
                     />
                     {m.name}
                   </label>
@@ -688,18 +688,18 @@ export default function InternalStatusOps() {
           ) : null}
           <button
             type="submit"
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+            className="rounded-lg btn-inverse px-4 py-2 text-sm font-medium"
           >
             Publish report
           </button>
         </Form>
 
-        <details className="mt-8 rounded-lg border border-zinc-200 dark:border-zinc-700">
-          <summary className="cursor-pointer select-none px-4 py-3 text-sm font-medium text-zinc-800 dark:text-zinc-200">
+        <details className="mt-8 rounded-lg border border-line">
+          <summary className="cursor-pointer select-none px-4 py-3 text-sm font-medium text-fg-soft">
             Import notice with historical times (recovery)
           </summary>
-          <div className="border-t border-zinc-200 px-4 pb-4 pt-3 dark:border-zinc-700">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          <div className="border-t border-line px-4 pb-4 pt-3">
+            <p className="text-xs text-fg-subtle">
               Inserts one MongoDB document with your timestamps and optional update
               entry. Does <strong>not</strong> send subscriber emails. Use ISO 8601
               UTC (e.g. <code className="font-mono">2026-04-06T19:30:00.000Z</code>
@@ -708,30 +708,30 @@ export default function InternalStatusOps() {
             <Form method="post" className="mt-4 space-y-3">
               <input type="hidden" name="intent" value="import-incident-timeline" />
               <label className="block text-sm">
-                <span className="text-zinc-600 dark:text-zinc-400">Title</span>
+                <span className="text-fg-muted">Title</span>
                 <input
                   name="importTitle"
                   required
-                  className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                  className="mt-1 field"
                 />
               </label>
               <label className="block text-sm">
-                <span className="text-zinc-600 dark:text-zinc-400">Report body</span>
+                <span className="text-fg-muted">Report body</span>
                 <textarea
                   name="importBody"
                   required
                   rows={8}
-                  className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                  className="mt-1 field"
                 />
               </label>
               <label className="block text-sm">
-                <span className="text-zinc-600 dark:text-zinc-400">
+                <span className="text-fg-muted">
                   Current severity (stored on notice)
                 </span>
                 <select
                   name="importSeverity"
                   required
-                  className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                  className="mt-1 field"
                 >
                   {MANUAL_INCIDENT_SEVERITIES.map((s) => (
                     <option key={s} value={s}>
@@ -741,62 +741,62 @@ export default function InternalStatusOps() {
                 </select>
               </label>
               <label className="block text-sm">
-                <span className="text-zinc-600 dark:text-zinc-400">
+                <span className="text-fg-muted">
                   Original author email
                 </span>
                 <input
                   name="noticeAuthorEmail"
                   type="email"
                   placeholder="felix.schultz@intastellar.com"
-                  className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                  className="mt-1 field"
                 />
               </label>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-fg-subtle">
                 Leave author blank to use your signed-in address (
                 <span className="font-mono">{email}</span>).
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block text-sm">
-                  <span className="text-zinc-600 dark:text-zinc-400">
+                  <span className="text-fg-muted">
                     Created at (UTC)
                   </span>
                   <input
                     name="importCreatedAt"
                     required
                     placeholder="2026-04-06T19:30:00.000Z"
-                    className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                    className="mt-1 field font-mono"
                   />
                 </label>
                 <label className="block text-sm">
-                  <span className="text-zinc-600 dark:text-zinc-400">
+                  <span className="text-fg-muted">
                     Resolved at (UTC, if severity is resolved)
                   </span>
                   <input
                     name="importResolvedAt"
                     placeholder="2026-04-06T19:52:00.000Z"
-                    className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                    className="mt-1 field font-mono"
                   />
                 </label>
               </div>
-              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+              <p className="text-xs font-medium text-fg-muted">
                 Optional timeline update (e.g. status change + message)
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block text-sm sm:col-span-2">
-                  <span className="text-zinc-600 dark:text-zinc-400">
+                  <span className="text-fg-muted">
                     Update at (UTC)
                   </span>
                   <input
                     name="importUpdateAt"
                     placeholder="2026-04-06T19:52:00.000Z"
-                    className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                    className="mt-1 field font-mono"
                   />
                 </label>
                 <label className="block text-sm">
-                  <span className="text-zinc-600 dark:text-zinc-400">From severity</span>
+                  <span className="text-fg-muted">From severity</span>
                   <select
                     name="importUpdateFromSeverity"
-                    className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                    className="mt-1 field"
                   >
                     <option value="">—</option>
                     {MANUAL_INCIDENT_SEVERITIES.map((s) => (
@@ -807,10 +807,10 @@ export default function InternalStatusOps() {
                   </select>
                 </label>
                 <label className="block text-sm">
-                  <span className="text-zinc-600 dark:text-zinc-400">To severity</span>
+                  <span className="text-fg-muted">To severity</span>
                   <select
                     name="importUpdateToSeverity"
-                    className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                    className="mt-1 field"
                   >
                     <option value="">—</option>
                     {MANUAL_INCIDENT_SEVERITIES.map((s) => (
@@ -822,42 +822,42 @@ export default function InternalStatusOps() {
                 </label>
               </div>
               <label className="block text-sm">
-                <span className="text-zinc-600 dark:text-zinc-400">
+                <span className="text-fg-muted">
                   Update author email (optional)
                 </span>
                 <input
                   name="importUpdateAuthorEmail"
                   type="email"
                   placeholder="felix.schultz@intastellar.com"
-                  className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                  className="mt-1 field"
                 />
               </label>
               <label className="block text-sm">
-                <span className="text-zinc-600 dark:text-zinc-400">
+                <span className="text-fg-muted">
                   Update message
                 </span>
                 <textarea
                   name="importUpdateMessage"
                   rows={4}
-                  className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                  className="mt-1 field"
                 />
               </label>
               {monitors.length > 0 ? (
                 <fieldset>
-                  <legend className="text-sm text-zinc-600 dark:text-zinc-400">
+                  <legend className="text-sm text-fg-muted">
                     Related monitors (optional)
                   </legend>
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
                     {monitors.map((m) => (
                       <label
                         key={m.id}
-                        className="flex cursor-pointer items-center gap-2 text-sm text-zinc-800 dark:text-zinc-200"
+                        className="flex cursor-pointer items-center gap-2 text-sm text-fg-soft"
                       >
                         <input
                           type="checkbox"
                           name="importAffectedTargets"
                           value={m.id}
-                          className="rounded border-zinc-300 dark:border-zinc-600"
+                          className="rounded border-line-strong"
                         />
                         {m.name}
                       </label>
@@ -867,7 +867,7 @@ export default function InternalStatusOps() {
               ) : null}
               <button
                 type="submit"
-                className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+                className="rounded-lg border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-fg-soft hover:bg-subtle"
               >
                 Import to MongoDB
               </button>
@@ -876,42 +876,42 @@ export default function InternalStatusOps() {
         </details>
 
         {incidents.length > 0 ? (
-          <ul className="mt-8 divide-y divide-zinc-200 dark:divide-zinc-700">
+          <ul className="mt-8 divide-y divide-line">
             {incidents.map((ev) => (
               <li
                 key={ev.id}
                 className={`flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between ${
                   ev.archived
-                    ? "rounded-lg bg-zinc-50 dark:bg-zinc-900/80"
+                    ? "rounded-lg bg-surface-muted"
                     : ""
                 }`}
               >
                 <div className="min-w-0">
                   {ev.archived ? (
-                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">
                       Archived — hidden from public status
                     </p>
                   ) : null}
-                  <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                  <p className="font-medium text-fg">
                     {ev.title}
                   </p>
-                  <p className="mt-1 line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
+                  <p className="mt-1 line-clamp-2 text-sm text-fg-muted">
                     {ev.body}
                   </p>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-xs text-fg-subtle">
                     {ev.severity} · {ev.createdAt}
                     {ev.archived && ev.archivedAt ? (
                       <> · archived {ev.archivedAt}</>
                     ) : null}
                   </p>
                   {ev.affectedTargetIds?.length ? (
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-fg-subtle">
                       Monitors:{" "}
                       {labelsForMonitorIds(ev.affectedTargetIds, monitors)}
                     </p>
                   ) : null}
                   {ev.updatesCount > 0 ? (
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-fg-subtle">
                       {ev.updatesCount} update{ev.updatesCount === 1 ? "" : "s"} on record
                     </p>
                   ) : null}
@@ -934,7 +934,7 @@ export default function InternalStatusOps() {
                       <input type="hidden" name="incidentId" value={ev.id} />
                       <button
                         type="submit"
-                        className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+                        className="rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-sm font-medium text-fg-soft hover:bg-subtle"
                       >
                         Restore to status page
                       </button>
@@ -951,12 +951,12 @@ export default function InternalStatusOps() {
                           value="update-incident-severity"
                         />
                         <input type="hidden" name="incidentId" value={ev.id} />
-                        <label className="flex flex-col gap-1 text-xs text-zinc-500">
+                        <label className="flex flex-col gap-1 text-xs text-fg-subtle">
                           <span className="sr-only">Status</span>
                           <select
                             name="severity"
                             defaultValue={ev.severity}
-                            className="w-full rounded-lg border border-zinc-300 px-2 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                            className="field px-2 py-1.5"
                           >
                             {MANUAL_INCIDENT_SEVERITIES.map((s) => (
                               <option key={s} value={s}>
@@ -965,20 +965,20 @@ export default function InternalStatusOps() {
                             ))}
                           </select>
                         </label>
-                        <label className="flex flex-col gap-1 text-xs text-zinc-500">
-                          <span className="text-zinc-600 dark:text-zinc-400">
+                        <label className="flex flex-col gap-1 text-xs text-fg-subtle">
+                          <span className="text-fg-muted">
                             Update message (optional)
                           </span>
                           <textarea
                             name="updateMessage"
                             rows={3}
                             placeholder="What changed?"
-                            className="w-full resize-y rounded-lg border border-zinc-300 px-2 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                            className="field resize-y px-2 py-1.5"
                           />
                         </label>
                         <button
                           type="submit"
-                          className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+                          className="rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-sm font-medium text-fg-soft hover:bg-subtle"
                         >
                           Update status
                         </button>
@@ -1023,7 +1023,7 @@ export default function InternalStatusOps() {
             ))}
           </ul>
         ) : (
-          <p className="mt-6 text-sm text-zinc-500">No manual reports yet.</p>
+          <p className="mt-6 text-sm text-fg-subtle">No manual reports yet.</p>
         )}
       </section>
     </div>

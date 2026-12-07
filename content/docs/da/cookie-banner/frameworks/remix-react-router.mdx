@@ -1,0 +1,70 @@
+---
+title: Remix / React Router
+description: Indlæs Intastellar Consents fra root-layoutet i React Router 7 (framework-tilstand) eller Remix, så banneret kører før analytics på alle ruter.
+sidebar_label: Remix / React Router
+order: 11
+lastUpdated: "2026-12-06"
+related:
+  - title: SPA'er og SSR
+    href: /docs/cookie-banner/javascript/spa-and-ssr
+  - title: Next.js
+    href: /docs/cookie-banner/frameworks/nextjs
+  - title: Hurtigstart
+    href: /docs/cookie-banner/quickstart
+---
+
+# Remix / React Router
+
+I React Router 7 (framework-tilstand) og Remix renderer `Layout`-eksporten i `app/root.tsx` dokumentets `<head>` for alle ruter. Placér scripts fra Intastellar Consents dér, før `<Meta />`, `<Links />` og al analytics. inta.dev indlæser selv sit banner på denne måde.
+
+## `app/root.tsx`
+
+```tsx
+// app/root.tsx
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+
+const intaBoot = `window.INTA = ${JSON.stringify({
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: {
+    rootDomain: "YOURDOMAIN.com",
+    company: "Your company name",
+  },
+})};`;
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* Consent first: before analytics and other third-party tags */}
+        <script dangerouslySetInnerHTML={{ __html: intaBoot }} />
+        <script src="https://cdn.intastellar.eu/uc.js" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export default function App() {
+  return <Outlet />;
+}
+```
+
+I Remix v2 importerer du de samme komponenter fra `@remix-run/react` i stedet for `react-router`.
+
+## Bemærkninger
+
+- **Rutemoduler kan ikke indlæse det.** Et `<script>` i en rutekomponent renderes først, når hydreringen er gået i gang; behold banneret i `Layout`.
+- **Error boundaries.** `Layout` omslutter også din `ErrorBoundary`, så banneret virker på fejlsider.
+- **Kun én kopi.** Hvis GTM også indsætter `uc.js`, så fjern én af dem, så samtykkevalget bliver husket.
+
+## Bekræft, at det virker
+
+Åbn et privat vindue, og indlæs forsiden. Banneret skal vises, og i DevTools → Netværk skal `uc.js` indlæses fra `cdn.intastellar.eu` før analytics-anmodninger. Skift mellem ruter: det gemte valg skal bestå. Flere tjek: [Hurtigstart → Bekræft, at det virker](/docs/cookie-banner/quickstart).

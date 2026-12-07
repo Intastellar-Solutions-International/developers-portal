@@ -1,9 +1,11 @@
 ---
 title: Sessies, cookies en tokens
 sidebar_label: Sessies en cookies
-description: SDK-cookies op uw origin, IdP-hosts en hoe u uw eigen sessie voor Intastellar Sign-In ontwerpt.
+description: SDK-cookies op uw origin, IdP-hosts en hoe u uw eigen sessie voor Intastellar Accounts ontwerpt.
 order: 40
 ---
+
+# Sessies, cookies en tokens
 
 Behandel cookies en tokens in drie lagen: **door Intastellar gehost** (aanmeld-UI), **origin van uw site** (SDK of uw sessie) en **uw backend** (opaque sessies, verificatie).
 
@@ -27,18 +29,10 @@ Zie [React en JavaScript integreren](/docs/accounts-sign-in/web/integrating-reac
 
 Terwijl de gebruiker zich bij Intastellar aanmeldt, kan de **identity host** **eigen** cookies zetten (SSO, sessie). Die zijn **niet** leesbaar vanuit JavaScript op uw origin. Vertrouw op **tokens**, **uw sessie** of de **SDK**, niet op cross-site IdP-cookies lezen.
 
-## ID token vs access token
-
-Bij OAuth-achtige **token**-antwoorden (handmatige code-flow):
-
-- **ID token** — JWT over het authenticatie-evenement; valideer `iss`, `aud`, `exp`, signature (en `nonce` indien gebruikt).
-- **Access token** — API’s aanroepen; behandel als opaque tenzij u het moet parsen.
-
 ## Afmelden
 
-Roep **`Intastellar.accounts.signout()`** aan om Intastellars **`inta_account`**-cookie op uw origin te wissen, en wis daarna **uw** appsessie (cookies + serverstatus). Is een **end-session**-URL onderdeel van uw flow, dan wist een redirect daarheen IdP SSO-cookies op het identity-domein. Zie [Afmelden, fouten en troubleshooting](/docs/accounts-sign-in/web/logout-and-errors).
+Roep **`Intastellar.accounts.signout()`** aan om Intastellars **`inta_account`**-cookie op uw origin te wissen, en wis daarna **uw** appsessie (cookies + serverstatus). Zie [Afmelden, fouten en troubleshooting](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Volgende
 
-- [SPA’s en JavaScript-clients](/docs/accounts-sign-in/web/spa-and-javascript) — PKCE en SDK-overzicht.
-- [Server-side (vertrouwelijke) clients](/docs/accounts-sign-in/web/backend-exchange) — code-uitwisseling zonder secrets bloot te stellen.
+- [SPA’s en JavaScript-clients](/docs/accounts-sign-in/web/spa-and-javascript) — SDK-popupflow en tokens veilig houden.

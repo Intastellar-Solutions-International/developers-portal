@@ -62,25 +62,25 @@ function StatusSubscribeSectionInteractive({
 
   return (
     <section
-      className="mt-4 rounded-lg border border-zinc-200 bg-zinc-50/80 px-4 py-4 dark:border-zinc-700 dark:bg-zinc-900/40"
+      className="mt-4 rounded-lg border border-line bg-surface-muted/80 px-4 py-4"
       aria-labelledby="status-subscribe-heading"
     >
       <h2
         id="status-subscribe-heading"
-        className="text-sm font-semibold text-zinc-900 dark:text-zinc-100"
+        className="text-sm font-semibold text-fg"
       >
         {copy.subscribeSectionHeading}
       </h2>
-      <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+      <p className="mt-1 text-xs leading-relaxed text-fg-muted">
         {copy.subscribeSectionIntro}
       </p>
 
       <fieldset className="mt-3">
-        <legend className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+        <legend className="text-xs font-medium text-fg-soft">
           {copy.subscribeTopicsLabel}
         </legend>
         <div className="mt-2 flex flex-wrap gap-4">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-800 dark:text-zinc-200">
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-fg-soft">
             <input
               type="checkbox"
               checked={topicMaintenance}
@@ -88,11 +88,11 @@ function StatusSubscribeSectionInteractive({
                 setTopicMaintenance(e.target.checked);
                 setClientError(null);
               }}
-              className="rounded border-zinc-300 dark:border-zinc-600"
+              className="rounded border-line-strong"
             />
             {copy.subscribeTopicMaintenance}
           </label>
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-800 dark:text-zinc-200">
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-fg-soft">
             <input
               type="checkbox"
               checked={topicIncidents}
@@ -100,28 +100,28 @@ function StatusSubscribeSectionInteractive({
                 setTopicIncidents(e.target.checked);
                 setClientError(null);
               }}
-              className="rounded border-zinc-300 dark:border-zinc-600"
+              className="rounded border-line-strong"
             />
             {copy.subscribeTopicIncidents}
           </label>
         </div>
       </fieldset>
 
-      <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-600">
-        <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+      <div className="mt-4 border-t border-line pt-4">
+        <p className="text-xs font-medium text-fg-soft">
           {copy.subscribeRssUrlHelp}
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <a
             href={rssUrl}
-            className="inline-flex items-center rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+            className="inline-flex items-center rounded-lg btn-inverse px-3 py-1.5 text-sm font-medium"
             title={copy.subscribeRssTitle}
           >
             {copy.subscribeOpenRss}
           </a>
           <button
             type="button"
-            className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+            className="rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-sm font-medium text-fg-soft hover:bg-subtle"
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(rssUrl);
@@ -135,27 +135,27 @@ function StatusSubscribeSectionInteractive({
             {copied ? copy.subscribeCopied : copy.subscribeCopyFeedUrl}
           </button>
         </div>
-        <p className="mt-2 break-all font-mono text-[0.65rem] text-zinc-500 dark:text-zinc-500">
+        <p className="mt-2 break-all font-mono text-[0.65rem] text-fg-subtle">
           {rssUrl}
         </p>
       </div>
 
-      <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-600">
-        <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+      <div className="mt-4 border-t border-line pt-4">
+        <p className="text-xs font-medium text-fg-soft">
           {copy.subscribeEmailHelp}
         </p>
         {!subscribeEmailAvailable ? (
-          <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="mt-2 text-xs text-fg-subtle">
             {copy.subscribeEmailUnavailable}
           </p>
         ) : (
           <>
-            <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-zinc-800 dark:text-zinc-200">
+            <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-fg-soft">
               <input
                 type="checkbox"
                 checked={wantsEmail}
                 onChange={(e) => setWantsEmail(e.target.checked)}
-                className="rounded border-zinc-300 dark:border-zinc-600"
+                className="rounded border-line-strong"
               />
               {copy.subscribeEmailCheckbox}
             </label>
@@ -184,7 +184,7 @@ function StatusSubscribeSectionInteractive({
                   value={topicIncidents ? "1" : "0"}
                 />
                 <label className="block text-sm">
-                  <span className="text-zinc-600 dark:text-zinc-400">
+                  <span className="text-fg-muted">
                     {copy.subscribeEmailInputLabel}
                   </span>
                   <input
@@ -193,13 +193,13 @@ function StatusSubscribeSectionInteractive({
                     required
                     autoComplete="email"
                     placeholder={copy.subscribeEmailPlaceholder}
-                    className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800"
+                    className="mt-1 field"
                   />
                 </label>
                 <button
                   type="submit"
                   disabled={fetcher.state !== "idle"}
-                  className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                  className="rounded-lg btn-inverse px-4 py-2 text-sm font-medium  disabled:opacity-60"
                 >
                   {copy.subscribeEmailSubmit}
                 </button>

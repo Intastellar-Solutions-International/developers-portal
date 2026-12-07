@@ -1,9 +1,11 @@
 ---
 title: Sessions, cookies et jetons
 sidebar_label: Sessions et cookies
-description: Cookies SDK sur votre origine, hôtes IdP et conception de votre propre session pour Intastellar Sign-In.
+description: Cookies SDK sur votre origine, hôtes IdP et conception de votre propre session pour Intastellar Accounts.
 order: 40
 ---
+
+# Sessions, cookies et jetons
 
 Traitez cookies et jetons sur trois couches : **hébergées par Intastellar** (UI de connexion), **origine de votre site** (SDK ou votre session) et **votre backend** (sessions opaques, vérification).
 
@@ -27,18 +29,10 @@ Voir [intégrer React et JavaScript](/docs/accounts-sign-in/web/integrating-reac
 
 Pendant que l’utilisateur se connecte chez Intastellar, l’**hôte d’identité** peut définir **ses propres** cookies (SSO, session). Ils ne sont **pas** lisibles depuis le JavaScript de votre origine. Appuyez-vous sur les **jetons**, **votre session** ou le **SDK**, pas sur la lecture des cookies IdP cross-site.
 
-## ID token vs access token
-
-Lorsque vous utilisez des réponses **jeton** de type OAuth (flux code manuel) :
-
-- **ID token** — JWT sur l’événement d’authentification ; validez `iss`, `aud`, `exp`, la signature (et `nonce` si utilisé).
-- **Access token** — appels API ; traitez-le comme opaque sauf besoin de le parser.
-
 ## Déconnexion
 
-Appelez **`Intastellar.accounts.signout()`** pour supprimer le cookie **`inta_account`** d’Intastellar sur votre origine, puis terminez **votre** session applicative (cookies + état serveur). Si une URL **end-session** fait partie de votre flux, une redirection y efface les cookies SSO IdP sur le domaine d’identité. Voir [Déconnexion, erreurs et dépannage](/docs/accounts-sign-in/web/logout-and-errors).
+Appelez **`Intastellar.accounts.signout()`** pour supprimer le cookie **`inta_account`** d’Intastellar sur votre origine, puis terminez **votre** session applicative (cookies + état serveur). Voir [Déconnexion, erreurs et dépannage](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Suite
 
-- [SPA et clients JavaScript](/docs/accounts-sign-in/web/spa-and-javascript) — PKCE et aperçu du SDK.
-- [Clients confidentiels (côté serveur)](/docs/accounts-sign-in/web/backend-exchange) — échange du code sans exposer les secrets.
+- [SPA et clients JavaScript](/docs/accounts-sign-in/web/spa-and-javascript) — flux popup du SDK et protection des jetons.

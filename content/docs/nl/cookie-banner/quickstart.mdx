@@ -17,19 +17,21 @@ related:
 
 # Snelstart
 
-**Duur:** ongeveer 5 minuten.  
+**Duur:** ongeveer 2 minuten.  
 **U gaat:** twee blokken in `<head>` plakken, vernieuwen en banner, blokkering en (bij Google-tags) Consent Mode controleren.
 
 Geen voorkennis van CMP’s nodig. Bij problemen: [Probleemoplossing](/docs/cookie-banner/debugging).
 
 ## Vereisten
 
-- Toegang tot de HTML-`<head>` van de site (of rootlayout: WordPress-thema, Shopify `theme.liquid`, Next.js-layout, enz.).
+- Toegang tot de HTML-`<head>` van de site (of rootlayout: WordPress-thema, Next.js-layout, enz.). Gebruik op Shopify in plaats daarvan de [officiële app](/docs/cookie-banner/shopify).
 - Een **live privacybeleid-URL** via **HTTPS** (200 OK, geen placeholder). Bij een verkeerde URL verschijnt de banner vaak **niet**—dat is bedoeld.
 
 ## Stap 1 — Bovenaan in `<head>` plakken
 
 Plak **direct na** `<head>` (vóór stylesheets, GA, GTM-containerfragment, pixels of andere scripts van derden):
+
+<CodeGroup labels={["HTML", "Next.js", "Remix / React Router", "GTM"]}>
 
 ```html
 <script>
@@ -41,8 +43,59 @@ Plak **direct na** `<head>` (vóór stylesheets, GA, GTM-containerfragment, pixe
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
+
+```tsx
+// app/layout.tsx (Next.js App Router)
+const intaConfig = {
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: { rootDomain: "YOURDOMAIN.com", company: "Uw bedrijfsnaam" },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `window.INTA = ${JSON.stringify(intaConfig)};` }} />
+        <script src="https://cdn.intastellar.eu/uc.js" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+```tsx
+// app/root.tsx (Remix / React Router) — inside Layout, before <Meta /> and <Links />
+const intaBoot = `window.INTA = ${JSON.stringify({
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: { rootDomain: "YOURDOMAIN.com", company: "Uw bedrijfsnaam" },
+})};`;
+
+<head>
+  <script dangerouslySetInnerHTML={{ __html: intaBoot }} />
+  <script src="https://cdn.intastellar.eu/uc.js" />
+  <Meta />
+  <Links />
+</head>
+```
+
+```html
+<!-- Google Tag Manager: Custom HTML tag, trigger "Consent Initialization – All pages" -->
+<script>
+  window.INTA = {
+    policy_link: "https://YOURDOMAIN.com/privacy-policy",
+    settings: {
+      rootDomain: "YOURDOMAIN.com",
+      company: "Uw bedrijfsnaam",
+    },
+  };
+</script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
+```
+
+</CodeGroup>
 
 | Veld | Waarde |
 | --- | --- |
@@ -70,25 +123,12 @@ Als u **GA4 of Google Ads** gebruikt en wilt dat de CMP **Google Consent Mode v2
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
 
 Laat `gtagId` weg totdat Google-tags bestaan. Volledige configuratie: [`window.INTA` (JSON-schema)](/docs/cookie-banner/javascript/inta-schema).
 
-## Stap 3 — Controleren (2 minuten)
-
-Gebruik een **privé/incognitovenster** zodat oude toestemmingscookies niet storen.
-
-| Controlepunt | Verwachting |
-| --- | --- |
-| **Banner** | Toestemmings-UI verschijnt (banner of overlay, afhankelijk van product). |
-| **Netwerk** | `uc.js` laadt **vroeg** vanaf `consents.cdn.intastellarsolutions.com`. |
-| **Vóór accepteren** | Niet-noodzakelijke tags (GA4, Meta, enz.) mogen zich **niet** gedragen als **volledig toegestaan**—exact patroon hangt af van GTM/`gtag` ([Hoe het werkt](/docs/cookie-banner/how-it-works)). |
-| **Na accepteren** | Aan toestemming gekoppelde tags mogen vuren of naar normale / toestemmingsbewuste modi schakelen (bijv. Google Consent Mode). |
-
-**Weiger** (of minimale toestemming), een keer vernieuwen: de keuze moet **blijven bestaan**. Wordt die elke keer gereset, zie [Probleemoplossing](/docs/cookie-banner/debugging) (dubbel fragment / verkeerde `rootDomain`).
-
-## Stap 4 — Volgende stappen (productie)
+## Stap 3 — Volgende stappen (productie)
 
 | Als u gebruikt… | Daarna |
 | --- | --- |
@@ -101,5 +141,18 @@ Gebruik een **privé/incognitovenster** zodat oude toestemmingscookies niet stor
 ## Productierijp (een keer lezen)
 
 De CMP **zet de gedocumenteerde toestemmingsmechanismen** om (UI + beschreven integratie) als u laadvolgorde en tagpatronen aanhoudt. **U** blijft verantwoordelijk voor: beleidsteksten, leveranciersinformatie, rechtsgrondslag en elke tag-trigger. We beloven geen automatische „volledige AVG-naleving“—we documenteren **voorspelbaar** gedrag zodat u kunt verifiëren in DevTools en GTM Preview.
+
+## Controleren of het werkt
+
+Gebruik een **privé/incognitovenster** zodat oude toestemmingscookies niet storen.
+
+| Controlepunt | Verwachting |
+| --- | --- |
+| **Banner** | Toestemmings-UI verschijnt (banner of overlay, afhankelijk van product). |
+| **Netwerk** | `uc.js` laadt **vroeg** vanaf `cdn.intastellar.eu`. |
+| **Vóór accepteren** | Niet-noodzakelijke tags (GA4, Meta, enz.) mogen zich **niet** gedragen als **volledig toegestaan**—exact patroon hangt af van GTM/`gtag` ([Hoe het werkt](/docs/cookie-banner/how-it-works)). |
+| **Na accepteren** | Aan toestemming gekoppelde tags mogen vuren of naar normale / toestemmingsbewuste modi schakelen (bijv. Google Consent Mode). |
+
+**Weiger** (of minimale toestemming), een keer vernieuwen: de keuze moet **blijven bestaan**. Wordt die elke keer gereset, zie [Probleemoplossing](/docs/cookie-banner/debugging) (dubbel fragment / verkeerde `rootDomain`).
 
 [← Documentatiehome](/docs/cookie-banner)

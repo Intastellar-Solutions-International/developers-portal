@@ -1,27 +1,17 @@
 ---
-title: Plain HTML, CSS, and JavaScript — Intastellar Sign-In
+title: Plain HTML, CSS, and JavaScript — Intastellar Accounts
 sidebar_label: Plain HTML / CSS / JS
-description: "Vanilla sites: same popup flow, URLs, cookies, and postMessage handshake as @intastellar/signin-sdk-react — migrated from developers.intastellarsolutions.com js-docs."
+description: "Vanilla sites: same popup flow, URLs, cookies, and postMessage handshake as @intastellar/signin-sdk-react."
 order: 13
 lastUpdated: "2026-04-06"
 ---
 
-This guide is for sites built with **only HTML, CSS, and JavaScript** (no React or other UI framework). It replaces the documentation that used to live at  
-[developers.intastellarsolutions.com/identity/sign-in/web/docs/js-docs](https://developers.intastellarsolutions.com/identity/sign-in/web/docs/js-docs).
+# Plain HTML, CSS, and JavaScript — Intastellar Accounts
+
+This guide is for sites built with **only HTML, CSS, and JavaScript** (no React or other UI framework).
 
 **Technical source of truth:** the behavior below is taken from the published npm package [**`@intastellar/signin-sdk-react`**](https://www.npmjs.com/package/@intastellar/signin-sdk-react) (as shipped in `dist/api.js` and `dist/useIntastellar.js`, e.g. [api.js on jsDelivr](https://cdn.jsdelivr.net/npm/@intastellar/signin-sdk-react@1.1.303/dist/api.js)). Your plain-JS code should match that implementation so it stays compatible with Intastellar Accounts.
 
-> **Note:** Automated HTTP requests to the legacy **js-docs** URL often receive only the shared site shell (the response body may end right after the header), not the full article. If you still have a saved copy of the old page, use it alongside this guide; the flow here tracks the **SDK** so it does not drift from production.
-
-## Legacy script tag (reference only)
-
-The old developers-site template included this tag in the `<head>`:
-
-```html
-<script src="https://account.api.intastellarsolutions.com/insign/client.js"></script>
-```
-
-That URL **no longer serves** the script (it returns 404). New integrations should use **`IntastellarAPI`** from the npm package (bundled for the browser), not that legacy URL.
 
 ## What you need
 
@@ -232,7 +222,7 @@ window.location.reload();
 
 ## Prefer React?
 
-Use [**`@intastellar/signin-sdk-react`**](https://www.npmjs.com/package/@intastellar/signin-sdk-react) components and **`useIntastellar`** — [Intastellar Sign-In — React SDK and plain JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript).
+Use [**`@intastellar/signin-sdk-react`**](https://www.npmjs.com/package/@intastellar/signin-sdk-react) components and **`useIntastellar`** — [Intastellar Accounts — React SDK and plain JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript).
 
 ## Related
 

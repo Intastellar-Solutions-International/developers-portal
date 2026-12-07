@@ -17,19 +17,21 @@ related:
 
 # Quickstart
 
-**Time:** about 5 minutes.  
+**Time:** about 2 minutes.  
 **You will:** paste two blocks into `<head>`, reload once, and confirm the banner, blocking, and (if you use Google tags) Consent Mode line up.
 
 No prior CMP experience required. If anything fails, use [Debugging](/docs/cookie-banner/debugging).
 
 ## Prerequisites
 
-- Permission to edit the site’s HTML `<head>` (or root layout: WordPress theme, Shopify `theme.liquid`, Next.js layout, etc.).
+- Permission to edit the site’s HTML `<head>` (or root layout: WordPress theme, Next.js layout, etc.). On Shopify, use the [official app](/docs/cookie-banner/shopify) instead.
 - A **live privacy policy URL** over **HTTPS** (200 OK, not a placeholder). If this URL is wrong, the banner often **does not show**—that is intentional.
 
 ## Step 1 — Paste at the top of `<head>`
 
 Insert **immediately after** `<head>` (before stylesheets, GA, GTM container snippet, pixels, or other third-party scripts):
+
+<CodeGroup labels={["HTML", "Next.js", "Remix / React Router", "GTM"]}>
 
 ```html
 <script>
@@ -41,8 +43,59 @@ Insert **immediately after** `<head>` (before stylesheets, GA, GTM container sni
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
+
+```tsx
+// app/layout.tsx (Next.js App Router)
+const intaConfig = {
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: { rootDomain: "YOURDOMAIN.com", company: "Your company name" },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `window.INTA = ${JSON.stringify(intaConfig)};` }} />
+        <script src="https://cdn.intastellar.eu/uc.js" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+```tsx
+// app/root.tsx (Remix / React Router) — inside Layout, before <Meta /> and <Links />
+const intaBoot = `window.INTA = ${JSON.stringify({
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: { rootDomain: "YOURDOMAIN.com", company: "Your company name" },
+})};`;
+
+<head>
+  <script dangerouslySetInnerHTML={{ __html: intaBoot }} />
+  <script src="https://cdn.intastellar.eu/uc.js" />
+  <Meta />
+  <Links />
+</head>
+```
+
+```html
+<!-- Google Tag Manager: Custom HTML tag, trigger "Consent Initialization – All pages" -->
+<script>
+  window.INTA = {
+    policy_link: "https://YOURDOMAIN.com/privacy-policy",
+    settings: {
+      rootDomain: "YOURDOMAIN.com",
+      company: "Your company name",
+    },
+  };
+</script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
+```
+
+</CodeGroup>
 
 | Field | What to put |
 | --- | --- |
@@ -70,25 +123,12 @@ If you use **GA4 or Google Ads** and want the CMP to coordinate **Google Consent
     },
   };
 </script>
-<script src="https://consents.cdn.intastellarsolutions.com/uc.js"></script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
 ```
 
 Skip `gtagId` until Google tags exist. Full config reference: [`window.INTA` (JSON Schema)](/docs/cookie-banner/javascript/inta-schema).
 
-## Step 3 — Verify (2 minutes)
-
-Use a **private/incognito** window so no old consent cookie interferes.
-
-| Check | What you should see |
-| --- | --- |
-| **Banner** | Consent UI appears (banner or overlay, per product settings). |
-| **Network** | `uc.js` loads **early** from `consents.cdn.intastellarsolutions.com`. |
-| **Before accept** | Non-essential tags (GA4, Meta, etc.) should **not** behave as **fully consented**—exact network pattern depends on how you wired GTM/`gtag` ([How it works](/docs/cookie-banner/how-it-works)). |
-| **After accept** | Tags you tied to consent may fire or switch to normal / consent-aware modes (e.g. Google Consent Mode). |
-
-**Reject** (or minimal consent), reload once: the choice should **persist**. If it resets every load, see [Debugging](/docs/cookie-banner/debugging) (duplicate snippet / wrong `rootDomain`).
-
-## Step 4 — Next wiring (production)
+## Step 3 — Next wiring (production)
 
 | If you use… | Do this next |
 | --- | --- |
@@ -101,5 +141,18 @@ Use a **private/incognito** window so no old consent cookie interferes.
 ## Production readiness (read once)
 
 The CMP **enforces consent mechanics** (UI + documented integration behaviour) when you follow load order and tag patterns. **You** remain responsible for: privacy copy, vendor disclosure, legal basis, and every tag’s trigger configuration. We do not claim automatic “full GDPR compliance”—we document **predictable** behaviour so you can audit in DevTools and GTM Preview.
+
+## Verify it works
+
+Use a **private/incognito** window so no old consent cookie interferes.
+
+| Check | What you should see |
+| --- | --- |
+| **Banner** | Consent UI appears (banner or overlay, per product settings). |
+| **Network** | `uc.js` loads **early** from `cdn.intastellar.eu`. |
+| **Before accept** | Non-essential tags (GA4, Meta, etc.) should **not** behave as **fully consented**—exact network pattern depends on how you wired GTM/`gtag` ([How it works](/docs/cookie-banner/how-it-works)). |
+| **After accept** | Tags you tied to consent may fire or switch to normal / consent-aware modes (e.g. Google Consent Mode). |
+
+**Reject** (or minimal consent), reload once: the choice should **persist**. If it resets every load, see [Debugging](/docs/cookie-banner/debugging) (duplicate snippet / wrong `rootDomain`).
 
 [← Documentation home](/docs/cookie-banner)

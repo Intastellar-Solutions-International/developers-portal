@@ -54,6 +54,12 @@ function parseRepo(repo: string): { owner: string; name: string } | null {
   return { owner, name };
 }
 
+/**
+ * Upstream calls must never hang a navigation: abort slow GitHub / npm responses and let the
+ * page render its error state instead.
+ */
+const FETCH_TIMEOUT_MS = 5000;
+
 function githubHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
@@ -86,7 +92,10 @@ export async function fetchGithubChangelog(
   const headers = githubHeaders();
 
   try {
-    const relRes = await fetch(`${base}/releases?per_page=50`, { headers });
+    const relRes = await fetch(`${base}/releases?per_page=50`, {
+      headers,
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
     if (relRes.ok) {
       const data = (await relRes.json()) as Array<{
         tag_name: string;
@@ -118,7 +127,10 @@ export async function fetchGithubChangelog(
 
   if (entries.length === 0) {
     try {
-      const tagRes = await fetch(`${base}/tags?per_page=50`, { headers });
+      const tagRes = await fetch(`${base}/tags?per_page=50`, {
+        headers,
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
       if (tagRes.ok) {
         const tags = (await tagRes.json()) as Array<{ name: string }>;
         for (const t of tags) {
@@ -180,6 +192,7 @@ export async function fetchNpmPackageVersions(
   try {
     const res = await fetch(url, {
       headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (!res.ok) {
       return {
@@ -216,4 +229,140 @@ export async function fetchNpmPackageVersions(
       error: "Failed to reach registry.npmjs.org.",
     };
   }
+}
+
+const DEFAULT_CONSENTS_REPO = "felixaschultz/intastellar-consents-banner";
+const DEFAULT_SIGNIN_REPO = "Intastellar-Solutions-International/intastellar-signin";
+const DEFAULT_SIGNIN_NPM_PACKAGE = "@intastellar/signin-sdk-react";
+
+export type RenderedChangelogEntry = ChangelogEntry & { renderedBody: string };
+export type RenderedGithubChangelog = Omit<GithubChangelogResult, "entries"> & {
+  entries: RenderedChangelogEntry[];
+};
+
+export type ChangelogData = {
+  consents: RenderedGithubChangelog;
+  signinGithub: RenderedGithubChangelog;
+  analytics: RenderedGithubChangelog;
+  /** Intastellar Analytics ships in the Intastellar Consents repo unless a separate repo is configured. */
+  analyticsInConsentsRepo: boolean;
+  signinNpm: NpmChangelogResult;
+};
+
+async function renderEntries(result: GithubChangelogResult): Promise<RenderedGithubChangelog> {
+  return {
+    ...result,
+    entries: await Promise.all(
+      result.entries.map(async (e) => ({
+        ...e,
+        renderedBody: e.body ? await markdownToHtml(e.body) : "",
+      })),
+    ),
+  };
+}
+
+/**
+ * Intastellar Analytics ships in the Intastellar Consents repo. A release counts as an Analytics
+ * release when its name contains "Intastellar Analytics" or its tag starts with `analytics-`
+ * (e.g. `analytics-v1.0.0`).
+ */
+export function isAnalyticsRelease(e: { title: string; tag: string }): boolean {
+  return /intastellar analytics/i.test(e.title) || /^analytics-/i.test(e.tag);
+}
+
+async function fetchChangelogData(): Promise<ChangelogData> {
+  const consentsRepo = (process.env.CHANGELOG_GITHUB_REPO ?? DEFAULT_CONSENTS_REPO).trim();
+  const signinRepo = (process.env.SIGNIN_CHANGELOG_GITHUB_REPO ?? DEFAULT_SIGNIN_REPO).trim();
+  const signinNpmPackage = (process.env.SIGNIN_NPM_PACKAGE ?? DEFAULT_SIGNIN_NPM_PACKAGE).trim();
+  const analyticsRepo = (process.env.ANALYTICS_CHANGELOG_GITHUB_REPO ?? "").trim();
+
+  const [consentsRaw, signinGithubRaw, analyticsRaw, signinNpm] = await Promise.all([
+    fetchGithubChangelog(consentsRepo),
+    fetchGithubChangelog(signinRepo),
+    analyticsRepo && analyticsRepo !== consentsRepo
+      ? fetchGithubChangelog(analyticsRepo)
+      : Promise.resolve<GithubChangelogResult>({ entries: [], repo: "", error: null }),
+    fetchNpmPackageVersions(signinNpmPackage),
+  ]);
+
+  const [consents, signinGithub, analytics] = await Promise.all([
+    renderEntries(consentsRaw),
+    renderEntries(signinGithubRaw),
+    analyticsRepo && analyticsRepo !== consentsRepo ? renderEntries(analyticsRaw) : null,
+  ]);
+
+  return {
+    consents,
+    signinGithub,
+    analytics: analytics ?? { ...consents, entries: consents.entries.filter(isAnalyticsRelease) },
+    analyticsInConsentsRepo: !analytics,
+    signinNpm,
+  };
+}
+
+/** Fresh for 10 minutes; also keeps unauthenticated GitHub calls well under the hourly rate limit. */
+const CHANGELOG_TTL_MS = 10 * 60 * 1000;
+let cached: { data: ChangelogData; at: number } | null = null;
+let inflight: Promise<ChangelogData> | null = null;
+
+function hasUpstreamError(d: ChangelogData): boolean {
+  return Boolean(d.consents.error || d.signinGithub.error || d.analytics.error || d.signinNpm.error);
+}
+
+/**
+ * Changelog for all products, cached per server instance. Concurrent requests share one upstream
+ * fetch, and a failed refresh keeps serving the last good copy instead of an error page.
+ */
+export async function getChangelogData(): Promise<ChangelogData> {
+  if (cached && Date.now() - cached.at < CHANGELOG_TTL_MS) return cached.data;
+  inflight ??= fetchChangelogData().finally(() => {
+    inflight = null;
+  });
+  const fresh = await inflight;
+  if (!hasUpstreamError(fresh)) {
+    cached = { data: fresh, at: Date.now() };
+    return fresh;
+  }
+  return cached?.data ?? fresh;
+}
+
+export type ChangelogProduct = "consents" | "analytics" | "accounts";
+
+export type LatestChangelogEntry = {
+  product: ChangelogProduct;
+  title: string;
+  date: string;
+};
+
+/** Newest dated entries across all products, for the home page strip. */
+export async function getLatestChangelogEntries(limit = 3): Promise<LatestChangelogEntry[]> {
+  const d = await getChangelogData();
+  const fromGithub = (product: ChangelogProduct, r: RenderedGithubChangelog) =>
+    r.entries.flatMap((e) => (e.date ? [{ product, title: e.title || e.tag, date: e.date }] : []));
+  const accounts = fromGithub("accounts", d.signinGithub);
+  /** npm patch releases are frequent; only use them when the repo has no dated releases. */
+  const accountsNpm = accounts.length
+    ? []
+    : d.signinNpm.entries.flatMap((e) =>
+        e.date
+          ? [{ product: "accounts" as const, title: `${d.signinNpm.packageName} ${e.version}`, date: e.date }]
+          : [],
+      );
+  const consentsRepoEntries = d.consents.entries.flatMap((e) =>
+    e.date
+      ? [{
+          // Shared repo: tag Analytics releases as Analytics instead of listing them twice.
+          product: (d.analyticsInConsentsRepo && isAnalyticsRelease(e) ? "analytics" : "consents") as ChangelogProduct,
+          title: e.title || e.tag,
+          date: e.date,
+        }]
+      : [],
+  );
+  const all: LatestChangelogEntry[] = [
+    ...consentsRepoEntries,
+    ...(d.analyticsInConsentsRepo ? [] : fromGithub("analytics", d.analytics)),
+    ...accounts,
+    ...accountsNpm,
+  ];
+  return all.sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);
 }

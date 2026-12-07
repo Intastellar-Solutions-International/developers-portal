@@ -1,4 +1,5 @@
 import { formatDateMedium } from "~/lib/format-datetime";
+import { useI18n } from "~/providers/i18n-provider";
 
 export function DocMeta({
   lastUpdated,
@@ -7,6 +8,7 @@ export function DocMeta({
   lastUpdated: string;
   lastUpdatedSource: "frontmatter" | "file";
 }) {
+  const { t } = useI18n();
   const formatted = formatDateMedium(lastUpdated);
 
   const hint =
@@ -16,11 +18,14 @@ export function DocMeta({
 
   return (
     <p
-      className="mt-10 border-t border-zinc-200 pt-6 text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400"
+      className="not-prose mt-8 flex items-center gap-2 text-sm text-fg-subtle"
       title={hint}
     >
-      Last updated{" "}
-      <time dateTime={lastUpdated}>{formatted}</time>
+      <span className="size-1.5 rounded-full bg-brand" aria-hidden />
+      {t("docs.lastUpdated")}{" "}
+      <time dateTime={lastUpdated} className="font-medium text-fg-muted">
+        {formatted}
+      </time>
     </p>
   );
 }

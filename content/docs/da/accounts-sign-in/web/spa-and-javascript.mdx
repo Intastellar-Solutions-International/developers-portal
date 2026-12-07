@@ -1,35 +1,33 @@
 ---
-title: SPA’er og JavaScript-klienter
-sidebar_label: SPA’er & JavaScript
-description: Brug PKCE uden client secret, beskytt tokens i browseren og undgå almindelige SPA-faldgruber med Intastellar Accounts.
+title: SPA'er og JavaScript-klienter
+sidebar_label: SPA'er og JavaScript
+description: Tilføj "Log ind med Intastellar" sikkert til en single-page-app – SDK'ets popup-flow, tokens uden for rækkevidde og verificering på serveren.
 order: 50
+lastUpdated: "2026-12-06"
 ---
 
-Single-page applications kan ikke gemme et **client secret** sikkert. Brug authorization code-flow kun med **PKCE**, **eller** det officielle **`@intastellar/signin-sdk-react`**-pakke hvis du målretter React og Intastellar understøtter det for din klient — SDK’et bruger et **popup** og token-verifikation i stedet for at du selv bygger authorize-URL og token-`POST`.
+# SPA'er og JavaScript-klienter
 
-For React- og vanilla JS-mønstre (kun **pladsholder**-eksempler), se [Intastellar Sign-In — React SDK og plain JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript).
+Single-page-apps kan ikke holde på hemmeligheder, og det behøver de heller ikke: pakken [`@intastellar/signin-sdk-react`](https://www.npmjs.com/package/@intastellar/signin-sdk-react) (eller det tilsvarende i [ren JavaScript](/docs/accounts-sign-in/web/plain-html-css-js)) åbner Intastellars login i en **popup** og returnerer et token til din side.
 
-## Flow-resumé (manuel code + PKCE)
+Klar-til-brug eksempler med React og vanilla JavaScript finder du i [Intastellar Accounts — React SDK og plain JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript).
 
-1. Generér `code_verifier` (høj-entropi tilfældig streng) og udled `code_challenge` (S256).
-2. Gem `code_verifier` hvor du kan læse den ved callback — f.eks. `sessionStorage` for fanen, eller krypteret cookie via lille BFF.
-3. Redirect til `AUTHORIZATION_ENDPOINT` med `code_challenge` / `code_challenge_method=S256`.
-4. Ved callback send `code` + `code_verifier` til dit **backend** (anbefalet) eller til token-endpoint hvis produktet tillader offentlige klienter uden secret (bekræft i konsollen).
+## Verificér i din backend
 
-## Foretræk backend-for-frontend (BFF)
+Hvis din SPA taler med dit eget API, så send tokenet dertil, og verificér det, før du opretter en session:
 
-Selv i en SPA er **token-udveksling** og **refresh** sikrere på en same-origin API:
+- Dit API kalder `GET https://apis.intastellaraccounts.com/verify` med tokenet ([API-reference](/docs/api/accounts)).
+- Browseren modtager så kun en **uigennemsigtig sessionscookie** (HttpOnly, Secure) fra dit API.
+- Tokens behøver aldrig ligge i `localStorage`.
 
-- Browseren får kun et **opakt session-cookie** fra din API.
-- Refresh-tokens rører aldrig `localStorage`.
-- CORS og CSRF kan styres på dit domæne.
+Håndterer du tokenet helt i browseren, så hold det i hukommelsen, undgå `localStorage`, og betragt XSS som en fuld kompromittering af sessionen.
 
-Hvis du absolut skal håndtere tokens i browseren, minimer levetid, undgå refresh tokens i `localStorage`, og planlæg XSS som fuld kompromittering af sessionen.
+## Popups og iframes
 
-## CORS og iframes
-
-Indlejr ikke Intastellar login-UI i skjult iframe medmindre produktet udtrykkeligt understøtter stille eller indlejrede flows. Foretræk fuldside-redirect til login og logout.
+- Indlejr ikke Intastellars login i en iframe; SDK'et åbner det i en popup.
+- Kald `signin()` direkte fra en klik-handler, så browsere ikke blokerer popuppen.
+- Tjek `event.origin` ved hver `postMessage`, før du stoler på dataene.
 
 ## Næste
 
-[Serverside (fortrolige klienter)](/docs/accounts-sign-in/web/backend-exchange) hvis du også har et traditionelt backend.
+[Accounts til partnersites](/docs/accounts-sign-in/web/partner-sites) – verificering af token og tilladte værter fra start til slut.

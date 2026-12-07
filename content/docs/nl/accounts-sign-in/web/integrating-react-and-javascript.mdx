@@ -1,18 +1,18 @@
 ---
-title: Intastellar Sign-In — React-SDK en plat JavaScript
+title: Intastellar Accounts — React-SDK en plat JavaScript
 sidebar_label: React en plat JS
-description: "Integreer Intastellar Sign-In met @intastellar/signin-sdk-react of vanilla HTML/JS — patronen, placeholders en links naar officiële referenties."
+description: "Integreer Intastellar Accounts met @intastellar/signin-sdk-react of vanilla HTML/JS — patronen, placeholders en links naar officiële referenties."
 order: 12
 ---
 
-Deze gids beschrijft **hoe u** Intastellar Sign-In in de browser integreert. Er worden **illustratieve** waarden gebruikt (`your-client-id`, `https://app.example.com`, voorbeeldendpoints). **Beschouw** geen pad, cookienaam of omgevingsvariabele hier als kopie van een specifieke productie-implementatie.
+# Intastellar Accounts — React-SDK en plat JavaScript
+
+Deze gids beschrijft **hoe u** Intastellar Accounts in de browser integreert. Er worden **illustratieve** waarden gebruikt (`your-client-id`, `https://app.example.com`, voorbeeldendpoints). **Beschouw** geen pad, cookienaam of omgevingsvariabele hier als kopie van een specifieke productie-implementatie.
 
 Officiële pakketdetails:
 
 - **React:** [`@intastellar/signin-sdk-react` op npm](https://www.npmjs.com/package/@intastellar/signin-sdk-react) — installatie, `IntastellarButton`, `useIntastellar` en configuratietabel.
-- **Platte HTML, CSS en JavaScript:** [Platte HTML, CSS en JavaScript](/docs/accounts-sign-in/web/plain-html-css-js) (gemigreerd van de oude developers-site [js-docs](https://developers.intastellarsolutions.com/identity/sign-in/web/docs/js-docs)-pagina).
-
-Documentatie voor Intastellar-producten (inclusief Consents en Accounts) staat op **inta.dev**. Als u nog links naar oudere developer-hostnames hebt, geef de voorkeur aan **HTTPS-redirects** naar de huidige docs-site en werk **toegestane login- / redirect-URI’s** op uw Intastellar-client bij zodat ze overeenkomen met de URL’s die u daadwerkelijk gebruikt.
+- **Platte HTML, CSS en JavaScript:** [Platte HTML, CSS en JavaScript](/docs/accounts-sign-in/web/plain-html-css-js).
 
 ## React (`@intastellar/signin-sdk-react`)
 
@@ -69,7 +69,7 @@ Configureer **`clientId`** (en optionele velden die uw integratie nodig heeft, z
 
 **Afmelden (globale API):** Intastellar biedt **`Intastellar.accounts.signout()`**, waarmee de cookie **`inta_account`** op uw origin wordt verwijderd. Gebruik in React-apps **`logout`** van **`useIntastellar`**; op vanilla-pagina’s met het globale accounts-API **`signout()`** aanroepen zodra het script geladen is.
 
-Aanmelding is meestal **popup-gebaseerd**: de SDK opent de Intastellar-UI, voltooit verificatie en roept uw callbacks aan. Dat pad is **niet** hetzelfde als handmatig de OAuth **authorization code**-redirect en token-`POST` bedraden; daarvoor zie [Authorization code flow](/docs/accounts-sign-in/web/authorization-code-flow).
+Aanmelding is meestal **popup-gebaseerd**: de SDK opent de Intastellar-UI, voltooit verificatie en roept uw callbacks aan.
 
 ## Platte HTML en JavaScript
 
@@ -92,6 +92,20 @@ De SDK kan **first-party**-cookies op de origin van uw site zetten om aanmeldsta
 ## Ingelogde functies op documentatiesites
 
 Een developer-documentatieproperty kan **extra tools** na aanmelding bieden (bijv. API-credentials beheren). Hoe die functies zijn geconfigureerd (database, secrets, sleutelopslag) is **omgevingsspecifiek** en hoort in **uw** interne runbooks, niet in deze generieke gids.
+
+## Controleren of het werkt
+
+Open uw app in een privévenster en controleer elke stap:
+
+| Stap | Verwacht resultaat |
+| --- | --- |
+| Pagina laden | De knop **Inloggen met Intastellar** verschijnt (of uw eigen knop die `signin()` aanroept). |
+| Klik | Er opent een pop-up op `www.intastellaraccounts.com` met de aanmelding van Intastellar. |
+| Inloggen | De pop-up sluit en `loginCallback` ontvangt het account; met de hook wordt `isSignedIn` `true`. |
+| Herladen | U blijft ingelogd: de SDK heeft zijn first-party cookie `inta_acc` op uw domein opgeslagen. |
+| Uitloggen | `logout()` wist de sessie en de knop verschijnt weer. |
+
+Sluit de pop-up zonder dat u bent ingelogd, controleer dan of uw origin voor de client is geregistreerd ([Login- en redirect-URI's](/docs/accounts-sign-in/web/redirect-uris)) en of pop-ups niet worden geblokkeerd. Meer oplossingen: [Uitloggen, fouten en probleemoplossing](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Volgende stappen
 

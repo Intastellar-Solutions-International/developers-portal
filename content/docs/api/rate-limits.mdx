@@ -1,0 +1,30 @@
+---
+title: Rate limits
+description: Request limits for Intastellar APIs and how to stay within them.
+order: 2
+lastUpdated: "2026-12-06"
+---
+
+# Rate limits
+
+{/* TODO(Felix): rate limits for the product APIs (requests per minute per key or per IP, burst limits, and the status code and headers returned when a limit is hit, such as `429` with `Retry-After`) are not defined in this repository. Please provide them. */}
+
+Published limits currently cover the [Status API](/docs/api/status), which is served through a CDN cache.
+
+## Status API caching
+
+The [Status API](/docs/api/status) is served through a CDN cache instead of a request quota:
+
+| Endpoint | Cache |
+| --- | --- |
+| `GET /api/status.json` | 60 s (`s-maxage=60, stale-while-revalidate=120`) |
+| `GET /api/status/uptime` | 60 s (`s-maxage=60, stale-while-revalidate=120`) |
+| `GET /api/status/uptime/badge` | 60 s (`s-maxage=60, stale-while-revalidate=120`) |
+| `GET /api/status/feed.xml` | 120 s (`s-maxage=120, stale-while-revalidate=300`) |
+
+Polling more often than the cache window returns the same data, so once a minute is plenty.
+
+## Good practice
+
+- Cache responses you reuse instead of requesting them per page view.
+- Back off exponentially when you receive `429` or `5xx` responses.

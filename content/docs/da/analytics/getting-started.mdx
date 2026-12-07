@@ -51,7 +51,13 @@ Når script-tagget er på siden, sendes disse hændelser uden yderligere konfigu
 
 Se [Automatisk sporede hændelser](/docs/analytics/v1/auto-tracked-events) for den komplette payload-reference for hver hændelse.
 
-## Verifikation af installationen
+## Samtykke og privatliv
+
+Embedet læser samtykkestatus fra Intastellar Consents-cookien automatisk — ingen ekstra kabling er nødvendig, når du allerede bruger Intastellar Consents. Ved minimalt samtykke indsamles kun anonyme sidevisningsdata. Ved fuldt samtykke (Statistik-kategori godkendt) inkluderes session-ID'er, UTM-parametre og konverteringsdata.
+
+Se [Samtykkeniveauer og privatliv](/docs/analytics/v1/consent-tiers) for den komplette oversigt.
+
+## Bekræft, at det virker
 
 Åbn **Live hændelsesfeed** i dit dashboard. Inden for få sekunder efter indlæsning af en sporet side bør du se en `pageview`-hændelse dukke op.
 
@@ -62,9 +68,3 @@ Hvis intet vises:
 3. Kontrollér, at ingen browserudvidelse, annoncebloker eller Content Security Policy-regel blokerer forespørgslen.
 
 Se [Fejlfinding](/docs/analytics/v1/troubleshooting) for en fuld diagnostisk tjekliste.
-
-## Samtykke og privatliv
-
-Embedet læser samtykkestatus fra Intastellar Consents-cookien automatisk — ingen ekstra kabling er nødvendig, når du allerede bruger Intastellar Consents. Ved minimalt samtykke indsamles kun anonyme sidevisningsdata. Ved fuldt samtykke (Statistik-kategori godkendt) inkluderes session-ID'er, UTM-parametre og konverteringsdata.
-
-Se [Samtykkeniveauer og privatliv](/docs/analytics/v1/consent-tiers) for den komplette oversigt.

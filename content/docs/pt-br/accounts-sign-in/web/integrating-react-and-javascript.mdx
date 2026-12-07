@@ -1,18 +1,18 @@
 ---
-title: Intastellar Sign-In — SDK React e JavaScript puro
+title: Intastellar Accounts — SDK React e JavaScript puro
 sidebar_label: React e JS puro
-description: "Integre Intastellar Sign-In com @intastellar/signin-sdk-react ou HTML/JS vanilla — padrões, placeholders e links para referências oficiais."
+description: "Integre Intastellar Accounts com @intastellar/signin-sdk-react ou HTML/JS vanilla — padrões, placeholders e links para referências oficiais."
 order: 12
 ---
 
-Este guia descreve **como integrar** o Intastellar Sign-In no navegador. Usa valores **ilustrativos** (`your-client-id`, `https://app.example.com`, endpoints de exemplo). **Não** trate caminho, nome de cookie ou variável de ambiente aqui como cópia de um deploy de produção específico.
+# Intastellar Accounts — SDK React e JavaScript puro
+
+Este guia descreve **como integrar** o Intastellar Accounts no navegador. Usa valores **ilustrativos** (`your-client-id`, `https://app.example.com`, endpoints de exemplo). **Não** trate caminho, nome de cookie ou variável de ambiente aqui como cópia de um deploy de produção específico.
 
 Detalhes autoritativos do pacote:
 
 - **React:** [`@intastellar/signin-sdk-react` no npm](https://www.npmjs.com/package/@intastellar/signin-sdk-react) — instalação, `IntastellarButton`, `useIntastellar` e tabela de configuração.
-- **HTML, CSS e JavaScript puros:** [HTML, CSS e JavaScript puros](/docs/accounts-sign-in/web/plain-html-css-js) (migrado da antiga página [js-docs](https://developers.intastellarsolutions.com/identity/sign-in/web/docs/js-docs) do site de desenvolvedores).
-
-A documentação dos produtos Intastellar (incluindo Consents e Accounts) é publicada em **inta.dev**. Se ainda houver links para hostnames antigos de desenvolvedores, prefira **redirecionamentos HTTPS** para o site de documentação atual e atualize **URIs de login / redirecionamento** permitidas no cliente Intastellar para coincidir com as URLs que você realmente usa.
+- **HTML, CSS e JavaScript puros:** [HTML, CSS e JavaScript puros](/docs/accounts-sign-in/web/plain-html-css-js).
 
 ## React (`@intastellar/signin-sdk-react`)
 
@@ -69,7 +69,7 @@ Configure **`clientId`** (e campos opcionais que sua integração exija, como no
 
 **Logout (API global):** a Intastellar expõe **`Intastellar.accounts.signout()`**, que remove o cookie **`inta_account`** na sua origem. Em apps React, use **`logout`** do **`useIntastellar`**; em páginas vanilla com o global de contas, chame **`signout()`** depois que o script estiver disponível.
 
-A entrada costuma ser **por popup**: o SDK abre a UI Intastellar, conclui a verificação e executa seus callbacks. Esse caminho **não** é o mesmo que montar manualmente o redirect OAuth **authorization code** e o `POST` de token; para isso, veja [Fluxo authorization code](/docs/accounts-sign-in/web/authorization-code-flow).
+A entrada costuma ser **por popup**: o SDK abre a UI Intastellar, conclui a verificação e executa seus callbacks.
 
 ## HTML e JavaScript puros
 
@@ -92,6 +92,20 @@ O SDK pode definir cookies **first-party** na origem do seu site para persistir 
 ## Recursos com sessão em sites de documentação
 
 Uma propriedade de documentação para desenvolvedores pode oferecer **ferramentas extras** após login (por exemplo, gerenciar credenciais de API). Como esses recursos são configurados (banco, segredos, armazenamento de chaves) é **específico do ambiente** e pertence aos **seus** runbooks internos, não a este guia genérico.
+
+## Verifique se funciona
+
+Abra o seu app em uma janela anônima e confira cada etapa:
+
+| Etapa | Resultado esperado |
+| --- | --- |
+| Carregar a página | O botão **Entrar com Intastellar** aparece (ou o seu próprio botão que chama `signin()`). |
+| Clique | Um pop-up abre em `www.intastellaraccounts.com` com o login da Intastellar. |
+| Login | O pop-up fecha e o `loginCallback` recebe a conta; com o hook, `isSignedIn` passa a ser `true`. |
+| Recarregar | Você continua logado: o SDK guardou o cookie próprio `inta_acc` no seu domínio. |
+| Logout | `logout()` apaga a sessão e o botão aparece de novo. |
+
+Se o pop-up fechar sem fazer login, confira se a sua origem está registrada para o cliente ([URIs de login e de redirecionamento](/docs/accounts-sign-in/web/redirect-uris)) e se os pop-ups não estão bloqueados. Mais soluções: [Logout, erros e solução de problemas](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Próximos passos
 

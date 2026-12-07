@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
+import { ChevronRightIcon } from "~/components/ui/icons";
 import type { BreadcrumbItem } from "~/lib/docs.server";
 
 export function DocsBreadcrumbs({
@@ -19,30 +20,28 @@ export function DocsBreadcrumbs({
   if (!hasItems && (toolbar == null || toolbar === false)) return null;
 
   return (
-    <div className="not-prose mb-6 flex flex-wrap items-start justify-between gap-3">
+    <div className="not-prose mb-8 flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0 flex-1">
         {hasItems ? (
           <nav
-            className={`text-sm text-zinc-600 dark:text-zinc-400 mb-0${className ? ` ${className}` : ""}`}
+            className={`text-[13px] text-fg-subtle mb-0${className ? ` ${className}` : ""}`}
             aria-label="Breadcrumb"
           >
-            <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
               {list.map((item, i) => {
                 const last = i === list.length - 1;
                 return (
                   <li
                     key={`${item.label}-${i}`}
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-1.5"
                   >
                     {i > 0 ? (
-                      <span className="text-zinc-400 dark:text-zinc-500" aria-hidden>
-                        /
-                      </span>
+                      <ChevronRightIcon className="size-3.5 text-fg-faint" />
                     ) : null}
                     {item.href && !last ? (
                       <Link
                         to={item.href}
-                        className="text-brand hover:text-brand-hover hover:underline"
+                        className="transition-colors hover:text-fg"
                       >
                         {item.label}
                       </Link>
@@ -50,7 +49,7 @@ export function DocsBreadcrumbs({
                       <span
                         className={
                           last
-                            ? "font-medium text-zinc-900 dark:text-zinc-100"
+                            ? "font-medium text-fg-soft"
                             : undefined
                         }
                         aria-current={last ? "page" : undefined}
@@ -65,7 +64,7 @@ export function DocsBreadcrumbs({
           </nav>
         ) : null}
       </div>
-      <div className="shrink-0 self-start pt-0.5">{toolbar}</div>
+      <div className="shrink-0">{toolbar}</div>
     </div>
   );
 }

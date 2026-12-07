@@ -51,7 +51,13 @@ Once the script tag is on the page, these events fire with no further configurat
 
 See [Auto-tracked events](/docs/analytics/v1/auto-tracked-events) for the complete payload reference for each event.
 
-## Verifying the installation
+## Consent and privacy
+
+The embed reads consent state from the Intastellar Consents cookie automatically — no extra wiring is needed when you already use Intastellar Consents. At minimal consent, only anonymous pageview data is collected. At full consent (Statistics category granted), session IDs, UTM parameters, and conversion data are included.
+
+See [Consent tiers & privacy](/docs/analytics/v1/consent-tiers) for the complete breakdown.
+
+## Verify it works
 
 Open the **Live event feed** in your dashboard. Within a few seconds of loading a tracked page you should see a `pageview` event appear.
 
@@ -62,9 +68,3 @@ If nothing appears:
 3. Check that no browser extension, ad blocker, or Content Security Policy rule is blocking the request.
 
 See [Troubleshooting](/docs/analytics/v1/troubleshooting) for a full diagnostic checklist.
-
-## Consent and privacy
-
-The embed reads consent state from the Intastellar Consents cookie automatically — no extra wiring is needed when you already use Intastellar Consents. At minimal consent, only anonymous pageview data is collected. At full consent (Statistics category granted), session IDs, UTM parameters, and conversion data are included.
-
-See [Consent tiers & privacy](/docs/analytics/v1/consent-tiers) for the complete breakdown.

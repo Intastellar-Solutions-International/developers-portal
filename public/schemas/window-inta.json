@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://inta.dev/schemas/window-inta.json",
   "title": "window.INTA",
-  "description": "Configuration for Intastellar Consents. Set this object on window before loading https://consents.cdn.intastellarsolutions.com/uc.js. Additional vendor-specific keys may exist; unknown properties are allowed.",
+  "description": "Configuration for Intastellar Consents. Set this object on window before loading https://cdn.intastellar.eu/uc.js. Additional vendor-specific keys may exist; unknown properties are allowed.",
   "type": "object",
   "properties": {
     "policy_link": {

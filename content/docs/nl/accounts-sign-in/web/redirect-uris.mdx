@@ -1,44 +1,30 @@
 ---
-title: Redirect-URI’s en callbacks
-sidebar_label: Redirect-URI’s
-description: Registreer exacte callback-URL’s voor Intastellar Accounts web-aanmelding en vermijd veelvoorkomende redirect-mismatch-fouten.
+title: Login- en redirect-URI's
+sidebar_label: Login-URI's
+description: Registreer de exacte login-URI's waarnaar Intastellar Accounts bezoekers mag terugsturen, en voorkom veelvoorkomende mismatchfouten.
 order: 30
+lastUpdated: "2026-12-06"
 ---
 
-Intastellar voltooit aanmeldings-terugkeerflows alleen naar **vooraf geregistreerde** URL’s (of URI’s die uw clientregistratie toestaat voor de **login-URI** die de React-SDK gebruikt). Een typfout, verkeerd schema of mismatch met een trailing slash veroorzaakt `redirect_uri_mismatch` of vergelijkbare fouten.
+# Login- en redirect-URI's
 
-Als u de **publieke hostnaam** van uw app wijzigt (bijv. na een domeinmigratie), werk dan uw Intastellar-client bij zodat toegestane **redirect- / login**-items overeenkomen met de **nieuwe** origin en paden. SDK’s leiden vaak een **login-URI** af van de huidige pagina (`hostname`, `port`, `pathname`) tenzij u die overschrijft — registreer de waarden die u daadwerwerkelijk stuurt.
+Intastellar rondt de aanmelding alleen af voor **vooraf geregistreerde** URI's. De SDK stuurt bij elke aanmelding een **login-URI** mee (de parameter `continue`). Stelt u `loginUri` niet in, dan leidt de SDK hem af van de huidige pagina: **hostnaam + poort + pad** (zonder `https://`). Registreer de waarden die u werkelijk verstuurt.
 
 ## Vuistregels
 
-1. **HTTPS in productie** — `http://localhost` is vaak toegestaan voor ontwikkeling; productie moet `https://` gebruiken.
-2. **Exacte match** — `https://app.example.com/callback` en `https://app.example.com/callback/` zijn verschillende paden; registreer degene die u in de authorize-request gebruikt.
-3. **Geen wildcards** in de meeste setups — registreer elk concreet callback-pad (of volg het gedocumenteerde patroon van uw console als padtemplates worden ondersteund).
-4. **Querystrings** — vermijd dynamische querystrings in de geregistreerde URI tenzij uw registratie dat expliciet toestaat; geef de voorkeur aan een vast pad en geef interne context door via `state`.
+1. **HTTPS in productie** — `localhost` is meestal prima tijdens ontwikkeling; productie hoort HTTPS te gebruiken.
+2. **Exacte overeenkomst** — `app.example.com/login` en `app.example.com/login/` zijn verschillend. Registreer de vorm die u gebruikt.
+3. **Leg hem vast** — stel `loginUri` in productie expliciet in, zodat hij niet verandert met de pagina waarop de knop staat.
 
 ## Meerdere omgevingen
 
-Registreer aparte redirect-URI’s (of aparte clients) voor:
+Registreer aparte login-URI's (of aparte client-ID's) voor:
 
-- Lokale ontwikkeling (`http://127.0.0.1:5173/auth/callback`, enz.)
+- Lokale ontwikkeling (bijvoorbeeld `localhost:5173`)
 - Staging
 - Productie
 
-Dit beperkt de impact als een secret lekt in een niet-productieclient.
+## Na een domeinwijziging
 
-## SPA-routers
+Verandert de openbare hostnaam van uw site (bijvoorbeeld na een migratie), werk dan de geregistreerde login-URI's bij — en het **inlogdomein** van uw [API-sleutel](/docs/accounts-sign-in/web/partner-sites) — naar de nieuwe host voordat u het verkeer omzet.
 
-Als u hash-routing gebruikt (`/#/callback`), controleer of uw identity provider dat patroon voor redirects toestaat; veel vereisen **padgebaseerde** URL’s (`/auth/callback`) voor de OAuth-callback.
-
-## Na redirect
-
-Op de callback-route:
-
-1. Lees `code` en `state` uit de querystring.
-2. Verifieer `state` tegen wat u bij het starten van de flow opsloeg.
-3. Wissel de code in bij het token endpoint (zie [Authorization code flow](/docs/accounts-sign-in/web/authorization-code-flow)).
-4. Redirect de gebruiker naar de uiteindelijke bestemming in de app (dashboard, return-URL in `state`, enz.).
-
-## Volgende
-
-[Sessies, cookies en tokens](/docs/accounts-sign-in/web/sessions-and-cookies) voor veilig vasthouden van de ingelogde gebruiker na een geslaagde callback.

@@ -15,23 +15,23 @@ export function meta({ matches, location }: Route.MetaArgs) {
 }
 
 const h2 =
-  "mt-10 text-base font-semibold text-zinc-900 dark:text-zinc-50 first:mt-0";
-const p = "mt-3 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300";
-const ul = "mt-3 list-inside list-disc space-y-2 text-sm text-zinc-700 marker:text-brand dark:text-zinc-300";
+  "mt-10 text-base font-semibold text-fg first:mt-0";
+const p = "mt-3 text-sm leading-relaxed text-fg-soft";
+const ul = "mt-3 list-inside list-disc space-y-2 text-sm text-fg-soft marker:text-accent";
 const a =
-  "text-brand underline-offset-2 hover:text-brand-hover hover:underline";
+  "text-accent underline-offset-2 hover:text-accent-hover hover:underline";
 
 export default function LegalPrivacy() {
   return (
     <article>
-      <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">
+      <h2 className="text-xl font-semibold text-fg">
         Privacy policy — inta.dev
       </h2>
-      <p className={`${p} text-zinc-600 dark:text-zinc-400`}>
-        <strong className="text-zinc-800 dark:text-zinc-200">Effective:</strong>{" "}
+      <p className={`${p} text-fg-muted `}>
+        <strong className="text-fg-soft">Effective:</strong>{" "}
         April 2026. This notice describes Intastellar Solutions’ processing of
         personal data in connection with the public developer site{" "}
-        <strong className="text-zinc-800 dark:text-zinc-200">inta.dev</strong>.
+        <strong className="text-fg-soft">inta.dev</strong>.
         It should be read together with our{" "}
         <a
           href={CORPORATE_LEGAL.privacyPolicy}
@@ -55,7 +55,7 @@ export default function LegalPrivacy() {
 
       <h3 className={h2}>Who is responsible?</h3>
       <p className={p}>
-        <strong className="text-zinc-800 dark:text-zinc-200">
+        <strong className="text-fg-soft">
           Intastellar Solutions, International
         </strong>{" "}
         is the controller for personal data processed when you use inta.dev as
@@ -77,11 +77,11 @@ export default function LegalPrivacy() {
       <h3 className={h2}>Intastellar Consents and Google Tag Manager</h3>
       <p className={p}>
         This site uses{" "}
-        <strong className="text-zinc-800 dark:text-zinc-200">
+        <strong className="text-fg-soft">
           Intastellar Consents
         </strong>{" "}
         to collect and store cookie / similar technology preferences. Consents is{" "}
-        <strong className="text-zinc-800 dark:text-zinc-200">
+        <strong className="text-fg-soft">
           loaded and configured through Google Tag Manager (GTM)
         </strong>
         : the banner and consent logic run as part of our tag setup so that
@@ -91,9 +91,9 @@ export default function LegalPrivacy() {
       </p>
       <p className={p}>
         We also use{" "}
-        <strong className="text-zinc-800 dark:text-zinc-200">GTM</strong> to deploy
+        <strong className="text-fg-soft">GTM</strong> to deploy
         and manage tags, including connection to{" "}
-        <strong className="text-zinc-800 dark:text-zinc-200">
+        <strong className="text-fg-soft">
           Google Analytics 4
         </strong>{" "}
         for aggregated usage statistics. Details depend on your consent settings
@@ -103,13 +103,13 @@ export default function LegalPrivacy() {
       <h3 className={h2}>Categories of data</h3>
       <ul className={ul}>
         <li>
-          <strong className="text-zinc-800 dark:text-zinc-200">Usage data:</strong>{" "}
+          <strong className="text-fg-soft">Usage data:</strong>{" "}
           pages viewed, approximate location derived from IP (if collected by
           analytics tools), device/browser metadata, and events sent to analytics
           when permitted.
         </li>
         <li>
-          <strong className="text-zinc-800 dark:text-zinc-200">
+          <strong className="text-fg-soft">
             Account data (if you sign in):
           </strong>{" "}
           identifiers and profile details provided by Intastellar Accounts (for
@@ -117,7 +117,7 @@ export default function LegalPrivacy() {
           pages.
         </li>
         <li>
-          <strong className="text-zinc-800 dark:text-zinc-200">Technical logs:</strong>{" "}
+          <strong className="text-fg-soft">Technical logs:</strong>{" "}
           standard server or edge logs for security and reliability (for example IP
           address, timestamps, URLs) as processed by our hosting provider.
         </li>

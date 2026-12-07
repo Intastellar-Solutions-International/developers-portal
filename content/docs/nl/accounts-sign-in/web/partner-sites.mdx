@@ -1,0 +1,87 @@
+---
+title: Accounts voor partnersites
+description: Voeg ‘Inloggen met Intastellar’ toe aan een partnersite — maak een API-sleutel, registreer uw host en redirect-URI's, voeg de knop toe en controleer het token voordat u gebruikersgegevens vrijgeeft.
+sidebar_label: Partnersites
+order: 5
+lastUpdated: "2026-12-06"
+related:
+  - title: Login- en redirect-URI's
+    href: /docs/accounts-sign-in/web/redirect-uris
+  - title: Intastellar Accounts — React-SDK en plat JavaScript
+    href: /docs/accounts-sign-in/web/integrating-react-and-javascript
+  - title: API-referentie — Intastellar Accounts
+    href: /docs/api/accounts
+---
+
+# Accounts voor partnersites
+
+Deze gids is voor partners die bezoekers op **hun eigen site** willen laten inloggen met een Intastellar-account. U richt vier dingen in:
+
+1. Een **API-sleutel** — dat is uw **client-ID** — met het **inlogdomein** van uw site.
+2. Uw **redirect- / login-URI's**.
+3. De knop **Inloggen met Intastellar**.
+4. **Tokencontrole** op uw server voordat u gebruikersgegevens toont of opslaat.
+
+## 1. Een API-sleutel maken en uw inlogdomein instellen
+
+1. Log in op het [ontwikkelaarsportaal](/account/login) en open [API-sleutels](/account/api-keys).
+2. Maak een sleutel met een **label** dat de site noemt (bijvoorbeeld `shop.example.com production`).
+3. Stel het **inlogdomein** in op de hostnaam die de knop toont, bijvoorbeeld `shop.example.com` (zonder `https://`, zonder pad).
+4. Voeg eventueel een **HTTPS-logo-URL** toe. Het logo verschijnt in het inlogvenster van Intastellar.
+
+**Uw API-sleutel is uw client-ID.** U geeft hem als `clientId` mee aan de inlogknop, dus hij is zichtbaar in de code van uw pagina — dat is de bedoeling. Intastellar gebruikt hem om elk inlogverzoek te controleren en om uw logo in het inlogvenster te tonen, als u er een hebt ingesteld. Wordt een sleutel misbruikt, trek hem dan in en maak een nieuwe.
+
+## 2. Uw redirect- en login-URI's registreren
+
+Intastellar stuurt bezoekers alleen terug naar **vooraf geregistreerde** URL's. Registreer de exacte URL's voor elke omgeving (lokaal, staging, productie) — schema, host en pad moeten overeenkomen. Details en veelgemaakte fouten: [Login- en redirect-URI's](/docs/accounts-sign-in/web/redirect-uris).
+
+## 3. De knop ‘Inloggen met Intastellar’ toevoegen
+
+Met React gebruikt u de SDK-component:
+
+```jsx
+import { IntastellarButton } from "@intastellar/signin-sdk-react";
+
+export function SignIn() {
+  return (
+    <IntastellarButton
+      clientId="inta_live_…" // your API key
+      loginCallback={async (account) => {
+        // Send the token to your server for verification (step 4) before trusting it.
+      }}
+    />
+  );
+}
+```
+
+Zonder React volgt u [Platte HTML, CSS en JavaScript](/docs/accounts-sign-in/web/plain-html-css-js): open de gehoste aanmelding in een pop-up, wacht via `postMessage` op het token en bevestig de ontvangst.
+
+Als de bezoeker inlogt, ontvangt uw pagina een **token**. Beschouw het als onbetrouwbaar totdat uw server het heeft gecontroleerd.
+
+## 4. Het token controleren voordat u gebruikersgegevens vrijgeeft
+
+Stuur het token naar **uw backend** en controleer het daar bij Intastellar Accounts voordat u een sessie aanmaakt, profielgegevens toont of iets opslaat:
+
+```http
+GET https://apis.intastellaraccounts.com/verify
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+Ga alleen verder als de controle slaagt. Maak daarna **uw eigen** sessie aan (bijvoorbeeld een HttpOnly-cookie) — zie [Sessies, cookies en tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
+
+Controleer bovendien bij elk verzoek:
+
+- Dat de `event.origin` van de `postMessage` overeenkomt met de Intastellar-origins die u verwacht.
+- Dat het token na uitloggen niet opnieuw wordt gebruikt.
+
+## Controleren of het werkt
+
+| Controle | Verwacht resultaat |
+| --- | --- |
+| Knop | Verschijnt op uw inlogdomein; een klik opent de Intastellar-pop-up. |
+| Branding | De pop-up toont uw logo, als u er een op de sleutel hebt ingesteld. |
+| Verkeerde sleutel | Met een ingetrokken of verkeerd getypte sleutel wordt het inloggen niet afgerond. |
+| Callback | Na het inloggen ontvangt uw pagina een token en stuurt het naar uw server. |
+| Controle | De aanroep van `/verify` door uw server slaagt, en pas dan is de gebruiker ingelogd. |
+| Ongeldig token | Een gewijzigd token naar uw server sturen levert **geen** sessie op. |

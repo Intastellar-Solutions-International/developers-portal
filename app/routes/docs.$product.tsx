@@ -56,14 +56,14 @@ export default function DocsProductLayout() {
         ];
 
   return (
-    <div className="flex flex-col gap-8 lg:flex-row lg:gap-10">
+    <div className="flex flex-col gap-8 lg:flex-row lg:gap-8 xl:gap-10">
       <DocsSidebar
         product={product}
         productRootHref={productRootHref}
         sections={sidebar}
         extraSections={extraSections}
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-10 xl:flex-row xl:gap-12">
+      <div className="flex min-w-0 flex-1 flex-col gap-10 lg:flex-row lg:gap-8 xl:gap-12">
         <div className="flex min-w-0 flex-1 flex-col">
           <DocsMobileNav
             product={product}

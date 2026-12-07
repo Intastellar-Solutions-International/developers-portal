@@ -1,18 +1,18 @@
 ---
-title: Intastellar Sign-In — React-SDK und Plain JavaScript
+title: Intastellar Accounts — React-SDK und Plain JavaScript
 sidebar_label: React & Plain JS
-description: "Intastellar Sign-In mit @intastellar/signin-sdk-react oder Vanilla HTML/JS integrieren — Muster, Platzhalter und Links zu offiziellen Referenzen."
+description: "Intastellar Accounts mit @intastellar/signin-sdk-react oder Vanilla HTML/JS integrieren — Muster, Platzhalter und Links zu offiziellen Referenzen."
 order: 12
 ---
 
-Dieser Leitfaden beschreibt **wie Sie** Intastellar Sign-In im Browser integrieren. Er nutzt **illustrative** Werte (`your-client-id`, `https://app.example.com`, Beispiel-Endpunkte). **Keinen** Pfad, Cookie-Namen oder Umgebungsvariablen hier als Abbild eines konkreten Produktiv-Deployments verstehen.
+# Intastellar Accounts — React-SDK und Plain JavaScript
+
+Dieser Leitfaden beschreibt **wie Sie** Intastellar Accounts im Browser integrieren. Er nutzt **illustrative** Werte (`your-client-id`, `https://app.example.com`, Beispiel-Endpunkte). **Keinen** Pfad, Cookie-Namen oder Umgebungsvariablen hier als Abbild eines konkreten Produktiv-Deployments verstehen.
 
 Maßgebliche Paketdetails:
 
 - **React:** [`@intastellar/signin-sdk-react` auf npm](https://www.npmjs.com/package/@intastellar/signin-sdk-react) — Installation, `IntastellarButton`, `useIntastellar` und Konfigurationstabelle.
-- **Plain HTML, CSS und JavaScript:** [Plain HTML, CSS und JavaScript](/docs/accounts-sign-in/web/plain-html-css-js) (übernommen von der früheren Developers-Site [js-docs](https://developers.intastellarsolutions.com/identity/sign-in/web/docs/js-docs)).
-
-Dokumentation zu Intastellar-Produkten (inkl. Consents und Accounts) erscheint auf **inta.dev**. Verweisen ältere Links noch auf frühere Developer-Hostnamen, **HTTPS-Weiterleitungen** zur aktuellen Docs-Site bevorzugen und **erlaubte Login- / Redirect-URIs** Ihres Intastellar-Clients an die tatsächlich genutzten URLs anpassen.
+- **Plain HTML, CSS und JavaScript:** [Plain HTML, CSS und JavaScript](/docs/accounts-sign-in/web/plain-html-css-js).
 
 ## React (`@intastellar/signin-sdk-react`)
 
@@ -69,7 +69,7 @@ function Example() {
 
 **Abmeldung (globale API):** Intastellar stellt **`Intastellar.accounts.signout()`** bereit; damit wird das **`inta_account`**-Cookie auf Ihrer Origin entfernt. In React-Apps **`logout`** aus **`useIntastellar`** nutzen; auf Vanilla-Seiten mit globalem Accounts-API nach dem Laden des Skripts **`signout()`** aufrufen.
 
-Anmeldung läuft typischerweise **per Popup**: Das SDK öffnet Intastellars UI, verifiziert anschließend und führt Ihre Callbacks aus. Das ist **nicht** dasselbe wie manuell gebauter OAuth-**Authorization-Code**-Redirect und Token-`POST`; dafür siehe [Authorization-Code-Flow](/docs/accounts-sign-in/web/authorization-code-flow).
+Anmeldung läuft typischerweise **per Popup**: Das SDK öffnet Intastellars UI, verifiziert anschließend und führt Ihre Callbacks aus.
 
 ## Plain HTML und JavaScript
 
@@ -92,6 +92,20 @@ Das SDK kann **First-Party**-Cookies auf dem Origin Ihrer Site setzen, um den An
 ## Angemeldete Funktionen auf Dokumentations-Sites
 
 Eine Developer-Docs-Property kann nach Anmeldung **zusätzliche Tools** anbieten (z. B. API-Zugangsdaten verwalten). Wie diese konfiguriert sind (Datenbank, Geheimnisse, Schlüsselaufbewahrung), ist **umgebungsspezifisch** und gehört in **Ihre** internen Runbooks, nicht in diesen generischen Leitfaden.
+
+## Prüfen, ob es funktioniert
+
+Öffnen Sie Ihre App in einem privaten Fenster und prüfen Sie jeden Schritt:
+
+| Schritt | Erwartetes Ergebnis |
+| --- | --- |
+| Seite laden | Der Button **Mit Intastellar anmelden** erscheint (oder Ihr eigener Button, der `signin()` aufruft). |
+| Klick | Ein Popup öffnet sich auf `www.intastellaraccounts.com` mit der Intastellar-Anmeldung. |
+| Anmelden | Das Popup schließt sich und `loginCallback` erhält das Konto; mit dem Hook wird `isSignedIn` zu `true`. |
+| Neu laden | Sie bleiben angemeldet: Das SDK hat sein First-Party-Cookie `inta_acc` auf Ihrer Domain gespeichert. |
+| Abmelden | `logout()` beendet die Sitzung, und der Button erscheint wieder. |
+
+Wenn sich das Popup ohne Anmeldung schließt, prüfen Sie, ob Ihre Origin für den Client registriert ist ([Login- und Redirect-URIs](/docs/accounts-sign-in/web/redirect-uris)) und ob Popups blockiert werden. Weitere Lösungen: [Abmeldung, Fehler und Fehlersuche](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Nächste Schritte
 

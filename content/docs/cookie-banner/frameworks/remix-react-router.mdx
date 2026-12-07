@@ -1,0 +1,70 @@
+---
+title: Remix / React Router
+description: Load Intastellar Consents from the root Layout in React Router 7 (framework mode) or Remix so the banner runs before analytics on every route.
+sidebar_label: Remix / React Router
+order: 11
+lastUpdated: "2026-12-06"
+related:
+  - title: SPAs and SSR
+    href: /docs/cookie-banner/javascript/spa-and-ssr
+  - title: Next.js
+    href: /docs/cookie-banner/frameworks/nextjs
+  - title: Quickstart
+    href: /docs/cookie-banner/quickstart
+---
+
+# Remix / React Router
+
+In React Router 7 (framework mode) and Remix, the `Layout` export in `app/root.tsx` renders the document `<head>` for every route. Put the Intastellar Consents scripts there, before `<Meta />`, `<Links />`, and any analytics. inta.dev itself loads its banner this way.
+
+## `app/root.tsx`
+
+```tsx
+// app/root.tsx
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+
+const intaBoot = `window.INTA = ${JSON.stringify({
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: {
+    rootDomain: "YOURDOMAIN.com",
+    company: "Your company name",
+  },
+})};`;
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* Consent first: before analytics and other third-party tags */}
+        <script dangerouslySetInnerHTML={{ __html: intaBoot }} />
+        <script src="https://cdn.intastellar.eu/uc.js" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export default function App() {
+  return <Outlet />;
+}
+```
+
+On Remix v2, import the same components from `@remix-run/react` instead of `react-router`.
+
+## Notes
+
+- **Route modules can't load it.** A `<script>` inside a route component renders after hydration starts; keep the banner in `Layout`.
+- **Error boundaries.** `Layout` also wraps your `ErrorBoundary`, so the banner keeps working on error pages.
+- **One copy only.** If GTM also injects `uc.js`, remove one of them so the consent choice persists.
+
+## Verify it works
+
+Open a private window and load the home route. The banner should appear, and in DevTools → Network `uc.js` should load from `cdn.intastellar.eu` before analytics requests. Navigate between routes: the stored choice must persist. More checks: [Quickstart → Verify it works](/docs/cookie-banner/quickstart).

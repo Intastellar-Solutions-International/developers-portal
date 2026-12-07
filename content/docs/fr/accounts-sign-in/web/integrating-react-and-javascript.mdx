@@ -1,18 +1,18 @@
 ---
-title: Intastellar Sign-In — SDK React et JavaScript simple
+title: Intastellar Accounts — SDK React et JavaScript simple
 sidebar_label: React et JS simple
-description: "Intégrer Intastellar Sign-In avec @intastellar/signin-sdk-react ou du HTML/JS vanilla — modèles, espaces réservés et liens vers les références officielles."
+description: "Intégrer Intastellar Accounts avec @intastellar/signin-sdk-react ou du HTML/JS vanilla — modèles, espaces réservés et liens vers les références officielles."
 order: 12
 ---
 
-Ce guide décrit **comment intégrer** Intastellar Sign-In dans le navigateur. Il utilise des valeurs **illustratives** (`your-client-id`, `https://app.example.com`, endpoints d’exemple). **Ne considérez** aucun chemin, nom de cookie ou variable d’environnement ici comme copie d’un déploiement de production précis.
+# Intastellar Accounts — SDK React et JavaScript simple
+
+Ce guide décrit **comment intégrer** Intastellar Accounts dans le navigateur. Il utilise des valeurs **illustratives** (`your-client-id`, `https://app.example.com`, endpoints d’exemple). **Ne considérez** aucun chemin, nom de cookie ou variable d’environnement ici comme copie d’un déploiement de production précis.
 
 Références officielles du paquet :
 
 - **React :** [`@intastellar/signin-sdk-react` sur npm](https://www.npmjs.com/package/@intastellar/signin-sdk-react) — installation, `IntastellarButton`, `useIntastellar` et tableau de configuration.
-- **HTML, CSS et JavaScript simples :** [HTML, CSS et JavaScript simples](/docs/accounts-sign-in/web/plain-html-css-js) (migré depuis l’ancienne page [js-docs](https://developers.intastellarsolutions.com/identity/sign-in/web/docs/js-docs) du site développeurs).
-
-La documentation des produits Intastellar (dont Consents et Accounts) est publiée sur **inta.dev**. Si vous avez encore des liens vers d’anciens noms d’hôte développeurs, préférez des **redirections HTTPS** vers le site de docs actuel et mettez à jour les **URI de connexion / redirection** autorisées sur votre client Intastellar pour qu’elles correspondent aux URL réellement utilisées.
+- **HTML, CSS et JavaScript simples :** [HTML, CSS et JavaScript simples](/docs/accounts-sign-in/web/plain-html-css-js).
 
 ## React (`@intastellar/signin-sdk-react`)
 
@@ -69,7 +69,7 @@ Configurez **`clientId`** (et les champs optionnels requis par votre intégratio
 
 **Déconnexion (API globale) :** Intastellar expose **`Intastellar.accounts.signout()`**, qui supprime le cookie **`inta_account`** sur votre origine. Dans les apps React, utilisez **`logout`** de **`useIntastellar`** ; sur les pages vanilla qui chargent le global accounts, appelez **`signout()`** une fois le script disponible.
 
-La connexion repose en général sur une **popup** : le SDK ouvre l’UI Intastellar, puis termine la vérification et exécute vos callbacks. Ce chemin **n’est pas** le même que de câbler à la main la redirection OAuth **code d’autorisation** et le `POST` token ; pour cela, voir [Flux code d’autorisation](/docs/accounts-sign-in/web/authorization-code-flow).
+La connexion repose en général sur une **popup** : le SDK ouvre l’UI Intastellar, puis termine la vérification et exécute vos callbacks.
 
 ## HTML et JavaScript simples
 
@@ -92,6 +92,20 @@ Le SDK peut définir des cookies **first-party** sur l’origine de votre site p
 ## Fonctionnalités connectées sur les sites de documentation
 
 Un site de documentation développeur peut proposer des **outils supplémentaires** après connexion (par ex. gestion des identifiants API). La configuration de ces fonctionnalités (base de données, secrets, stockage des clés) est **spécifique à l’environnement** et relève de **vos** runbooks internes, pas de ce guide générique.
+
+## Vérifier que tout fonctionne
+
+Ouvrez votre application dans une fenêtre privée et vérifiez chaque étape :
+
+| Étape | Résultat attendu |
+| --- | --- |
+| Chargement de la page | Le bouton **Se connecter avec Intastellar** s’affiche (ou votre propre bouton qui appelle `signin()`). |
+| Clic | Une popup s’ouvre sur `www.intastellaraccounts.com` avec la connexion Intastellar. |
+| Connexion | La popup se ferme et `loginCallback` reçoit le compte ; avec le hook, `isSignedIn` passe à `true`. |
+| Rechargement | Vous restez connecté : le SDK a enregistré son cookie propriétaire `inta_acc` sur votre domaine. |
+| Déconnexion | `logout()` supprime la session et le bouton réapparaît. |
+
+Si la popup se ferme sans connexion, vérifiez que votre origine est enregistrée pour le client ([URI de connexion et de redirection](/docs/accounts-sign-in/web/redirect-uris)) et que les popups ne sont pas bloquées. Autres solutions : [Déconnexion, erreurs et dépannage](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Étapes suivantes
 

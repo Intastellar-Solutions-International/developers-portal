@@ -1,399 +1,309 @@
-import { Link } from "react-router";
+import { Suspense, type ReactNode } from "react";
+import { Await, Link } from "react-router";
 
+import { CodeTabs } from "~/components/code-tabs";
+import { ArrowRightIcon, ClockIcon, SparkleIcon } from "~/components/ui/icons";
+import type { LatestChangelogEntry } from "~/lib/changelog.server";
 import { docHref, getDefaultVersionSlug } from "~/lib/docs-versions";
+import { formatDateMedium } from "~/lib/format-datetime";
 import { withLocalePrefix } from "~/lib/i18n/localized-path";
 import { requestOpenSearch } from "~/lib/search-overlay-context";
 import { useI18n } from "~/providers/i18n-provider";
+import type { HomeLoaderData } from "~/routes/home";
+import { ShortcutHint } from "~/components/shortcut-hint";
 
-function ArrowRightIcon({ className }: { className?: string }) {
+type Tone = "sky" | "emerald" | "violet" | "amber";
+
+/** Product tag colors, shared by task cards and the changelog strip. */
+const TAG_CLASSES: Record<Tone, string> = {
+  sky: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
+  emerald: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  violet: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
+  amber: "bg-accent-soft text-accent",
+};
+
+const PRODUCT_TONE: Record<LatestChangelogEntry["product"], Tone> = {
+  consents: "sky",
+  analytics: "emerald",
+  accounts: "violet",
+};
+
+const PRODUCT_NAME_KEY: Record<LatestChangelogEntry["product"], string> = {
+  consents: "nav.intastellarConsents",
+  analytics: "nav.intastellarAnalytics",
+  accounts: "nav.intastellarAccounts",
+};
+
+/** Changelog tab for each product (see `platform` search param in routes/changelog.tsx). */
+const CHANGELOG_PLATFORM: Record<LatestChangelogEntry["product"], string> = {
+  consents: "consents",
+  analytics: "analytics",
+  accounts: "signin",
+};
+
+function ProductTag({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
-    <svg
-      className={className}
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M5 12h14" />
-      <path d="m12 5 7 7-7 7" />
-    </svg>
+    <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${TAG_CLASSES[tone]}`}>
+      {children}
+    </span>
   );
 }
 
-function SearchSparkleIcon({ className }: { className?: string }) {
+function TaskCard({
+  to,
+  tone,
+  product,
+  title,
+  body,
+  time,
+  cta,
+  preview,
+}: {
+  to: string;
+  tone: Tone;
+  product: string;
+  title: string;
+  body: string;
+  time: string;
+  cta: string;
+  preview: ReactNode;
+}) {
+  const { t } = useI18n();
   return (
-    <svg
-      className={className}
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="m12 3-1.2 4.2L6.6 8.4l4.2 1.2L12 13.8l1.2-4.2 4.2-1.2-4.2-1.2L12 3Z" />
-      <path d="M5 19v-2M19 19v-2M5 5V3M19 5V3" />
-    </svg>
+    <Link to={to} className="card-interactive group flex flex-col p-5 hover:border-brand/50">
+      <div className="flex items-center justify-between gap-3">
+        <ProductTag tone={tone}>{product}</ProductTag>
+        <span className="inline-flex items-center gap-1 text-xs text-fg-subtle">
+          <ClockIcon className="size-3.5" />
+          <span className="sr-only">{t("home.timeEstimateAria")}: </span>
+          {time}
+        </span>
+      </div>
+      <h3 className="mt-4 text-base font-semibold tracking-tight text-fg">{title}</h3>
+      <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">{body}</p>
+      <div className="mt-4 flex-1">{preview}</div>
+      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
+        {cta}
+        <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
+      </span>
+    </Link>
   );
 }
 
-function DecoConsents({ className }: { className?: string }) {
+function SnippetPreview({ html }: { html: string }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 200 120"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
+    <div
+      className="code-frame [&_pre.shiki]:px-3 [&_pre.shiki]:py-2.5 [&_pre.shiki]:text-[0.72rem]"
       aria-hidden
-    >
-      <rect
-        x="24"
-        y="20"
-        width="152"
-        height="88"
-        rx="10"
-        className="fill-sky-200/60 dark:fill-sky-400/20"
-      />
-      <rect
-        x="40"
-        y="36"
-        width="88"
-        height="8"
-        rx="4"
-        className="fill-sky-400/50 dark:fill-sky-300/40"
-      />
-      <rect
-        x="40"
-        y="52"
-        width="120"
-        height="6"
-        rx="3"
-        className="fill-sky-300/40 dark:fill-sky-400/25"
-      />
-      <rect
-        x="40"
-        y="66"
-        width="96"
-        height="6"
-        rx="3"
-        className="fill-sky-300/40 dark:fill-sky-400/25"
-      />
-      <circle cx="160" cy="78" r="22" className="fill-sky-500/30 dark:fill-sky-400/35" />
-      <path
-        d="M154 78l6 6 12-14"
-        className="stroke-sky-600 dark:stroke-sky-300"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+      // Highlighted on the server from static snippets in routes/home.tsx.
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
   );
 }
 
-function DecoAccounts({ className }: { className?: string }) {
+/** A small crop of the API keys screen instead of code. */
+function ApiKeyPreview() {
+  const { t } = useI18n();
   return (
-    <svg
-      className={className}
-      viewBox="0 0 200 120"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden
-    >
-      <rect
-        x="48"
-        y="24"
-        width="104"
-        height="76"
-        rx="12"
-        className="fill-violet-200/70 dark:fill-violet-400/15"
-      />
-      <circle cx="100" cy="52" r="18" className="fill-violet-400/45 dark:fill-violet-300/35" />
-      <path
-        d="M70 92c6-14 54-14 60 0"
-        className="stroke-violet-500/50 dark:stroke-violet-300/45"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <rect
-        x="152"
-        y="44"
-        width="28"
-        height="36"
-        rx="6"
-        className="fill-violet-300/50 dark:fill-violet-500/25"
-      />
-    </svg>
+    <div className="code-frame flex items-center justify-between gap-3 px-3 py-2.5" aria-hidden>
+      <div className="min-w-0">
+        <p className="text-[11px] font-medium text-fg-subtle">{t("home.taskApiKeyMask")}</p>
+        <p className="truncate font-mono text-xs text-fg">inta_live_••••••••••••</p>
+      </div>
+    </div>
   );
 }
 
-function DecoAnalytics({ className }: { className?: string }) {
+function LatestChangelog({ entries }: { entries: LatestChangelogEntry[] | null }) {
+  const { t, locale } = useI18n();
+  if (!entries?.length) {
+    return <p className="text-sm text-fg-subtle">{t("home.latestError")}</p>;
+  }
   return (
-    <svg
-      className={className}
-      viewBox="0 0 200 120"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden
-    >
-      <rect x="18" y="76" width="22" height="32" rx="3" className="fill-emerald-400/45 dark:fill-emerald-400/30" />
-      <rect x="50" y="58" width="22" height="50" rx="3" className="fill-emerald-500/55 dark:fill-emerald-400/45" />
-      <rect x="82" y="38" width="22" height="70" rx="3" className="fill-emerald-500/65 dark:fill-emerald-400/55" />
-      <rect x="114" y="48" width="22" height="60" rx="3" className="fill-emerald-500/55 dark:fill-emerald-400/45" />
-      <rect x="146" y="24" width="22" height="84" rx="3" className="fill-emerald-600/50 dark:fill-emerald-400/60" />
-      <path
-        d="M29 72 L61 54 L93 34 L125 44 L157 20"
-        className="stroke-emerald-500/65 dark:stroke-emerald-300/55"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="29" cy="72" r="3.5" className="fill-emerald-500/80 dark:fill-emerald-300/70" />
-      <circle cx="157" cy="20" r="3.5" className="fill-emerald-500/80 dark:fill-emerald-300/70" />
-    </svg>
+    <ul className="grid gap-3 md:grid-cols-3">
+      {entries.map((e) => (
+        <li key={`${e.product}-${e.title}-${e.date}`}>
+          <Link
+            to={withLocalePrefix(`/changelog?platform=${CHANGELOG_PLATFORM[e.product]}`, locale)}
+            className="card-interactive flex h-full flex-col gap-2 p-4 hover:border-brand/50"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <ProductTag tone={PRODUCT_TONE[e.product]}>{t(PRODUCT_NAME_KEY[e.product])}</ProductTag>
+              <time dateTime={e.date} className="text-xs text-fg-subtle">
+                {formatDateMedium(e.date)}
+              </time>
+            </div>
+            <p className="line-clamp-2 text-sm font-medium text-fg">{e.title}</p>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-function DecoPlatform({ className }: { className?: string }) {
+function LatestSkeleton() {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 200 120"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden
-    >
-      <rect
-        x="28"
-        y="28"
-        width="144"
-        height="64"
-        rx="8"
-        className="fill-amber-200/50 dark:fill-amber-400/12"
-      />
-      <path
-        d="M44 52h112M44 68h72M44 84h96"
-        className="stroke-amber-600/35 dark:stroke-amber-300/30"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <rect
-        x="132"
-        y="72"
-        width="40"
-        height="28"
-        rx="6"
-        className="fill-brand/25 dark:fill-brand/20"
-      />
-    </svg>
+    <ul className="grid gap-3 md:grid-cols-3" aria-hidden>
+      {[0, 1, 2].map((i) => (
+        <li key={i} className="h-[5.5rem] animate-pulse rounded-xl border border-line bg-surface" />
+      ))}
+    </ul>
   );
 }
 
-export function Welcome() {
+export function Welcome({ data }: { data: HomeLoaderData }) {
   const { t, locale } = useI18n();
   const lp = (path: string) => withLocalePrefix(path, locale);
   const vCb = getDefaultVersionSlug("cookie-banner");
   const vAcc = getDefaultVersionSlug("accounts-sign-in");
   const vAna = getDefaultVersionSlug("analytics");
 
-  const consentsHome = docHref(locale, "cookie-banner", vCb);
-  const accountsHome = docHref(locale, "accounts-sign-in", vAcc);
-  const analyticsHome = docHref(locale, "analytics", vAna);
-  const jsStart = docHref(
-    locale,
-    "cookie-banner",
-    vCb,
-    "javascript/getting-started",
-  );
-  const accStart = docHref(
-    locale,
-    "accounts-sign-in",
-    vAcc,
-    "web/getting-started",
-  );
+  const consentsStart = docHref(locale, "cookie-banner", vCb, "quickstart");
+  const analyticsStart = docHref(locale, "analytics", vAna, "getting-started");
+  const accountsStart = docHref(locale, "accounts-sign-in", vAcc, "web/integrating-react-and-javascript");
+
+  /** Each tab links to the guide its snippet comes from. */
+  const fullQuickstart = t("home.fullQuickstart");
+  const heroTabs = [
+    { id: "consents", label: t("home.tabConsents"), ...data.hero.consents, footer: { href: consentsStart, label: fullQuickstart } },
+    { id: "analytics", label: t("home.tabAnalytics"), ...data.hero.analytics, footer: { href: analyticsStart, label: fullQuickstart } },
+    { id: "accounts", label: t("home.tabAccounts"), ...data.hero.accounts, footer: { href: accountsStart, label: fullQuickstart } },
+  ];
 
   return (
-    <div className="bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50">
+    <div className="text-fg">
       {/* Hero */}
-      <section className="border-b border-zinc-200/80 dark:border-zinc-800">
-        <div className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:pb-20 sm:pt-16">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-            <div className="max-w-2xl">
-              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl sm:leading-tight">
-                {t("home.heroTitle")}
-              </h1>
-              <p className="mt-4 text-lg leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-xl">
-                {t("home.heroLead1")}
-                <span className="text-zinc-800 dark:text-zinc-200">
-                  {t("home.heroLeadConsent")}
-                </span>
-                {t("home.heroLead2")}
-                <span className="text-zinc-800 dark:text-zinc-200">
-                  {t("home.heroLeadSignin")}
-                </span>
-                {t("home.heroLead3")}
-                <span className="font-medium text-brand dark:text-brand">
-                  {t("home.heroLeadBrand")}
-                </span>
-                {t("home.heroLead4")}
-              </p>
+      <section className="relative isolate overflow-hidden border-b border-line">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_28rem_at_15%_-10%,color-mix(in_srgb,var(--color-brand)_16%,transparent),transparent_70%)]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(var(--line)_1px,transparent_1px),linear-gradient(90deg,var(--line)_1px,transparent_1px)] bg-size-[3rem_3rem] opacity-50 mask-[radial-gradient(ellipse_at_top_left,black,transparent_65%)]"
+        />
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 pb-14 pt-12 sm:pb-20 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:gap-14">
+          <div className="min-w-0">
+            <h1 className="text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-6xl sm:leading-[1.05]">
+              {t("home.heroTitle")}
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-fg-muted text-pretty sm:text-xl">
+              {t("home.heroLead1")}
+              <span className="text-fg">{t("home.heroLeadConsent")}</span>
+              {t("home.heroLead2")}
+              <span className="text-fg">{t("home.heroLeadSignin")}</span>
+              {t("home.heroLead3")}
+              <span className="font-medium text-accent">{t("home.heroLeadBrand")}</span>
+              {t("home.heroLead4")}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link to={consentsStart} className="btn-primary px-5 py-2.5">
+                {t("home.heroPrimaryCta")}
+                <ArrowRightIcon />
+              </Link>
+              <button
+                type="button"
+                onClick={() => requestOpenSearch()}
+                className="btn-secondary px-4 py-2.5 font-medium text-fg-soft"
+              >
+                <SparkleIcon className="size-4 text-accent" />
+                {t("home.searchDocs")}
+                <ShortcutHint className="ml-1 hidden rounded border border-line bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-fg-subtle sm:inline" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => requestOpenSearch()}
-              className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-full border border-zinc-200 bg-zinc-50 px-4 text-sm font-medium text-zinc-700 shadow-sm transition-colors hover:border-zinc-300 hover:bg-white dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
-            >
-              <SearchSparkleIcon className="text-brand" />
-              {t("home.searchDocs")}
-              <kbd className="ml-1 hidden rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 sm:inline dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-400">
-                ⌘K
-              </kbd>
-            </button>
+          </div>
+          <div className="min-w-0">
+            <CodeTabs tabs={heroTabs} label={t("home.heroCodeLabel")} />
+            {/* A real crop of the banner (captured from inta.dev), not a mock-up. */}
+            <figure className="mt-5 flex items-center gap-4">
+              <img
+                src="/images/home/consents-banner-preview.jpg"
+                alt={t("home.bannerPreviewAlt")}
+                width={1100}
+                height={592}
+                loading="lazy"
+                decoding="async"
+                className="w-40 shrink-0 rounded-lg border border-line shadow-card sm:w-48"
+              />
+              <figcaption className="text-sm text-fg-subtle">
+                {t("home.bannerPreviewCaption")}
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
 
-      {/* Featured cards */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:py-16">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <Link
-            to={consentsHome}
-            className="group relative flex flex-col overflow-hidden rounded-2xl border border-sky-200/80 bg-linear-to-b from-sky-50 to-sky-100/50 p-6 shadow-sm transition-shadow hover:shadow-md dark:border-sky-900/50 dark:from-sky-950/40 dark:to-sky-950/20 dark:hover:border-sky-800/60"
-          >
-            <h2 className="text-lg font-semibold text-sky-900 dark:text-sky-200">
-              {t("home.cardConsentsTitle")}
-            </h2>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-sky-950/70 dark:text-sky-100/70">
-              {t("home.cardConsentsBody")}
-            </p>
-            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-sky-800 dark:text-sky-200">
-              {t("home.cardConsentsCta")}
-              <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
-            </span>
-            <div className="pointer-events-none -mx-2 mt-4 flex justify-center opacity-90">
-              <DecoConsents className="h-28 w-full max-w-50" />
-            </div>
-          </Link>
-
-          <Link
-            to={analyticsHome}
-            className="group relative flex flex-col overflow-hidden rounded-2xl border border-emerald-200/80 bg-linear-to-b from-emerald-50 to-emerald-100/50 p-6 shadow-sm transition-shadow hover:shadow-md dark:border-emerald-900/50 dark:from-emerald-950/40 dark:to-emerald-950/20 dark:hover:border-emerald-800/60"
-          >
-            <h2 className="text-lg font-semibold text-emerald-900 dark:text-emerald-200">
-              {t("home.cardAnalyticsTitle")}
-            </h2>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-emerald-950/70 dark:text-emerald-100/70">
-              {t("home.cardAnalyticsBody")}
-            </p>
-            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-800 dark:text-emerald-200">
-              {t("home.cardAnalyticsCta")}
-              <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
-            </span>
-            <div className="pointer-events-none -mx-2 mt-4 flex justify-center opacity-90">
-              <DecoAnalytics className="h-28 w-full max-w-50" />
-            </div>
-          </Link>
-
-          <Link
-            to={accountsHome}
-            className="group relative flex flex-col overflow-hidden rounded-2xl border border-violet-200/80 bg-linear-to-b from-violet-50 to-violet-100/50 p-6 shadow-sm transition-shadow hover:shadow-md dark:border-violet-900/50 dark:from-violet-950/40 dark:to-violet-950/20 dark:hover:border-violet-800/60"
-          >
-            <h2 className="text-lg font-semibold text-violet-900 dark:text-violet-200">
-              {t("home.cardAccountsTitle")}
-            </h2>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-violet-950/70 dark:text-violet-100/70">
-              {t("home.cardAccountsBody")}
-            </p>
-            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-violet-800 dark:text-violet-200">
-              {t("home.cardAccountsCta")}
-              <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
-            </span>
-            <div className="pointer-events-none -mx-2 mt-4 flex justify-center opacity-90">
-              <DecoAccounts className="h-28 w-full max-w-50" />
-            </div>
-          </Link>
-
-          <Link
-            to={lp("/docs")}
-            className="group relative flex flex-col overflow-hidden rounded-2xl border border-amber-200/80 bg-linear-to-b from-amber-50 to-amber-100/40 p-6 shadow-sm transition-shadow hover:shadow-md dark:border-amber-900/45 dark:from-amber-950/35 dark:to-amber-950/15 dark:hover:border-amber-800/55"
-          >
-            <h2 className="text-lg font-semibold text-amber-950 dark:text-amber-200">
-              {t("home.cardAllTitle")}
-            </h2>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-amber-950/70 dark:text-amber-100/70">
-              {t("home.cardAllBody")}
-            </p>
-            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-amber-900 dark:text-amber-200">
-              {t("home.cardAllCta")}
-              <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
-            </span>
-            <div className="pointer-events-none -mx-2 mt-4 flex justify-center opacity-90">
-              <DecoPlatform className="h-28 w-full max-w-50" />
-            </div>
-          </Link>
-        </div>
-
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            to={jsStart}
-            className="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 shadow-sm transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
-          >
-            {t("home.quickConsents")}
-            <ArrowRightIcon className="ml-1.5 opacity-70" />
-          </Link>
-          <Link
-            to={accStart}
-            className="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 shadow-sm transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
-          >
-            {t("home.quickAccounts")}
-            <ArrowRightIcon className="ml-1.5 opacity-70" />
-          </Link>
-          <Link
-            to={lp("/account/login")}
-            className="inline-flex items-center justify-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground shadow-sm transition-colors hover:bg-brand-hover"
-          >
-            {t("home.signInPortal")}
-          </Link>
+      {/* Task-first entry points */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:py-16" aria-labelledby="home-tasks">
+        <h2 id="home-tasks" className="text-2xl font-semibold tracking-tight">
+          {t("home.tasksHeading")}
+        </h2>
+        <p className="mt-2 text-fg-muted">{t("home.tasksHint")}</p>
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <TaskCard
+            to={consentsStart}
+            tone="sky"
+            product={t("nav.intastellarConsents")}
+            title={t("home.taskBannerTitle")}
+            body={t("home.taskBannerBody")}
+            time={t("home.taskBannerTime")}
+            cta={t("home.taskCta")}
+            preview={<SnippetPreview html={data.tasks.banner.html} />}
+          />
+          <TaskCard
+            to={analyticsStart}
+            tone="emerald"
+            product={t("nav.intastellarAnalytics")}
+            title={t("home.taskTrackTitle")}
+            body={t("home.taskTrackBody")}
+            time={t("home.taskTrackTime")}
+            cta={t("home.taskCta")}
+            preview={<SnippetPreview html={data.tasks.track.html} />}
+          />
+          <TaskCard
+            to={accountsStart}
+            tone="violet"
+            product={t("nav.intastellarAccounts")}
+            title={t("home.taskSigninTitle")}
+            body={t("home.taskSigninBody")}
+            time={t("home.taskSigninTime")}
+            cta={t("home.taskCta")}
+            preview={<SnippetPreview html={data.tasks.signin.html} />}
+          />
+          <TaskCard
+            to={lp("/account/api-keys")}
+            tone="amber"
+            product={t("home.taskApiKeyProduct")}
+            title={t("home.taskApiKeyTitle")}
+            body={t("home.taskApiKeyBody")}
+            time={t("home.taskApiKeyTime")}
+            cta={t("home.taskApiKeyCta")}
+            preview={<ApiKeyPreview />}
+          />
         </div>
       </section>
 
-      {/* Secondary band */}
-      <section className="border-t border-zinc-200/80 bg-zinc-50 py-16 dark:border-zinc-800 dark:bg-zinc-900/50">
-        <div className="mx-auto max-w-6xl px-4">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            {t("home.bandTitle")}
-          </h2>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-            {t("home.bandBody")}
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => requestOpenSearch()}
-              className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
-            >
-              <SearchSparkleIcon className="size-4" />
-              {t("home.openSearch")}
-            </button>
+      {/* Latest from the changelog */}
+      <section className="border-t border-line bg-surface-muted py-12" aria-labelledby="home-latest">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="home-latest" className="text-lg font-semibold tracking-tight">
+              {t("home.latestHeading")}
+            </h2>
             <Link
               to={lp("/changelog")}
-              className="inline-flex items-center justify-center rounded-lg border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-800"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent-hover"
             >
-              {t("home.changelog")}
+              {t("home.latestAll")}
+              <ArrowRightIcon />
             </Link>
-            <Link
-              to={lp("/account/api-keys")}
-              className="inline-flex items-center justify-center rounded-lg border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-800"
-            >
-              {t("home.apiKeys")}
-            </Link>
+          </div>
+          <div className="mt-5">
+            <Suspense fallback={<LatestSkeleton />}>
+              <Await resolve={data.latest} errorElement={<LatestChangelog entries={null} />}>
+                {(entries) => <LatestChangelog entries={entries} />}
+              </Await>
+            </Suspense>
           </div>
         </div>
       </section>

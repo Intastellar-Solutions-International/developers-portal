@@ -34,7 +34,7 @@ export function DocSaveProfileHeaderIcon({
         disabled={pending}
         title={removeLabel}
         aria-label={removeLabel}
-        className="rounded-lg p-2 text-brand transition-colors hover:bg-brand/10 disabled:opacity-50 dark:hover:bg-brand/15"
+        className="rounded-lg p-2 text-accent transition-colors hover:bg-accent-soft disabled:opacity-50"
       >
         <BookmarkIcon filled />
       </button>
@@ -49,7 +49,7 @@ export function DocSaveProfileHeaderIcon({
         disabled={pending}
         title={saveLabel}
         aria-label={saveLabel}
-        className="rounded-lg p-2 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-brand disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-brand"
+        className="rounded-lg p-2 text-fg-subtle transition-colors hover:bg-subtle hover:text-accent disabled:opacity-50"
       >
         <BookmarkIcon filled={false} />
       </button>

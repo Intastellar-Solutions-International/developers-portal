@@ -1,52 +1,38 @@
 ---
 title: Logout, erros e solução de problemas
 sidebar_label: Logout e erros
-description: Encerre sessões Intastellar Accounts com segurança e interprete erros OAuth comuns dos endpoints authorize e token.
+description: "Encerre sessões do Intastellar Accounts com segurança e resolva problemas comuns de login: pop-ups bloqueados, URIs de login que não batem e sessões que não são apagadas."
 order: 70
+lastUpdated: "2026-12-06"
 ---
+
+# Logout, erros e solução de problemas
 
 ## Logout
 
-1. **Limpar o cookie do cliente Intastellar na sua origem** — chame **`Intastellar.accounts.signout()`**. O cliente no navegador da Intastellar remove, no estado atual, o cookie **`inta_account`** (first-party na origem do seu site). Carregue antes o script / namespace global de contas Intastellar e chame a API de forma defensiva (por exemplo `Intastellar?.accounts?.signout?.()`).
-2. **Limpar a sessão da sua aplicação** — apague ou invalide o **seu** cookie de sessão do app (por exemplo HttpOnly) e o registro no servidor. A etapa do SDK não substitui a sessão própria no backend ou BFF.
-3. **Logout no IdP / SSO (opcional, recomendado para desmontar o SSO por completo)** — se a integração usar URL de **end-session** ou logout no host de identidade, redirecione o usuário com os parâmetros do guia (`id_token_hint`, `post_logout_redirect_uri`, `client_id`, etc.) para limpar cookies SSO no domínio de identidade da Intastellar.
-4. **URL de retorno** — após o logout, leve o usuário a uma página pública do site.
+1. **Apague o cookie de cliente da Intastellar na sua origem** — chame **`Intastellar.accounts.signout()`**. Ele apaga o cookie **`inta_account`** (próprio, na origem do seu site). Carregue o script de accounts da Intastellar antes da chamada e proteja a chamada caso a API possa não existir (por exemplo `Intastellar?.accounts?.signout?.()`). Com o hook React, chame **`logout()`**.
+2. **Encerre a sessão da sua aplicação** — apague ou invalide o **seu** cookie de sessão (por exemplo HttpOnly) e qualquer registro de sessão no servidor. O logout do SDK não substitui a sua própria sessão no backend.
+3. **URL de retorno** — leve o visitante para uma página pública do seu site.
 
-Sem a etapa 3 (quando há dependência de SSO no domínio de identidade), o usuário pode manter sessão no IdP e receber **SSO silencioso** no próximo redirect `authorize`, mesmo após remover `inta_account`.
+## Problemas comuns
 
-## Erros comuns no authorize
+| Sintoma | Causa provável | Solução |
+| --- | --- | --- |
+| Nada acontece ao clicar | O navegador bloqueou o pop-up | Chame `signin()` diretamente do manipulador de clique; permita pop-ups para a sua origem |
+| O pop-up abre e fecha sem fazer login | A URI de login não está registrada | Registre a URI exata que o SDK envia — veja [URIs de login e de redirecionamento](/docs/accounts-sign-in/web/redirect-uris) |
+| `loginCallback` nunca roda | Sua página não confirma o token | Responda imediatamente ao `postMessage` do pop-up — veja [HTML, CSS e JavaScript puros](/docs/accounts-sign-in/web/plain-html-css-js) |
+| Seu backend rejeita o token | Token expirado ou alterado | Verifique com `GET /verify` logo depois do login ([referência da API](/docs/api/accounts)) |
+| Ainda "logado" depois do logout | Só uma das duas sessões foi apagada | Apague tanto o cookie do SDK (`signout()` / `logout()`) **quanto** a sua própria sessão |
 
-| `error` (típico) | Significado |
-| ----------------- | ------- |
-| `invalid_request` | Parâmetro ausente ou inválido (ex.: `redirect_uri` ruim). |
-| `unauthorized_client` | Cliente não permitido para este fluxo ou escopo. |
-| `access_denied` | Usuário cancelou ou bloqueou o consentimento. |
-| `invalid_scope` | Escopo solicitado não permitido para o cliente. |
+## SDK React (pop-up)
 
-Sempre mostre uma mensagem segura ao usuário e registre `error_description` no servidor para suporte.
-
-## Erros comuns no token
-
-| `error` | Significado |
-| ------- | ------- |
-| `invalid_grant` | Código expirado, já usado ou incompatibilidade de `redirect_uri` / PKCE. |
-| `invalid_client` | `client_id` / `client_secret` incorretos. |
-| `invalid_request` | Corpo malformado ou campo ausente. |
-
-Authorization codes costumam ser **uso único** e de curta duração. Se o usuário enviar o callback duas vezes ou você repetir com o mesmo código, espere `invalid_grant`.
-
-## SDK React (popup)
-
-- **Popup bloqueado** — o SDK abre nova janela; navegadores podem bloquear. Permita popups para sua origem ou use fluxo sem `window.open` se o produto suportar.
-- **`logout` vs `signout` global** — o **`logout`** do hook encerra a sessão do cliente no seu app; a API subjacente é **`Intastellar.accounts.signout()`**, que remove o cookie **`inta_account`** na sua origem.
-- **Ainda “logado” após o portal ou limpeza de cookies** — cookies de terceiros ou sessão no IdP podem fazer **`getUsers()`** retornar usuário até **end-session** / logout no IdP ou limpeza adicional; remover só **`inta_account`** nem sempre limpa o host de identidade. Veja [Sessões, cookies e tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
+- **Pop-up bloqueado** — o SDK abre uma nova janela; os navegadores podem bloqueá-la se a chamada não vier de um clique.
+- **`logout` x `signout` global** — o **`logout`** do hook encerra a sessão de cliente do seu app; a API de cliente por trás é **`Intastellar.accounts.signout()`**, que apaga o cookie **`inta_account`** na sua origem.
+- **Logado de novo logo depois do logout** — a sessão de login da própria Intastellar em `intastellaraccounts.com` pode continuar ativa, então o próximo pop-up pode concluir sem pedir senha. Apagar os cookies do seu site não desconecta o visitante da Intastellar. Veja [Sessões, cookies e tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
 
 ## Checklist de solução de problemas
 
-- [URI de redirecionamento](/docs/accounts-sign-in/web/redirect-uris) coincide **exatamente** com o valor registrado (esquema, host, caminho, sem query extra).
-- `state` coincide com o valor guardado para esta tentativa.
-- PKCE: mesmo `code_verifier` que produziu o `code_challenge` enviado.
-- Diferença de relógio: horário do servidor correto para validação JWT `exp`.
-- CORS: chamadas ao endpoint de token a partir do navegador costumam falhar por desenho — use seu backend.
-
-Para o caminho feliz completo, veja [Fluxo authorization code](/docs/accounts-sign-in/web/authorization-code-flow).
+- A [URI de login](/docs/accounts-sign-in/web/redirect-uris) corresponde **exatamente** ao valor registrado (esquema, host, caminho).
+- `signin()` é disparado por um clique, e os pop-ups estão permitidos.
+- Seu listener de `message` confere o `event.origin` e confirma o token imediatamente.
+- Seu servidor verifica o token antes de criar uma sessão.

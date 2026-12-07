@@ -15,7 +15,7 @@ function severityClass(
     case "resolved":
       return "bg-emerald-100 text-emerald-950 dark:bg-emerald-950/50 dark:text-emerald-100";
     default:
-      return "bg-zinc-200 text-zinc-900 dark:bg-zinc-700 dark:text-zinc-100";
+      return "bg-subtle text-fg";
   }
 }
 
@@ -49,33 +49,33 @@ export function StatusManualIncidents({ incidents, copy }: Props) {
     <section className="mt-10" aria-labelledby="status-manual-incidents-heading">
       <h2
         id="status-manual-incidents-heading"
-        className="text-lg font-semibold text-zinc-900 dark:text-zinc-50"
+        className="text-lg font-semibold text-fg"
       >
         {copy.manualNoticesHeading}
       </h2>
-      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-1 text-sm text-fg-muted">
         {copy.manualNoticesIntro}
       </p>
-      <ul className="mt-4 divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-700 dark:border-zinc-700">
+      <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
         {incidents.map((ev) => (
           <li key={ev.id} className="px-4 py-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <p className="text-base font-medium text-zinc-900 dark:text-zinc-100">
+                <p className="text-base font-medium text-fg">
                   {ev.title}
                 </p>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-zinc-600 dark:text-zinc-300">
+                <p className="mt-1 whitespace-pre-wrap text-sm text-fg-muted">
                   {ev.body}
                 </p>
                 {ev.updates.length > 0 ? (
                   <div className="mt-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">
                       {copy.manualUpdatesHeading}
                     </p>
-                    <ul className="mt-2 space-y-3 border-l-2 border-zinc-200 pl-3 dark:border-zinc-600">
+                    <ul className="mt-2 space-y-3 border-l-2 border-line pl-3">
                       {ev.updates.map((u, i) => (
                         <li key={`${u.at}-${i}`}>
-                          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                          <p className="text-xs text-fg-subtle">
                             {interpolate(copy.manualUpdateMeta, {
                               atLabel: u.atLabel,
                               email: u.authorEmail,
@@ -89,7 +89,7 @@ export function StatusManualIncidents({ incidents, copy }: Props) {
                             ) : null}
                           </p>
                           {u.message.trim() ? (
-                            <p className="mt-1 whitespace-pre-wrap text-sm text-zinc-600 dark:text-zinc-300">
+                            <p className="mt-1 whitespace-pre-wrap text-sm text-fg-muted">
                               {u.message}
                             </p>
                           ) : null}
@@ -99,14 +99,14 @@ export function StatusManualIncidents({ incidents, copy }: Props) {
                   </div>
                 ) : null}
                 {ev.affectedLabels.length > 0 ? (
-                  <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-                    <span className="font-medium text-zinc-600 dark:text-zinc-300">
+                  <p className="mt-2 text-xs text-fg-subtle">
+                    <span className="font-medium text-fg-muted">
                       {copy.affectedMonitorsLabel}:{" "}
                     </span>
                     {ev.affectedLabels.join(", ")}
                   </p>
                 ) : null}
-                <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="mt-2 text-xs text-fg-subtle">
                   {interpolate(copy.manualPostedBy, { email: ev.authorEmail })}{" "}
                   ·{" "}
                   <time dateTime={ev.createdAt}>{ev.createdAtLabel}</time>

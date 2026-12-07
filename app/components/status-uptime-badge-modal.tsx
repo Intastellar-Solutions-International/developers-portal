@@ -93,7 +93,7 @@ export function StatusUptimeBadgeModal({
 
   const previewChrome =
     previewTheme === "light"
-      ? "border-zinc-200 bg-zinc-100 dark:border-zinc-700"
+      ? "border-line bg-zinc-100"
       : "border-zinc-700 bg-zinc-950";
 
   return (
@@ -107,27 +107,27 @@ export function StatusUptimeBadgeModal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className="max-h-[min(85vh,720px)] w-full max-w-lg overflow-y-auto rounded-xl border border-zinc-200 bg-white p-5 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900"
+        className="max-h-[min(85vh,720px)] w-full max-w-lg overflow-y-auto card p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <h2
             id={titleId}
-            className="text-lg font-semibold text-zinc-900 dark:text-zinc-50"
+            className="text-lg font-semibold text-fg"
           >
             {copy.embedModalTitle}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-md px-2 py-1 text-sm font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            className="shrink-0 rounded-md px-2 py-1 text-sm font-medium text-fg-subtle hover:bg-subtle hover:text-fg-soft"
           >
             {copy.embedModalClose}
           </button>
         </div>
         <p
           id={descId}
-          className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"
+          className="mt-2 text-sm leading-relaxed text-fg-muted"
         >
           {copy.embedModalIntro}
         </p>
@@ -136,17 +136,17 @@ export function StatusUptimeBadgeModal({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3
               id={previewHeadingId}
-              className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+              className="text-xs font-semibold uppercase tracking-wide text-fg-subtle"
             >
               {copy.embedPreviewHeading}
             </h3>
-            <fieldset className="m-0 inline-flex rounded-lg border border-zinc-200 bg-zinc-100/90 p-0.5 dark:border-zinc-600 dark:bg-zinc-800/90">
+            <fieldset className="m-0 inline-flex rounded-lg border border-line bg-subtle/90 p-0.5">
               <legend className="sr-only">{copy.embedThemeLabel}</legend>
               <label
                 className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                   previewTheme === "light"
-                    ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-zinc-50"
-                    : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                    ? "bg-surface text-fg shadow-sm"
+                    : "text-fg-muted hover:text-fg"
                 }`}
               >
                 <input
@@ -162,8 +162,8 @@ export function StatusUptimeBadgeModal({
               <label
                 className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                   previewTheme === "dark"
-                    ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-zinc-50"
-                    : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                    ? "bg-surface text-fg shadow-sm"
+                    : "text-fg-muted hover:text-fg"
                 }`}
               >
                 <input
@@ -192,7 +192,7 @@ export function StatusUptimeBadgeModal({
                 loading="lazy"
               />
             ) : (
-              <p className="text-center text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-center text-xs text-fg-subtle">
                 {copy.embedOpenOnSite}
               </p>
             )}
@@ -201,19 +201,19 @@ export function StatusUptimeBadgeModal({
 
         <section className="mt-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">
               {copy.embedIframeHeading}
             </h3>
             <button
               type="button"
               disabled={!iframeSnippet}
               onClick={() => copyText(iframeSnippet, "iframe")}
-              className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+              className="rounded-md border border-line bg-surface-muted px-2.5 py-1 text-xs font-medium text-fg-soft hover:bg-subtle disabled:opacity-50"
             >
               {copied === "iframe" ? copy.embedCopied : copy.embedCopy}
             </button>
           </div>
-          <pre className="mt-2 overflow-x-auto rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-[0.7rem] leading-relaxed text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200">
+          <pre className="mt-2 overflow-x-auto rounded-lg border border-line bg-surface-muted p-3 text-[0.7rem] leading-relaxed text-fg-soft">
             <code>
               {iframeSnippet || copy.embedOpenOnSite}
             </code>
@@ -222,22 +222,22 @@ export function StatusUptimeBadgeModal({
 
         <section className="mt-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">
               {copy.embedJsonHeading}
             </h3>
             <button
               type="button"
               disabled={origin.length === 0}
               onClick={() => copyText(jsonUrl, "json")}
-              className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+              className="rounded-md border border-line bg-surface-muted px-2.5 py-1 text-xs font-medium text-fg-soft hover:bg-subtle disabled:opacity-50"
             >
               {copied === "json" ? copy.embedCopied : copy.embedCopy}
             </button>
           </div>
-          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1 text-xs text-fg-subtle">
             {copy.embedJsonHint}
           </p>
-          <pre className="mt-2 overflow-x-auto rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-[0.7rem] leading-relaxed text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200">
+          <pre className="mt-2 overflow-x-auto rounded-lg border border-line bg-surface-muted p-3 text-[0.7rem] leading-relaxed text-fg-soft">
             <code>{origin ? jsonUrl : copy.embedOpenOnSite}</code>
           </pre>
         </section>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 
 import {
   LOCALE_FLAG_EMOJI,
@@ -7,37 +7,19 @@ import {
   type Locale,
 } from "~/lib/i18n/locale";
 import { useI18n } from "~/providers/i18n-provider";
-
-function ChevronDownIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
+import { ChevronDownIcon } from "~/components/ui/icons";
 
 const triggerClass =
-  "inline-flex h-9 items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 text-lg leading-none shadow-sm transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand dark:border-zinc-600 dark:bg-zinc-900 dark:hover:border-zinc-500 dark:hover:bg-zinc-800";
+  "inline-flex h-9 items-center gap-1 rounded-md border border-line bg-surface px-2 text-lg leading-none shadow-sm transition-colors hover:border-line-strong hover:bg-surface-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent";
 
 const listClass =
-  "absolute right-0 z-[100] mt-1 min-w-[8.5rem] rounded-md border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-600 dark:bg-zinc-800";
+  "absolute right-0 z-[100] mt-1 min-w-[8.5rem] rounded-md border border-line bg-surface py-1 shadow-lg";
 
 const optionClass =
-  "flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-700/80";
+  "flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-offset-[-2px]";
 
 const optionActiveClass =
-  "bg-brand/10 font-medium text-brand dark:bg-brand/15 dark:text-brand";
+  "bg-accent-soft font-medium text-accent";
 
 function LanguageFlagMenu({
   className = "",
@@ -50,6 +32,8 @@ function LanguageFlagMenu({
   const { locale, setLocale, t } = useI18n();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const listId = `${idPrefix}-listbox`;
   const btnId = `${idPrefix}-trigger`;
 
@@ -59,24 +43,47 @@ function LanguageFlagMenu({
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
+    // Keyboard users land on the current language when the menu opens.
+    const current = SUPPORTED_LOCALES.indexOf(locale);
+    optionRefs.current[current >= 0 ? current : 0]?.focus();
     document.addEventListener("mousedown", onDoc);
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDoc);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- focus once per open
 
   const pick = (l: Locale) => {
     setLocale(l);
     setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  /** Listbox keyboard pattern: arrows / Home / End move focus; Tab leaves and closes. */
+  const onListKeyDown = (e: ReactKeyboardEvent<HTMLUListElement>) => {
+    const items = optionRefs.current.filter(Boolean) as HTMLButtonElement[];
+    const i = items.indexOf(document.activeElement as HTMLButtonElement);
+    const move = (n: number) => {
+      e.preventDefault();
+      items[(n + items.length) % items.length]?.focus();
+    };
+    if (e.key === "ArrowDown") move(i + 1);
+    else if (e.key === "ArrowUp") move(i - 1);
+    else if (e.key === "Home") move(0);
+    else if (e.key === "End") move(items.length - 1);
+    else if (e.key === "Tab") setOpen(false);
   };
 
   return (
     <div className={`relative ${className}`.trim()} ref={wrapRef}>
       <button
+        ref={triggerRef}
         id={btnId}
         type="button"
         className={triggerClass}
@@ -86,17 +93,23 @@ function LanguageFlagMenu({
         aria-label={`${t("lang.label")}: ${t(`lang.${locale}`)}`}
         title={`${t("lang.label")}: ${t(`lang.${locale}`)}`}
         onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
       >
         <span className="select-none" aria-hidden>
           {LOCALE_FLAG_EMOJI[locale]}
         </span>
         <span
-          className="select-none text-[0.7rem] font-semibold tabular-nums tracking-wide text-zinc-700 dark:text-zinc-200"
+          className="select-none text-[0.7rem] font-semibold tabular-nums tracking-wide text-fg-soft"
           aria-hidden
         >
           {localeToShortLabel(locale)}
         </span>
-        <ChevronDownIcon className="size-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
+        <ChevronDownIcon className="size-3.5 shrink-0 text-fg-subtle" />
       </button>
       {open ? (
         <ul
@@ -104,14 +117,18 @@ function LanguageFlagMenu({
           role="listbox"
           aria-labelledby={btnId}
           className={listClass}
+          onKeyDown={onListKeyDown}
         >
-          {SUPPORTED_LOCALES.map((l) => (
+          {SUPPORTED_LOCALES.map((l, i) => (
             <li key={l} role="presentation">
               <button
+                ref={(el) => {
+                  optionRefs.current[i] = el;
+                }}
                 type="button"
                 role="option"
                 aria-selected={l === locale ? "true" : "false"}
-                className={`${optionClass} ${l === locale ? optionActiveClass : "text-zinc-800 dark:text-zinc-100"}`}
+                className={`${optionClass} ${l === locale ? optionActiveClass : "text-fg-soft"}`}
                 onClick={() => pick(l)}
               >
                 <span className="text-lg leading-none" aria-hidden>
@@ -143,7 +160,7 @@ export function LanguageSwitcherMobileRow() {
 
   return (
     <div className="flex w-full flex-col gap-2 px-4 py-2">
-      <span className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-500">
+      <span className="text-xs font-medium uppercase tracking-wide text-fg-subtle">
         {t("lang.label")}
       </span>
       <div
@@ -157,8 +174,8 @@ export function LanguageSwitcherMobileRow() {
             type="button"
             className={`flex flex-1 flex-col items-center gap-1 rounded-lg border px-2 py-2.5 text-sm transition-colors ${
               l === locale
-                ? "border-brand bg-brand/10 text-brand dark:bg-brand/15"
-                : "border-zinc-200 bg-white text-zinc-800 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-500"
+                ? "border-brand bg-accent-soft text-accent"
+                : "border-line bg-surface text-fg-soft hover:border-line-strong hover:bg-surface-muted"
             }`}
             aria-pressed={l === locale ? "true" : "false"}
             aria-label={t(`lang.${l}`)}

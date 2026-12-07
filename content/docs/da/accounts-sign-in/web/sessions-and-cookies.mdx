@@ -1,9 +1,11 @@
 ---
 title: Sessioner, cookies og tokens
 sidebar_label: Sessioner & cookies
-description: SDK-cookies på dit origin, IdP-værter og hvordan du designer din egen session til Intastellar Sign-In.
+description: SDK-cookies på dit origin, IdP-værter og hvordan du designer din egen session til Intastellar Accounts.
 order: 40
 ---
+
+# Sessioner, cookies og tokens
 
 Betragt cookies og tokens i tre lag: **Intastellar-hostet** (login-UI), **dit sites origin** (SDK eller egen session) og **dit backend** (opake sessioner, verifikation).
 
@@ -27,18 +29,10 @@ Se [integrering af React og JavaScript](/docs/accounts-sign-in/web/integrating-r
 
 Mens brugeren logger ind hos Intastellar, kan **identity-værten** sætte **egne** cookies (SSO, session). De er **ikke** læsbare fra dit origins JavaScript. Stol på **tokens**, **din session** eller **SDK’et** — ikke på at læse IdP-cookies på tværs af sites.
 
-## ID-token vs. access-token
-
-Ved OAuth-lignende **token**-svar (manuel code-flow):
-
-- **ID-token** — JWT om autentificeringshændelsen; valider `iss`, `aud`, `exp`, signatur (og `nonce` hvis brugt).
-- **Access-token** — kald API’er; behandl som opak medmindre du skal parse det.
-
 ## Log ud
 
-Kald **`Intastellar.accounts.signout()`** for at fjerne Intastellars **`inta_account`**-cookie på din origin, og ryd derefter **din** app-session (cookies + servertilstand). Findes en **end-session**-URL i dit flow, kan redirect dertil rydde IdP SSO-cookies på identity-domænet. Se [Log ud, fejl og fejlfinding](/docs/accounts-sign-in/web/logout-and-errors).
+Kald **`Intastellar.accounts.signout()`** for at fjerne Intastellars **`inta_account`**-cookie på din origin, og ryd derefter **din** app-session (cookies + servertilstand). Se [Log ud, fejl og fejlfinding](/docs/accounts-sign-in/web/logout-and-errors).
 
 ## Næste
 
-- [SPA’er og JavaScript-klienter](/docs/accounts-sign-in/web/spa-and-javascript) — PKCE og SDK-oversigt.
-- [Serverside (fortrolige klienter)](/docs/accounts-sign-in/web/backend-exchange) — code-udveksling uden at eksponere hemmeligheder.
+- [SPA’er og JavaScript-klienter](/docs/accounts-sign-in/web/spa-and-javascript) — SDK-popupflow og sikker håndtering af tokens.

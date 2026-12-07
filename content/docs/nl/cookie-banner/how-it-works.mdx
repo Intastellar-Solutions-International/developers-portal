@@ -25,7 +25,7 @@ Elk bezoek volgt grofweg deze volgorde:
 
 1. **HTML wordt geparsed.** Vroege `<head>`-inhoud draait in volgorde.
 2. **`window.INTA` draait**—alleen configuratie (policy-URL, domein, bedrijf, optioneel `gtagId`, UI-opties). Laadt geen tracking van derden.
-3. **`uc.js` laadt**—CMP-bootstrap vanaf `consents.cdn.intastellarsolutions.com`. Moet **vóór** analyse, ads of pixels draaien die toestemming veronderstellen.
+3. **`uc.js` laadt**—CMP-bootstrap vanaf `cdn.intastellar.eu`. Moet **vóór** analyse, ads of pixels draaien die toestemming veronderstellen.
 4. **Rest van `<head>` en body**—GTM, `gtag`, Meta, embeds, enz.
 
 Als stap 3 **na** GA4 of een pixel komt, kunnen cookies of hits **vóór** de keuze van de gebruiker ontstaan—moeilijk te verantwoorden onder AVG-achtige regels en verwarrend in rapportages. Daarom eist [Snelstart](/docs/cookie-banner/quickstart) de **bovenkant van `<head>`**.

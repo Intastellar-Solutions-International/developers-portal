@@ -4,12 +4,7 @@ Developer documentation and tools for **Intastellar** products. Public site: **h
 
 ## Documentation
 
-Guides live under **`/docs`** (versioned URLs). Sign-in content distinguishes:
-
-- **React & plain HTML/CSS/JS** — [`@intastellar/signin-sdk-react`](https://www.npmjs.com/package/@intastellar/signin-sdk-react) plus **`/docs/accounts-sign-in/v1/web/plain-html-css-js`** on inta.dev (migrated from the former [developers-site js-docs](https://developers.intastellarsolutions.com/identity/sign-in/web/docs/js-docs)).
-- **OAuth-style code flow** — for custom server and mobile integrations.
-
-Traffic from older developer hostnames should **redirect** to inta.dev; update **OAuth client URIs** to match your live URLs.
+Guides live under **`/docs`** (versioned URLs). Sign-in guides cover the React SDK and plain HTML/CSS/JS — [`@intastellar/signin-sdk-react`](https://www.npmjs.com/package/@intastellar/signin-sdk-react) plus **`/docs/accounts-sign-in/v1/web/plain-html-css-js`** on inta.dev.
 
 ## Development
 

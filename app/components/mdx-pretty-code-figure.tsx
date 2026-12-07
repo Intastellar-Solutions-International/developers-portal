@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { useI18n } from "~/providers/i18n-provider";
+import { ClipboardIcon } from "~/components/ui/icons";
 
 async function copyToClipboard(text: string): Promise<boolean> {
   if (text.length === 0) return false;
@@ -45,27 +46,7 @@ async function copyToClipboard(text: string): Promise<boolean> {
   }
 }
 
-function ClipboardIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
-      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-    </svg>
-  );
-}
-
-function CopyCodeControl({ getText }: { getText: () => string }) {
+export function CopyCodeControl({ getText }: { getText: () => string }) {
   const { t } = useI18n();
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
@@ -91,7 +72,7 @@ function CopyCodeControl({ getText }: { getText: () => string }) {
   return (
     <button
       type="button"
-      className="code-copy-btn pointer-events-auto absolute right-2 top-2 z-20 inline-flex items-center gap-1.5 rounded-md border border-zinc-300 bg-white/95 px-2 py-1.5 text-xs font-medium text-zinc-700 shadow-sm backdrop-blur-sm transition-colors hover:border-brand/50 hover:text-brand focus:outline-none focus:ring-2 focus:ring-brand/30 dark:border-zinc-600 dark:bg-zinc-900/95 dark:text-zinc-200 dark:hover:border-brand/45"
+      className={`code-copy-btn pointer-events-auto absolute right-2 top-1.5 z-20 inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors ${state === "copied" ? "text-emerald-600 dark:text-emerald-400" : "text-fg-subtle hover:bg-subtle hover:text-fg"}`}
       onClick={onClick}
       onPointerDown={(e) => e.stopPropagation()}
       aria-label={label}
@@ -136,7 +117,7 @@ export function MdxPrettyCodeFigure(
   }, []);
 
   return (
-    <div ref={rootRef} className="not-prose relative">
+    <div ref={rootRef} className="not-prose relative my-7">
       <figure {...rest} className={className}>
         {children}
       </figure>

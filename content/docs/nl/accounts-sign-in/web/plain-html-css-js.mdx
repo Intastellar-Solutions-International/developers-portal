@@ -1,27 +1,17 @@
 ---
-title: Platte HTML, CSS en JavaScript — Intastellar Sign-In
+title: Platte HTML, CSS en JavaScript — Intastellar Accounts
 sidebar_label: Platte HTML / CSS / JS
-description: "Vanilla-sites: dezelfde popup-flow, URL’s, cookies en postMessage-handshake als @intastellar/signin-sdk-react — gemigreerd van developers.intastellarsolutions.com js-docs."
+description: "Vanilla-sites: dezelfde popup-flow, URL’s, cookies en postMessage-handshake als @intastellar/signin-sdk-react."
 order: 13
 lastUpdated: "2026-04-06"
 ---
 
-Deze gids is voor sites die alleen met **HTML, CSS en JavaScript** zijn gebouwd (geen React of ander UI-framework). Hij vervangt de documentatie die eerder stond op  
-[developers.intastellarsolutions.com/identity/sign-in/web/docs/js-docs](https://developers.intastellarsolutions.com/identity/sign-in/web/docs/js-docs).
+# Platte HTML, CSS en JavaScript — Intastellar Accounts
+
+Deze gids is voor sites die alleen met **HTML, CSS en JavaScript** zijn gebouwd (geen React of ander UI-framework).
 
 **Technische bron van waarheid:** het gedrag hieronder komt uit het gepubliceerde npm-pakket [**`@intastellar/signin-sdk-react`**](https://www.npmjs.com/package/@intastellar/signin-sdk-react) (zoals geleverd in `dist/api.js` en `dist/useIntastellar.js`, bijv. [api.js op jsDelivr](https://cdn.jsdelivr.net/npm/@intastellar/signin-sdk-react@1.1.303/dist/api.js)). Uw platte JS-code moet overeenkomen met die implementatie om compatibel te blijven met Intastellar Accounts.
 
-> **Opmerking:** Geautomatiseerde HTTP-requests naar de legacy-**js-docs**-URL krijgen vaak alleen de gedeelde siteshell (de response body kan direct na de header stoppen), niet het volledige artikel. Als u nog een opgeslagen kopie van de oude pagina hebt, gebruik die naast deze gids; de flow hier volgt de **SDK** zodat hij niet afwijkt van productie.
-
-## Legacy scripttag (alleen ter referentie)
-
-De oude developers-sitetemplate bevatte deze tag in `<head>`:
-
-```html
-<script src="https://account.api.intastellarsolutions.com/insign/client.js"></script>
-```
-
-Die URL **serveert het script niet meer** (404). Nieuwe integraties moeten **`IntastellarAPI`** uit het npm-pakket gebruiken (gebundeld voor de browser), niet die legacy-URL.
 
 ## Wat u nodig hebt
 
@@ -230,7 +220,7 @@ window.location.reload();
 
 ## Liever React?
 
-Gebruik [**`@intastellar/signin-sdk-react`**](https://www.npmjs.com/package/@intastellar/signin-sdk-react)-componenten en **`useIntastellar`** — [Intastellar Sign-In — React-SDK en plat JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript).
+Gebruik [**`@intastellar/signin-sdk-react`**](https://www.npmjs.com/package/@intastellar/signin-sdk-react)-componenten en **`useIntastellar`** — [Intastellar Accounts — React-SDK en plat JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript).
 
 ## Gerelateerd
 

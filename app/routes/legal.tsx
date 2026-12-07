@@ -9,8 +9,8 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
   [
     "transition-colors",
     isActive
-      ? "font-medium text-brand dark:text-brand"
-      : "text-zinc-600 hover:text-brand dark:text-zinc-400 dark:hover:text-brand",
+      ? "font-medium text-accent"
+      : "text-fg-muted hover:text-accent",
   ].join(" ");
 
 export default function LegalLayout(_: Route.ComponentProps) {
@@ -18,15 +18,15 @@ export default function LegalLayout(_: Route.ComponentProps) {
   const lp = (path: string) => withLocalePrefix(path, locale);
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+      <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
         Legal
       </h1>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-2 text-sm text-fg-muted">
         Policies for the inta.dev developer portal. Company-wide agreements and
         processor terms are published on{" "}
         <a
           href="https://www.intastellarsolutions.com"
-          className="text-brand hover:text-brand-hover"
+          className="text-accent hover:text-accent-hover"
           target="_blank"
           rel="noreferrer noopener"
         >
@@ -35,7 +35,7 @@ export default function LegalLayout(_: Route.ComponentProps) {
         .
       </p>
       <nav
-        className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-zinc-200 pb-4 text-sm dark:border-zinc-700"
+        className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-line pb-4 text-sm"
         aria-label="Legal sections"
       >
         <NavLink to={lp("/legal")} end className={navClass}>
@@ -49,7 +49,7 @@ export default function LegalLayout(_: Route.ComponentProps) {
         </NavLink>
         <a
           href={CORPORATE_LEGAL.dpa}
-          className="text-zinc-600 transition-colors hover:text-brand dark:text-zinc-400 dark:hover:text-brand"
+          className="text-fg-muted transition-colors hover:text-accent"
           target="_blank"
           rel="noreferrer noopener"
         >

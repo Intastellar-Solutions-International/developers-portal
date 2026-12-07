@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useDocHeadings } from "~/hooks/use-doc-headings";
 import { useI18n } from "~/providers/i18n-provider";
 
-/** Collapsible in-page TOC for viewports below `xl` (sidebar is `lg`; TOC desktop is `xl`). */
+/** Collapsible in-page TOC for viewports below `lg`; the sticky desktop TOC takes over from `lg`. */
 export function DocTableOfContentsMobile() {
   const { t } = useI18n();
   const headings = useDocHeadings();
@@ -55,20 +55,20 @@ export function DocTableOfContentsMobile() {
   };
 
   return (
-    <div className="not-prose mb-6 xl:hidden">
+    <div className="not-prose mb-6 lg:hidden">
       <button
         type="button"
-        className="flex w-full items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-left text-sm font-medium text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-100"
+        className="flex w-full items-center justify-between rounded-lg border border-line bg-surface-muted px-4 py-3 text-left text-sm font-medium text-fg-soft"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
         {t("docs.onThisPage")}
-        <span className="text-zinc-500" aria-hidden>
+        <span className="text-fg-subtle" aria-hidden>
           {open ? "▾" : "▸"}
         </span>
       </button>
       {open ? (
-        <ul className="mt-2 space-y-0.5 rounded-lg border border-zinc-200 bg-white p-2 dark:border-zinc-700 dark:bg-zinc-900">
+        <ul className="mt-2 space-y-0.5 rounded-lg border border-line bg-surface p-2">
           {headings.map((h) => (
             <li key={h.id}>
               <button
@@ -77,8 +77,8 @@ export function DocTableOfContentsMobile() {
                   "w-full rounded-md px-3 py-2 text-left text-sm transition-colors",
                   h.depth === 3 ? "pl-6" : "pl-3",
                   activeId === h.id
-                    ? "bg-brand/15 font-medium text-brand dark:bg-brand/20"
-                    : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800",
+                    ? "bg-accent-soft font-medium text-accent"
+                    : "text-fg-muted hover:bg-subtle",
                 ].join(" ")}
                 onClick={() => scrollTo(h.id)}
               >
@@ -142,12 +142,12 @@ export function DocTableOfContents() {
   };
 
   return (
-    <aside className="hidden w-54 shrink-0 xl:block">
+    <aside className="hidden w-44 shrink-0 lg:block xl:w-54">
       <nav className="sticky top-24 space-y-3" aria-label={t("docs.onThisPage")}>
-        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">
           {t("docs.onThisPage")}
         </p>
-        <ul className="space-y-0.5 border-l border-zinc-200 dark:border-zinc-700">
+        <ul className="space-y-0.5 border-l border-line">
           {headings.map((h) => (
             <li key={h.id}>
               <a
@@ -156,8 +156,8 @@ export function DocTableOfContents() {
                   "block border-l-2 py-1.5 text-sm leading-snug transition-colors -ml-px",
                   h.depth === 3 ? "pl-5" : "pl-3",
                   activeId === h.id
-                    ? "border-brand font-medium text-brand dark:text-brand"
-                    : "border-transparent text-zinc-600 hover:border-brand/40 hover:text-brand dark:text-zinc-400 dark:hover:border-brand/50 dark:hover:text-brand",
+                    ? "border-brand font-medium text-fg"
+                    : "border-transparent text-fg-subtle hover:border-line-strong hover:text-fg",
                 ].join(" ")}
                 onClick={(e) => {
                   e.preventDefault();

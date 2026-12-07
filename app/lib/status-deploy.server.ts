@@ -6,8 +6,8 @@ export type StatusDeployPublic = {
   commitUrl: string | null;
 };
 
-/** Default: [intastellar-cookie-solutions](https://github.com/felixaschultz/intastellar-cookie-solutions) `development` tip. */
-const DEFAULT_GITHUB_REPO = "felixaschultz/intastellar-cookie-solutions";
+/** Default: [intastellar-consents-banner](https://github.com/felixaschultz/intastellar-consents-banner) `development` tip. */
+const DEFAULT_GITHUB_REPO = "felixaschultz/intastellar-consents-banner";
 const DEFAULT_GITHUB_REF = "production";
 
 const CACHE_TTL_OK_MS = 5 * 60 * 1000;

@@ -51,7 +51,13 @@ Assim que a tag de script estiver na página, estes eventos são disparados sem 
 
 Consulte [Eventos rastreados automaticamente](/docs/analytics/v1/auto-tracked-events) para a referência completa de payload de cada evento.
 
-## Verificar a instalação
+## Consentimento e privacidade
+
+O embed lê o estado de consentimento do cookie do Intastellar Consents automaticamente — nenhuma configuração extra é necessária se você já usa o Intastellar Consents. Com consentimento mínimo, apenas dados anônimos de visualização de página são coletados. Com consentimento completo (categoria Estatísticas concedida), IDs de sessão, parâmetros UTM e dados de conversão são incluídos.
+
+Consulte [Níveis de consentimento e privacidade](/docs/analytics/v1/consent-tiers) para a análise completa.
+
+## Verifique se funciona
 
 Abra o **Feed de eventos ao vivo** no seu painel. Dentro de alguns segundos após carregar uma página rastreada, um evento `pageview` deve aparecer.
 
@@ -62,9 +68,3 @@ Se nada aparecer:
 3. Verifique se nenhuma extensão do navegador, bloqueador de anúncios ou regra de Content Security Policy está bloqueando a requisição.
 
 Consulte [Solução de problemas](/docs/analytics/v1/troubleshooting) para uma lista de verificação de diagnóstico completa.
-
-## Consentimento e privacidade
-
-O embed lê o estado de consentimento do cookie do Intastellar Consents automaticamente — nenhuma configuração extra é necessária se você já usa o Intastellar Consents. Com consentimento mínimo, apenas dados anônimos de visualização de página são coletados. Com consentimento completo (categoria Estatísticas concedida), IDs de sessão, parâmetros UTM e dados de conversão são incluídos.
-
-Consulte [Níveis de consentimento e privacidade](/docs/analytics/v1/consent-tiers) para a análise completa.

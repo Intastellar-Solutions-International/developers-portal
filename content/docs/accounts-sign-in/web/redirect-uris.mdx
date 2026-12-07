@@ -1,44 +1,31 @@
 ---
-title: Redirect URIs and callbacks
-sidebar_label: Redirect URIs
-description: Register exact callback URLs for Intastellar Accounts web sign-in and avoid common redirect mismatch errors.
+title: Login and redirect URIs
+sidebar_label: Login URIs
+description: Register the exact login URIs Intastellar Accounts may return visitors to, and avoid common mismatch errors.
 order: 30
+lastUpdated: "2026-12-06"
 ---
 
-Intastellar only completes sign-in return flows to **pre-registered** URLs (or URIs your client registration allows for the **login URI** used by the React SDK). A typo, wrong scheme, or trailing slash mismatch causes `redirect_uri_mismatch` or similar errors.
+# Login and redirect URIs
 
-If you **change the public hostname** of your app (for example after a domain migration), update your Intastellar client so allowed **redirect / login** entries match the **new** origin and paths. SDKs often derive a **login URI** from the current page (`hostname`, `port`, `pathname`) unless you override it—register the values you actually send.
+Intastellar only completes sign-in for **pre-registered** URIs. The SDK sends a **login URI** with every sign-in (the `continue` parameter). If you don't set `loginUri`, the SDK derives it from the current page: **hostname + port + pathname** (without `https://`). Register the values you actually send.
 
 ## Rules of thumb
 
-1. **HTTPS in production** — `http://localhost` is often allowed for development; production should use `https://`.
-2. **Exact match** — `https://app.example.com/callback` and `https://app.example.com/callback/` are different paths; register the one you use in the authorize request.
-3. **No wildcards** in most setups — register each concrete callback path (or follow your console’s documented pattern if path templates are supported).
-4. **Query strings** — avoid putting dynamic query strings in the registered URI unless your registration explicitly allows it; prefer a fixed path and pass internal context via `state`.
+1. **HTTPS in production** — `localhost` is usually fine for development; production should use HTTPS.
+2. **Exact match** — `app.example.com/login` and `app.example.com/login/` are different. Register the form you use.
+3. **Pin it** — set `loginUri` explicitly in production so it doesn't change with the page the button is on.
 
 ## Multiple environments
 
-Register separate redirect URIs (or separate clients) for:
+Register separate login URIs (or separate client IDs) for:
 
-- Local development (`http://127.0.0.1:5173/auth/callback`, etc.)
+- Local development (for example `localhost:5173`)
 - Staging
 - Production
 
-This limits blast radius if a secret leaks in a non-production client.
+## After a domain change
 
-## SPA routers
+If your site's public hostname changes (for example after a migration), update the registered login URIs — and the **sign-in domain** on your [API key](/docs/accounts-sign-in/web/partner-sites) — to the new host before you switch traffic.
 
-If you use hash routing (`/#/callback`), check whether your identity provider allows that pattern for redirects; many require **path-based** URLs (`/auth/callback`) for the OAuth callback.
-
-## After redirect
-
-On the callback route:
-
-1. Read `code` and `state` from the query string.
-2. Verify `state` against what you stored when you started the flow.
-3. Exchange the code at the token endpoint (see [Authorization code flow](/docs/accounts-sign-in/web/authorization-code-flow)).
-4. Redirect the user to the final in-app destination (dashboard, return URL stored in `state`, etc.).
-
-## Next
-
-[Sessions, cookies, and tokens](/docs/accounts-sign-in/web/sessions-and-cookies) for how to persist the signed-in user safely after a successful callback.
+{/* TODO(Felix): describe where developers register login URIs (developer portal or Intastellar support). */}

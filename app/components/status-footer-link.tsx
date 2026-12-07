@@ -5,7 +5,7 @@ import { withLocalePrefix } from "~/lib/i18n/localized-path";
 import { useI18n } from "~/providers/i18n-provider";
 
 const linkClass =
-  "text-zinc-600 transition-colors hover:text-brand dark:text-zinc-400 dark:hover:text-brand";
+  "text-fg-muted transition-colors hover:text-accent";
 
 type StatusJson = {
   snapshot: {

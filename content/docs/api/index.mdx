@@ -1,0 +1,54 @@
+---
+title: API reference
+description: HTTP APIs for Intastellar Consents, Intastellar Analytics, Intastellar Accounts, and the inta.dev status service — base URLs, authentication, errors, and endpoints.
+sidebar_label: Overview
+order: 0
+hub_order: 40
+hub_tagline: Base URLs, authentication, errors, and endpoints for every product.
+lastUpdated: "2026-12-06"
+related:
+  - title: Authentication
+    href: /docs/api/authentication
+  - title: Errors
+    href: /docs/api/errors
+---
+
+# API reference
+
+Endpoints for Intastellar products, grouped by product. Each page lists the HTTP method, path, parameters, and a request/response example.
+
+> **Status of this reference:** the **Status API** is documented in full, generated from the inta.dev source. The other products only list endpoints that are already documented in the guides. More product endpoints will be added as they are published.
+
+## Base URLs
+
+| Product | Base URL | Used for |
+| --- | --- | --- |
+| Intastellar Accounts | `https://apis.intastellaraccounts.com` | Token verification, current user |
+| Intastellar Accounts (hosted sign-in) | `https://www.intastellaraccounts.com` | Sign-in and sign-up pages opened in a popup |
+| Intastellar Analytics | `https://analytics.consentsmanagement.com` | Tracking embed and event collection |
+| Intastellar Consents | `https://cdn.intastellar.eu` | Banner script (`uc.js`); the banner itself has a JavaScript API, not an HTTP API |
+| inta.dev status | `https://inta.dev/api` | Service status, uptime, status feed |
+
+### Which domain does what
+
+The products run on a few brand domains, one job each:
+
+- **`intastellaraccounts.com`** — Intastellar Accounts: `www.` hosts the sign-in pages, `apis.` the Accounts API.
+- **`consentsmanagement.com`** — Intastellar Analytics: `analytics.` serves the tracking embed and receives events.
+- **`intastellar.eu`** — static files: `cdn.` serves the Intastellar Consents banner script (`uc.js`).
+- **`inta.dev`** — this developer portal, its docs, and the public Status API.
+
+{/* TODO(Felix): list any other production base URLs (for example a Consents or Analytics management API) and whether a sandbox / staging environment exists. */}
+
+## Pages
+
+- [Authentication](/docs/api/authentication) — API keys and Bearer tokens
+- [Rate limits](/docs/api/rate-limits)
+- [Errors](/docs/api/errors) — error format and status codes
+- Endpoints: [Intastellar Consents](/docs/api/consents) · [Intastellar Analytics](/docs/api/analytics) · [Intastellar Accounts](/docs/api/accounts) · [Status](/docs/api/status)
+
+## OpenAPI
+
+An OpenAPI 3.1 description of the Status API is available: [download `status.openapi.json`](/openapi/status.openapi.json).
+
+{/* TODO(Felix): OpenAPI files for the product APIs can be added once their endpoints are confirmed. */}

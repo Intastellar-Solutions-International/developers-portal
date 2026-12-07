@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore, type KeyboardEvent } from "react";
 
 import {
   getColorSchemeIsDarkServerSnapshot,
@@ -7,45 +7,7 @@ import {
 } from "~/lib/color-scheme";
 import { useColorScheme } from "~/providers/color-scheme-provider";
 import { useI18n } from "~/providers/i18n-provider";
-
-function SunIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-    </svg>
-  );
-}
-
-function MoonIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-    </svg>
-  );
-}
+import { MoonIcon, SunIcon } from "~/components/ui/icons";
 
 function useResolvedColorSchemeIsDark(): boolean {
   return useSyncExternalStore(
@@ -56,31 +18,45 @@ function useResolvedColorSchemeIsDark(): boolean {
 }
 
 const trackClass =
-  "inline-flex rounded-full bg-zinc-200/90 p-0.5 dark:bg-zinc-600/80";
+  "inline-flex rounded-full bg-subtle/90 p-0.5";
 
 const segmentClass =
   "flex h-9 w-9 items-center justify-center rounded-full transition-colors";
 
 const segmentInactiveClass =
-  "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100";
+  "text-fg-subtle hover:text-fg-soft";
 
 const segmentActiveClass =
-  "bg-white text-brand shadow-sm dark:bg-zinc-800 dark:text-brand";
+  "bg-surface text-accent shadow-sm";
 
 function SunMoonToggle({ className = "" }: { className?: string }) {
   const { setPreference } = useColorScheme();
   const { t } = useI18n();
   const isDark = useResolvedColorSchemeIsDark();
+  const lightRef = useRef<HTMLButtonElement>(null);
+  const darkRef = useRef<HTMLButtonElement>(null);
+
+  /** Radio group pattern: one Tab stop; arrow keys switch theme and move focus. */
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    const nextDark = !isDark;
+    setPreference(nextDark ? "dark" : "light");
+    (nextDark ? darkRef : lightRef).current?.focus();
+  };
 
   return (
     <div
       className={`${trackClass} ${className}`.trim()}
       role="radiogroup"
       aria-label={t("a11y.colorTheme")}
+      onKeyDown={onKeyDown}
     >
       <button
         type="button"
         role="radio"
+        ref={lightRef}
+        tabIndex={!isDark ? 0 : -1}
         className={`${segmentClass} ${!isDark ? segmentActiveClass : segmentInactiveClass}`}
         aria-checked={!isDark}
         aria-label={t("a11y.lightTheme")}
@@ -92,6 +68,8 @@ function SunMoonToggle({ className = "" }: { className?: string }) {
       <button
         type="button"
         role="radio"
+        ref={darkRef}
+        tabIndex={isDark ? 0 : -1}
         className={`${segmentClass} ${isDark ? segmentActiveClass : segmentInactiveClass}`}
         aria-checked={isDark}
         aria-label={t("a11y.darkTheme")}

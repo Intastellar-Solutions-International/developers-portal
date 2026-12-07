@@ -1,0 +1,86 @@
+---
+title: Next.js
+description: Laden Sie Intastellar Consents aus Ihrem Next.js-Root-Layout (App Router oder Pages Router), damit das Banner auf jeder Route vor Analytics läuft.
+sidebar_label: Next.js
+order: 10
+lastUpdated: "2026-12-06"
+related:
+  - title: SPAs und SSR
+    href: /docs/cookie-banner/javascript/spa-and-ssr
+  - title: Schnellstart
+    href: /docs/cookie-banner/quickstart
+  - title: Google Consent Mode v2
+    href: /docs/cookie-banner/google-consent-mode
+---
+
+# Next.js
+
+Fügen Sie die beiden Skripte von Intastellar Consents in das **Root-Layout** ein, damit sie auf jeder Route Teil des serverseitig gerenderten HTML sind. Warum die Reihenfolge in hydrierten Apps wichtig ist: [SPAs und SSR](/docs/cookie-banner/javascript/spa-and-ssr).
+
+## App Router (`app/layout.tsx`)
+
+```tsx
+// app/layout.tsx
+const intaConfig = {
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: {
+    rootDomain: "YOURDOMAIN.com",
+    company: "Your company name",
+  },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: `window.INTA = ${JSON.stringify(intaConfig)};` }}
+        />
+        <script src="https://cdn.intastellar.eu/uc.js" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+Platzieren Sie diese beiden Tags **über** allen Analytics-, Werbe- oder Pixel-Skripten. Wenn Sie `next/script` für Analytics nutzen, läuft es nach dieser Inline-Reihenfolge im Dokument.
+
+## Pages Router (`pages/_document.tsx`)
+
+```tsx
+// pages/_document.tsx
+import { Head, Html, Main, NextScript } from "next/document";
+
+const intaConfig = {
+  policy_link: "https://YOURDOMAIN.com/privacy-policy",
+  settings: { rootDomain: "YOURDOMAIN.com", company: "Your company name" },
+};
+
+export default function Document() {
+  return (
+    <Html lang="en">
+      <Head>
+        <script
+          dangerouslySetInnerHTML={{ __html: `window.INTA = ${JSON.stringify(intaConfig)};` }}
+        />
+        <script src="https://cdn.intastellar.eu/uc.js" />
+      </Head>
+      <body>
+        <Main />
+        <NextScript />
+      </body>
+    </Html>
+  );
+}
+```
+
+## Häufige Fehler
+
+- **Banner in einer Seitenkomponente laden.** Client-Komponenten werden erst nach der Hydrierung gemountet, sodass Tracker im Layout zuerst laufen können. Nutzen Sie immer das Root-Layout oder `_document`.
+- **Doppelt einbinden.** Eine zweite Kopie (zum Beispiel aus einem GTM-Tag) setzt die Einwilligungswahl zurück. Behalten Sie genau eine.
+- **Clientseitige Navigation.** Sie müssen die Skripte bei Routenwechseln nicht erneut ausführen; das Banner bleibt für die gesamte Sitzung geladen.
+
+## Prüfen, ob es funktioniert
+
+Öffnen Sie ein privates Fenster und laden Sie eine beliebige Route. Das Banner sollte erscheinen, und unter DevTools → Netzwerk sollte `uc.js` vor Ihren Analytics-Anfragen von `cdn.intastellar.eu` laden. Wechseln Sie zu einer anderen Route: Der Banner-Status darf nicht zurückgesetzt werden. Weitere Prüfungen: [Schnellstart → Prüfen, ob es funktioniert](/docs/cookie-banner/quickstart).

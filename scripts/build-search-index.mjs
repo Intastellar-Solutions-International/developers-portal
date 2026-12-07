@@ -66,6 +66,8 @@ async function main() {
       const description =
         typeof data.description === "string" ? data.description : "";
       const text = content
+        // MDX comments ({/* … */}) are hidden notes, never page text.
+        .replace(/\{\/\*[\s\S]*?\*\/\}/g, " ")
         .replace(/^```\w*$/gm, "")
         .replace(/[#>*`[\]()|-]/g, " ")
         .replace(/\s+/g, " ")

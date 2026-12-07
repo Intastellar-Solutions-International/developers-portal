@@ -1,52 +1,38 @@
 ---
-title: Afmelden, fouten en troubleshooting
-sidebar_label: Afmelden en fouten
-description: Beëindig Intastellar Accounts-sessies veilig en interpreteer veelvoorkomende OAuth-fouten van authorize- en token-endpoints.
+title: Uitloggen, fouten en probleemoplossing
+sidebar_label: Uitloggen en fouten
+description: Beëindig sessies van Intastellar Accounts veilig en los veelvoorkomende inlogproblemen op — geblokkeerde pop-ups, login-URI's die niet overeenkomen en sessies die niet willen verdwijnen.
 order: 70
+lastUpdated: "2026-12-06"
 ---
 
-## Afmelden
+# Uitloggen, fouten en probleemoplossing
 
-1. **Intastellar-clientcookie op uw origin wissen** — roep **`Intastellar.accounts.signout()`** aan. De Intastellar-browserclient verwijdert daarmee momenteel de cookie **`inta_account`** (first-party op de origin van uw site). Laad eerst het Intastellar-accounts-script / de globale namespace en roep de API defensief aan (bijv. `Intastellar?.accounts?.signout?.()`).
-2. **Uw applicatiesessie wissen** — verwijder of invalideer **uw eigen** appsessiecookie (bijv. HttpOnly) en serverside sessierecord. De SDK-stap vervangt geen eigen backend- of BFF-sessie.
-3. **IdP- / SSO-afmelden (optioneel, aanbevolen voor volledige SSO-afbouw)** — als uw integratie een **end-session**- of logout-URL op de identity-host gebruikt, stuur de gebruiker daarheen met parameters uit uw integratiegids (`id_token_hint`, `post_logout_redirect_uri`, `client_id`, enz.) zodat SSO-cookies op Intastellars identity-domein worden gewist.
-4. **Return-URL** — stuur de gebruiker na afmelden naar een publieke pagina op uw site.
+## Uitloggen
 
-Zonder stap 3 (als u afhankelijk bent van SSO op het identity-domein) kan de gebruiker nog een IdP-sessie hebben en **stille SSO** krijgen bij de volgende `authorize`-redirect, ook als `inta_account` al weg is.
+1. **Wis de clientcookie van Intastellar op uw origin** — roep **`Intastellar.accounts.signout()`** aan. Die verwijdert de cookie **`inta_account`** (first-party op de origin van uw site). Laad eerst het accounts-script van Intastellar en beveilig de aanroep als de API mogelijk ontbreekt (bijvoorbeeld `Intastellar?.accounts?.signout?.()`). Met de React-hook roept u **`logout()`** aan.
+2. **Beëindig uw applicatiesessie** — verwijder of ontkracht **uw** sessiecookie (bijvoorbeeld HttpOnly) en alle sessiegegevens op de server. Uitloggen via de SDK vervangt uw eigen backendsessie niet.
+3. **Terugkeer-URL** — stuur de bezoeker naar een openbare pagina van uw site.
 
-## Veelvoorkomende authorize-fouten
+## Veelvoorkomende problemen
 
-| `error` (typisch) | Betekenis |
-| ----------------- | ------- |
-| `invalid_request` | Ontbrekende of ongeldige parameter (bijv. verkeerde `redirect_uri`). |
-| `unauthorized_client` | Client niet toegestaan voor deze flow of scope. |
-| `access_denied` | Gebruiker heeft geannuleerd of toestemming geblokkeerd. |
-| `invalid_scope` | Gevraagde scope niet toegestaan voor de client. |
+| Symptoom | Waarschijnlijke oorzaak | Oplossing |
+| --- | --- | --- |
+| Er gebeurt niets bij klikken | De browser heeft de pop-up geblokkeerd | Roep `signin()` direct aan vanuit de klikhandler; sta pop-ups toe voor uw origin |
+| Pop-up opent en sluit zonder in te loggen | De login-URI is niet geregistreerd | Registreer de exacte URI die de SDK stuurt — zie [Login- en redirect-URI's](/docs/accounts-sign-in/web/redirect-uris) |
+| `loginCallback` draait nooit | Uw pagina bevestigt het token niet | Antwoord direct op de `postMessage` van de pop-up — zie [Platte HTML, CSS en JavaScript](/docs/accounts-sign-in/web/plain-html-css-js) |
+| Uw backend weigert het token | Token verlopen of gewijzigd | Controleer met `GET /verify` direct na het inloggen ([API-referentie](/docs/api/accounts)) |
+| Na uitloggen nog steeds ‘ingelogd’ | Maar één van de twee sessies is gewist | Wis zowel de SDK-cookie (`signout()` / `logout()`) **als** uw eigen sessie |
 
-Toon altijd een veilige boodschap aan de gebruiker en log `error_description` server-side voor support.
+## React-SDK (pop-up)
 
-## Veelvoorkomende token-fouten
+- **Pop-up geblokkeerd** — de SDK opent een nieuw venster; browsers kunnen het blokkeren als de aanroep niet uit een klik komt.
+- **`logout` vs. globale `signout`** — **`logout`** van de hook beëindigt de clientsessie van uw app; de onderliggende client-API is **`Intastellar.accounts.signout()`**, die de cookie **`inta_account`** op uw origin verwijdert.
+- **Meteen na uitloggen weer ingelogd** — de eigen inlogsessie van Intastellar op `intastellaraccounts.com` kan blijven bestaan, waardoor de volgende pop-up zonder wachtwoord kan slagen. De cookies van uw site wissen logt de bezoeker niet uit bij Intastellar zelf. Zie [Sessies, cookies en tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
 
-| `error` | Betekenis |
-| ------- | ------- |
-| `invalid_grant` | Code verlopen, al gebruikt, of `redirect_uri` / PKCE-mismatch. |
-| `invalid_client` | Verkeerde `client_id` / `client_secret`. |
-| `invalid_request` | Malformed body of ontbrekend veld. |
+## Controlelijst voor probleemoplossing
 
-Authorization codes zijn meestal **eenmalig** en kortlevend. Bij dubbele submit van de callback of retry met dezelfde code: verwacht `invalid_grant`.
-
-## React-SDK (popup)
-
-- **Popup geblokkeerd** — de SDK opent een nieuw venster; browsers kunnen het blokkeren. Sta popups toe voor uw origin of gebruik een flow zonder `window.open` als uw product dat ondersteunt.
-- **`logout` vs globaal `signout`** — de hook-**`logout`** beëindigt de clientsessie in uw app; de onderliggende API is **`Intastellar.accounts.signout()`**, die het **`inta_account`**-cookie op uw origin verwijdert.
-- **Nog « ingelogd » na portal of cookie-opruiming** — third-party cookies of IdP-sessie kunnen ervoor zorgen dat **`getUsers()`** nog een gebruiker teruggeeft tot **end-session** / IdP-afmelden of verdere opruiming; alleen **`inta_account`** wissen leegt niet altijd de identity-host. Zie [Sessies, cookies en tokens](/docs/accounts-sign-in/web/sessions-and-cookies).
-
-## Troubleshooting-checklist
-
-- [Redirect-URI](/docs/accounts-sign-in/web/redirect-uris) komt **exact** overeen met de geregistreerde waarde (schema, host, pad, geen extra query).
-- `state` komt overeen met wat u voor deze poging opsloeg.
-- PKCE: dezelfde `code_verifier` die de verzonden `code_challenge` opleverde.
-- Klokskew: zorg dat servertijd klopt voor JWT `exp`-validatie.
-- CORS: token-endpoint-calls vanuit de browser falen vaak by design — gebruik uw backend.
-
-Voor een volledige walkthrough van het happy path, zie [Authorization code flow](/docs/accounts-sign-in/web/authorization-code-flow).
+- De [login-URI](/docs/accounts-sign-in/web/redirect-uris) komt **exact** overeen met de geregistreerde waarde (schema, host, pad).
+- `signin()` wordt door een klik gestart, en pop-ups zijn toegestaan.
+- Uw `message`-listener controleert `event.origin` en bevestigt het token direct.
+- Uw server controleert het token voordat hij een sessie aanmaakt.

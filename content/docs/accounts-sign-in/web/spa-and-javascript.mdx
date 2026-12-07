@@ -1,35 +1,33 @@
 ---
 title: SPAs and JavaScript clients
 sidebar_label: SPAs & JavaScript
-description: Use PKCE without a client secret, protect tokens in the browser, and avoid common SPA pitfalls with Intastellar Accounts.
+description: Add Sign in with Intastellar to a single-page app safely — the SDK popup flow, keeping tokens out of reach, and server-side verification.
 order: 50
+lastUpdated: "2026-12-06"
 ---
 
-Single-page applications cannot safely store a **client secret**. Use the authorization code flow with **PKCE** only, **or** use the official **`@intastellar/signin-sdk-react`** package if you target React and Intastellar supports it for your client — the SDK uses a **popup** and token verification instead of you wiring the authorize URL and token `POST` by hand.
+# SPAs and JavaScript clients
 
-For React and vanilla JS patterns (with **placeholder** examples only), see [Intastellar Sign-In — React SDK and plain JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript).
+Single-page apps can't keep secrets, and they don't need to: the [`@intastellar/signin-sdk-react`](https://www.npmjs.com/package/@intastellar/signin-sdk-react) package (or the [plain JavaScript](/docs/accounts-sign-in/web/plain-html-css-js) equivalent) opens Intastellar's sign-in in a **popup** and returns a token to your page.
 
-## Flow summary (manual code + PKCE)
+For copy-ready React and vanilla JavaScript examples, see [Intastellar Accounts — React SDK and plain JavaScript](/docs/accounts-sign-in/web/integrating-react-and-javascript).
 
-1. Generate `code_verifier` (high-entropy random string) and derive `code_challenge` (S256).
-2. Store `code_verifier` where you can read it on callback — e.g. `sessionStorage` for the tab, or an encrypted cookie via a small BFF.
-3. Redirect to `AUTHORIZATION_ENDPOINT` with `code_challenge` / `code_challenge_method=S256`.
-4. On callback, send `code` + `code_verifier` to your **backend** (recommended) or to the token endpoint if the product allows public clients without a secret (confirm in console).
+## Verify on your backend
 
-## Prefer a backend-for-frontend (BFF)
+If your SPA talks to your own API, send the token there and verify it before creating a session:
 
-Even in a SPA, the **token exchange** and **refresh** are safer on a same-origin API:
+- Your API calls `GET https://apis.intastellaraccounts.com/verify` with the token ([API reference](/docs/api/accounts)).
+- The browser then receives only an **opaque session cookie** (HttpOnly, Secure) from your API.
+- Tokens never need to live in `localStorage`.
 
-- Browser receives only an **opaque session cookie** from your API.
-- Refresh tokens never touch `localStorage`.
-- CORS and CSRF can be controlled on your domain.
+If you handle the token entirely in the browser, keep it in memory, avoid `localStorage`, and treat XSS as a full compromise of the session.
 
-If you must handle tokens entirely in the browser, minimize lifetime, avoid `localStorage` for refresh tokens, and plan for XSS as a full compromise of the session.
+## Popups and iframes
 
-## CORS and iframes
-
-Do not embed the Intastellar login UI in a hidden iframe unless the product explicitly supports silent or embedded flows. Prefer full-page redirect for sign-in and sign-out.
+- Don't embed the Intastellar sign-in in an iframe; the SDK opens it in a popup.
+- Call `signin()` directly from a click handler so browsers don't block the popup.
+- Check `event.origin` on every `postMessage` before trusting the data.
 
 ## Next
 
-[Server-side (confidential) clients](/docs/accounts-sign-in/web/backend-exchange) if you also serve a traditional backend.
+[Accounts for partner sites](/docs/accounts-sign-in/web/partner-sites) — token verification and allowed hosts end to end.

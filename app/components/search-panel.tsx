@@ -13,7 +13,7 @@ import { useI18n } from "~/providers/i18n-provider";
 import type { SearchDocument } from "~/lib/search-index.server";
 
 const resultClass =
-  "block w-full rounded-lg border border-zinc-200 bg-white px-4 py-3 text-left transition-colors hover:border-brand/50 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:border-brand/45";
+  "block w-full rounded-lg border border-line bg-surface px-4 py-3 text-left transition-colors hover:border-brand/50";
 
 const resultClassActive =
   "ring-2 ring-brand/35 border-brand/50 dark:border-brand/40";
@@ -124,17 +124,17 @@ export function SearchPanel({
           placeholder={t("search.placeholder")}
           autoComplete="off"
           spellCheck={false}
-          className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-3 text-zinc-900 shadow-sm outline-none ring-brand focus:border-brand focus:ring-2 focus:ring-brand/30 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-50"
+          className="w-full rounded-lg border border-line-strong bg-surface px-4 py-3 text-fg shadow-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/60"
         />
       </label>
       {documents.length === 0 ? (
         <p className="mt-4 text-sm text-amber-800 dark:text-amber-200">
           {t("search.noIndexRun")}{" "}
-          <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-800">
+          <code className="rounded bg-subtle px-1">
             node scripts/build-search-index.mjs
           </code>{" "}
           {t("search.noIndexOr")}{" "}
-          <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-800">
+          <code className="rounded bg-subtle px-1">
             npm run build
           </code>
           {t("search.noIndexRestart")}
@@ -157,14 +157,14 @@ export function SearchPanel({
                 onClick={() => onPick(hit.href)}
                 onMouseEnter={() => setActiveIndex(index)}
               >
-                <span className="font-medium text-zinc-900 dark:text-zinc-50">
+                <span className="font-medium text-fg">
                   {hit.title}
                 </span>
-                <span className="mt-0.5 block text-xs text-zinc-500 dark:text-zinc-400">
+                <span className="mt-0.5 block text-xs text-fg-subtle">
                   {hit.product} · {hit.href}
                 </span>
                 {hit.description ? (
-                  <span className="mt-1 block text-sm text-zinc-600 dark:text-zinc-400">
+                  <span className="mt-1 block text-sm text-fg-muted">
                     {hit.description}
                   </span>
                 ) : null}
@@ -175,14 +175,14 @@ export function SearchPanel({
                 className={hitClass(activeIndex === index)}
                 onMouseEnter={() => setActiveIndex(index)}
               >
-                <span className="font-medium text-zinc-900 dark:text-zinc-50">
+                <span className="font-medium text-fg">
                   {hit.title}
                 </span>
-                <span className="mt-0.5 block text-xs text-zinc-500 dark:text-zinc-400">
+                <span className="mt-0.5 block text-xs text-fg-subtle">
                   {hit.product} · {hit.href}
                 </span>
                 {hit.description ? (
-                  <span className="mt-1 block text-sm text-zinc-600 dark:text-zinc-400">
+                  <span className="mt-1 block text-sm text-fg-muted">
                     {hit.description}
                   </span>
                 ) : null}
@@ -195,8 +195,8 @@ export function SearchPanel({
         <p
           className={
             variant === "overlay"
-              ? "px-4 pb-4 text-sm text-zinc-600 dark:text-zinc-400"
-              : "mt-8 text-sm text-zinc-600 dark:text-zinc-400"
+              ? "px-4 pb-4 text-sm text-fg-muted"
+              : "mt-8 text-sm text-fg-muted"
           }
         >
           {t("search.noResults")}
@@ -208,14 +208,14 @@ export function SearchPanel({
   if (variant === "overlay") {
     return (
       <div className="flex min-h-0 flex-1 flex-col" data-search-overlay>
-        <div className="border-b border-zinc-200 px-4 pb-3 pt-4 dark:border-zinc-700">
+        <div className="border-b border-line px-4 pb-3 pt-4">
           <h2
             id="search-overlay-title"
-            className="text-lg font-semibold text-zinc-900 dark:text-zinc-50"
+            className="text-lg font-semibold text-fg"
           >
             {t("search.title")}
           </h2>
-          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1 text-xs text-fg-subtle">
             {t("search.overlayHelp")}
           </p>
         </div>
@@ -226,10 +226,10 @@ export function SearchPanel({
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+      <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
         {t("search.title")}
       </h1>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-2 text-sm text-fg-muted">
         {t("search.pageIntro")}
       </p>
       {inner}
