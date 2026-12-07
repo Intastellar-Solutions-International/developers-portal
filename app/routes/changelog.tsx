@@ -51,33 +51,27 @@ function tabClass(active: boolean) {
 
 function GithubEntryList({
   data,
+  product,
   emptyHint,
 }: {
   data: GithubChangelogResult;
+  /** Product name for the intro line, e.g. "Intastellar Consents". */
+  product: string;
   emptyHint: string;
 }) {
   const { entries, repo, error } = data;
   return (
     <>
       <p className="mt-2 text-sm text-fg-muted">
-        Repository{" "}
+        Release notes for {product}.{" "}
         <a
           href={`https://github.com/${repo}`}
           className="text-accent hover:text-accent-hover"
           target="_blank"
           rel="noreferrer noopener"
         >
-          {repo}
+          View on GitHub ↗
         </a>
-        .{" "}
-        <strong className="font-medium text-fg-soft">
-          Releases
-        </strong>{" "}
-        are listed when available; otherwise{" "}
-        <strong className="font-medium text-fg-soft">
-          tags
-        </strong>{" "}
-        appear without notes.
       </p>
       {error && entries.length === 0 ? (
         <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-100">
@@ -246,6 +240,7 @@ export default function ChangelogPage() {
           </h2>
           <GithubEntryList
             data={consents}
+            product="Intastellar Consents"
             emptyHint="No releases or tags returned for this repository."
           />
         </section>
@@ -260,6 +255,7 @@ export default function ChangelogPage() {
           {analyticsRepoConfigured ? (
             <GithubEntryList
               data={analytics}
+              product="Intastellar Analytics"
               emptyHint="No releases or tags returned for this repository."
             />
           ) : (
@@ -313,6 +309,7 @@ export default function ChangelogPage() {
             ) : (
               <GithubEntryList
                 data={signinGithub}
+                product="Intastellar Accounts"
                 emptyHint="No releases or tags returned for this repository."
               />
             )}
