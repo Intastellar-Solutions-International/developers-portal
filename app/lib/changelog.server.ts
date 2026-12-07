@@ -244,7 +244,8 @@ export type ChangelogData = {
   consents: RenderedGithubChangelog;
   signinGithub: RenderedGithubChangelog;
   analytics: RenderedGithubChangelog;
-  analyticsRepoConfigured: boolean;
+  /** Intastellar Analytics ships in the Intastellar Consents repo unless a separate repo is configured. */
+  analyticsInConsentsRepo: boolean;
   signinNpm: NpmChangelogResult;
 };
 
@@ -269,7 +270,7 @@ async function fetchChangelogData(): Promise<ChangelogData> {
   const [consentsRaw, signinGithubRaw, analyticsRaw, signinNpm] = await Promise.all([
     fetchGithubChangelog(consentsRepo),
     fetchGithubChangelog(signinRepo),
-    analyticsRepo
+    analyticsRepo && analyticsRepo !== consentsRepo
       ? fetchGithubChangelog(analyticsRepo)
       : Promise.resolve<GithubChangelogResult>({ entries: [], repo: "", error: null }),
     fetchNpmPackageVersions(signinNpmPackage),
@@ -278,14 +279,14 @@ async function fetchChangelogData(): Promise<ChangelogData> {
   const [consents, signinGithub, analytics] = await Promise.all([
     renderEntries(consentsRaw),
     renderEntries(signinGithubRaw),
-    renderEntries(analyticsRaw),
+    analyticsRepo && analyticsRepo !== consentsRepo ? renderEntries(analyticsRaw) : null,
   ]);
 
   return {
     consents,
     signinGithub,
-    analytics,
-    analyticsRepoConfigured: Boolean(analyticsRepo),
+    analytics: analytics ?? consents,
+    analyticsInConsentsRepo: !analytics,
     signinNpm,
   };
 }
@@ -340,7 +341,8 @@ export async function getLatestChangelogEntries(limit = 3): Promise<LatestChange
       );
   const all: LatestChangelogEntry[] = [
     ...fromGithub("consents", d.consents),
-    ...fromGithub("analytics", d.analytics),
+    // Shared repo: these releases are already listed as Consents.
+    ...(d.analyticsInConsentsRepo ? [] : fromGithub("analytics", d.analytics)),
     ...accounts,
     ...accountsNpm,
   ];

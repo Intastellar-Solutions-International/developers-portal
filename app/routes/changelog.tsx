@@ -186,7 +186,7 @@ function NpmEntryList({ data }: { data: NpmChangelogResult }) {
 }
 
 export default function ChangelogPage() {
-  const { consents, signinGithub, analytics, analyticsRepoConfigured, signinNpm } = useLoaderData<typeof loader>();
+  const { consents, signinGithub, analytics, analyticsInConsentsRepo, signinNpm } = useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
   const rawPlatform = searchParams.get("platform");
   const platform: Platform =
@@ -252,17 +252,24 @@ export default function ChangelogPage() {
           >
             Intastellar Analytics
           </h2>
-          {analyticsRepoConfigured ? (
+          {analyticsInConsentsRepo ? (
+            <>
+              <p className="mt-2 text-sm text-fg-muted">
+                Intastellar Analytics ships as part of Intastellar Consents, so its changes are
+                included in the Intastellar Consents release notes below.
+              </p>
+              <GithubEntryList
+                data={consents}
+                product="Intastellar Consents"
+                emptyHint="No releases or tags returned for this repository."
+              />
+            </>
+          ) : (
             <GithubEntryList
               data={analytics}
               product="Intastellar Analytics"
               emptyHint="No releases or tags returned for this repository."
             />
-          ) : (
-            <p className="mt-4 text-sm text-fg-muted">
-              GitHub release notes for Intastellar Analytics are not yet configured.
-              Set the <code className="rounded bg-subtle px-1">ANALYTICS_CHANGELOG_GITHUB_REPO</code> environment variable to enable this tab.
-            </p>
           )}
         </section>
       ) : (
