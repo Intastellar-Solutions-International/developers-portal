@@ -231,7 +231,7 @@ export async function fetchNpmPackageVersions(
   }
 }
 
-const DEFAULT_CONSENTS_REPO = "felixaschultz/intastellar-cookie-solutions";
+const DEFAULT_CONSENTS_REPO = "felixaschultz/intastellar-consents-banner";
 const DEFAULT_SIGNIN_REPO = "Intastellar-Solutions-International/intastellar-signin";
 const DEFAULT_SIGNIN_NPM_PACKAGE = "@intastellar/signin-sdk-react";
 
@@ -261,6 +261,15 @@ async function renderEntries(result: GithubChangelogResult): Promise<RenderedGit
   };
 }
 
+/**
+ * Intastellar Analytics ships in the Intastellar Consents repo. A release counts as an Analytics
+ * release when its name contains "Intastellar Analytics" or its tag starts with `analytics-`
+ * (e.g. `analytics-v1.0.0`).
+ */
+export function isAnalyticsRelease(e: { title: string; tag: string }): boolean {
+  return /intastellar analytics/i.test(e.title) || /^analytics-/i.test(e.tag);
+}
+
 async function fetchChangelogData(): Promise<ChangelogData> {
   const consentsRepo = (process.env.CHANGELOG_GITHUB_REPO ?? DEFAULT_CONSENTS_REPO).trim();
   const signinRepo = (process.env.SIGNIN_CHANGELOG_GITHUB_REPO ?? DEFAULT_SIGNIN_REPO).trim();
@@ -285,7 +294,7 @@ async function fetchChangelogData(): Promise<ChangelogData> {
   return {
     consents,
     signinGithub,
-    analytics: analytics ?? consents,
+    analytics: analytics ?? { ...consents, entries: consents.entries.filter(isAnalyticsRelease) },
     analyticsInConsentsRepo: !analytics,
     signinNpm,
   };
@@ -339,9 +348,18 @@ export async function getLatestChangelogEntries(limit = 3): Promise<LatestChange
           ? [{ product: "accounts" as const, title: `${d.signinNpm.packageName} ${e.version}`, date: e.date }]
           : [],
       );
+  const consentsRepoEntries = d.consents.entries.flatMap((e) =>
+    e.date
+      ? [{
+          // Shared repo: tag Analytics releases as Analytics instead of listing them twice.
+          product: (d.analyticsInConsentsRepo && isAnalyticsRelease(e) ? "analytics" : "consents") as ChangelogProduct,
+          title: e.title || e.tag,
+          date: e.date,
+        }]
+      : [],
+  );
   const all: LatestChangelogEntry[] = [
-    ...fromGithub("consents", d.consents),
-    // Shared repo: these releases are already listed as Consents.
+    ...consentsRepoEntries,
     ...(d.analyticsInConsentsRepo ? [] : fromGithub("analytics", d.analytics)),
     ...accounts,
     ...accountsNpm,

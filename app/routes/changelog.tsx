@@ -252,18 +252,15 @@ export default function ChangelogPage() {
           >
             Intastellar Analytics
           </h2>
-          {analyticsInConsentsRepo ? (
-            <>
-              <p className="mt-2 text-sm text-fg-muted">
-                Intastellar Analytics ships as part of Intastellar Consents, so its changes are
-                included in the Intastellar Consents release notes below.
-              </p>
-              <GithubEntryList
-                data={consents}
-                product="Intastellar Consents"
-                emptyHint="No releases or tags returned for this repository."
-              />
-            </>
+          {analyticsInConsentsRepo && analytics.entries.length === 0 ? (
+            <p className="mt-2 text-sm text-fg-muted">
+              No Intastellar Analytics releases yet. Analytics ships as part of Intastellar Consents,
+              so until then its changes are in the{" "}
+              <Link to={changelogHref("consents")} className="text-accent hover:text-accent-hover">
+                Intastellar Consents release notes
+              </Link>
+              .
+            </p>
           ) : (
             <GithubEntryList
               data={analytics}

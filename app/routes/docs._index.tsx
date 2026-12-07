@@ -201,7 +201,7 @@ export default function DocsIndex() {
                     )}
                     {item.q === "docs.faqHelpQ" ? (
                       <a
-                        href="https://github.com/felixaschultz/intastellar-cookie-solutions/issues"
+                        href="https://github.com/felixaschultz/intastellar-consents-banner/issues"
                         target="_blank"
                         rel="noreferrer noopener"
                         className="font-medium text-accent hover:text-accent-hover"
