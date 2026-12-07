@@ -19,6 +19,9 @@ Intastellar Consents findes som en **officiel Shopify-app**. Appen tilføjer ban
 1. Åbn [Intastellar Consents i Shopify App Store](https://apps.shopify.com/intastellar-consents).
 2. Vælg **Installér**, og godkend appen til din butik.
 3. Følg opsætningen i appen for at angive URL'en til din privatlivspolitik og bannerindstillingerne.
+4. Slå app-integreringen til: Gå i Shopify-administratoren til **Webshop → Temaer**, vælg **Tilpas** på dit aktive tema, åbn **App-integreringer** (App embeds) i temaeditoren, slå **Intastellar Consents** til, og vælg **Gem**.
+
+App-integreringer slås til pr. tema. Hvis du senere udgiver et andet tema, skal du også slå integreringen til dér.
 
 URL'en til din privatlivspolitik skal være en tilgængelig **HTTPS**-side, for eksempel butikkens privatlivspolitik under **Indstillinger → Politikker**. Kan den ikke nås, forbliver banneret skjult.
 
@@ -34,11 +37,11 @@ To kopier af `uc.js` på en side nulstiller samtykkevalget, så behold kun appen
 
 ## Checkout og kundekonti
 
-Shopifys sider til **checkout** og **kundekonti** kører adskilt fra dit webshoptema. For at se, om banneret vises dér, så åbn checkout i et privat vindue, og kig efter `uc.js` i DevTools → Netværk.
+App-integreringen kører på siderne i dit **webshoptema**. Shopify indlæser ikke temaets app-integreringer i **checkout** eller på de nye sider til **kundekonti**, så banneret vises ikke dér.
 
 ## Bekræft, at det virker
 
-Åbn din webshop i et privat vindue. Banneret skal vises, og DevTools → Netværk skal vise, at `uc.js` indlæses fra `cdn.intastellar.eu` én gang (ikke to). Acceptér eller afvis, og genindlæs: valget skal bestå.
+Åbn din webshop i et privat vindue. Banneret skal vises, og DevTools → Netværk skal vise, at `uc.js` indlæses fra `cdn.intastellar.eu` én gang (ikke to). Acceptér eller afvis, og genindlæs: valget skal bestå. Vises banneret ikke, så tjek, at app-integreringen er slået til for dit **udgivne** tema.
 
 ## Privatlivspolitik
 

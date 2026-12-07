@@ -19,6 +19,9 @@ Intastellar Consents est disponible sous forme d’**application Shopify officie
 1. Ouvrez [Intastellar Consents sur la boutique d’applications Shopify](https://apps.shopify.com/intastellar-consents).
 2. Choisissez **Installer** et approuvez l’application pour votre boutique.
 3. Suivez la configuration dans l’application pour saisir l’URL de votre politique de confidentialité et les réglages de la bannière.
+4. Activez l’intégration d’application : dans l’administration Shopify, allez dans **Boutique en ligne → Thèmes**, choisissez **Personnaliser** sur votre thème actif, ouvrez **Intégrations d’applications** (App embeds) dans l’éditeur de thème, activez **Intastellar Consents**, puis choisissez **Enregistrer**.
+
+Les intégrations d’applications s’activent thème par thème. Si vous publiez plus tard un autre thème, activez-y aussi l’intégration.
 
 L’URL de votre politique de confidentialité doit être une page **HTTPS** accessible, par exemple la politique de confidentialité de votre boutique sous **Paramètres → Politiques**. Si elle est inaccessible, la bannière reste masquée.
 
@@ -34,11 +37,11 @@ Deux copies de `uc.js` sur une page réinitialisent le choix de consentement : n
 
 ## Paiement et comptes clients
 
-Les pages de **paiement** et de **comptes clients** de Shopify fonctionnent séparément du thème de votre boutique en ligne. Pour savoir si la bannière s’y affiche, ouvrez le paiement dans une fenêtre privée et cherchez `uc.js` dans DevTools → Réseau.
+L’intégration d’application s’exécute sur les pages de votre **thème de boutique en ligne**. Shopify ne charge pas les intégrations d’applications du thème au **paiement** ni sur les nouvelles pages de **comptes clients** : la bannière n’y apparaît donc pas.
 
 ## Vérifier que tout fonctionne
 
-Ouvrez votre boutique dans une fenêtre privée. La bannière doit s’afficher, et DevTools → Réseau doit montrer `uc.js` chargé depuis `cdn.intastellar.eu` une seule fois (pas deux). Acceptez ou refusez, puis rechargez : le choix doit être conservé.
+Ouvrez votre boutique dans une fenêtre privée. La bannière doit s’afficher, et DevTools → Réseau doit montrer `uc.js` chargé depuis `cdn.intastellar.eu` une seule fois (pas deux). Acceptez ou refusez, puis rechargez : le choix doit être conservé. Si la bannière n’apparaît pas, vérifiez que l’intégration d’application est activée sur votre thème **publié**.
 
 ## Politique de confidentialité
 

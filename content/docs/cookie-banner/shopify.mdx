@@ -19,8 +19,11 @@ Intastellar Consents is available as an **official Shopify app**. The app adds t
 1. Open [Intastellar Consents on the Shopify App Store](https://apps.shopify.com/intastellar-consents).
 2. Choose **Install** and approve the app for your store.
 3. Follow the setup in the app to enter your privacy policy URL and banner settings.
+4. Turn on the App embed: in Shopify admin go to **Online Store → Themes**, choose **Customize** on your live theme, open **App embeds** in the theme editor, switch on **Intastellar Consents**, and choose **Save**.
 
-{/* TODO(Felix): add the exact in-app setup steps (for example whether merchants enable an **App embed** under **Online Store → Themes → Customize**, and which settings the app exposes). */}
+{/* TODO(Felix): list which settings the app exposes (for example privacy policy URL, colours, logo, Google Consent Mode ID). */}
+
+App embeds are switched on per theme. If you publish a different theme later, turn the embed on there too.
 
 Your privacy policy URL must be a live **HTTPS** page, for example your store's privacy policy under **Settings → Policies**. If it isn't reachable, the banner stays hidden.
 
@@ -36,13 +39,11 @@ Two copies of `uc.js` on a page make the consent choice reset, so keep only the 
 
 ## Checkout and customer accounts
 
-{/* TODO(Felix): confirm whether the Shopify app covers checkout and customer account pages, and update this section. */}
-
-Shopify **checkout** and **customer account** pages run separately from your Online Store theme. To see whether the banner appears there, open checkout in a private window and look for `uc.js` in DevTools → Network.
+The App embed runs on your **Online Store theme** pages. Shopify doesn’t load theme App embeds on **checkout** or on the new **customer accounts** pages, so the banner doesn’t appear there.
 
 ## Verify it works
 
-Open your storefront in a private window. The banner should appear, and DevTools → Network should show `uc.js` loading from `cdn.intastellar.eu` once (not twice). Accept or reject, then reload: the choice should persist.
+Open your storefront in a private window. The banner should appear, and DevTools → Network should show `uc.js` loading from `cdn.intastellar.eu` once (not twice). Accept or reject, then reload: the choice should persist. If the banner doesn’t appear, check that the App embed is on for your **published** theme.
 
 ## Privacy policy
 

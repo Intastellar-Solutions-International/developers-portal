@@ -19,6 +19,9 @@ Intastellar Consents gibt es als **offizielle Shopify-App**. Die App fügt das B
 1. Öffnen Sie [Intastellar Consents im Shopify App Store](https://apps.shopify.com/intastellar-consents).
 2. Wählen Sie **Installieren** und genehmigen Sie die App für Ihren Shop.
 3. Folgen Sie der Einrichtung in der App, um die URL Ihrer Datenschutzerklärung und die Banner-Einstellungen einzugeben.
+4. Aktivieren Sie die App-Einbettung: Gehen Sie im Shopify-Adminbereich zu **Onlineshop → Themes**, wählen Sie bei Ihrem aktiven Theme **Anpassen**, öffnen Sie im Theme-Editor **App-Einbettungen** (App embeds), schalten Sie **Intastellar Consents** ein und wählen Sie **Speichern**.
+
+App-Einbettungen werden pro Theme aktiviert. Wenn Sie später ein anderes Theme veröffentlichen, aktivieren Sie die Einbettung auch dort.
 
 Die URL Ihrer Datenschutzerklärung muss eine erreichbare **HTTPS**-Seite sein, zum Beispiel die Datenschutzerklärung Ihres Shops unter **Einstellungen → Richtlinien**. Ist sie nicht erreichbar, bleibt das Banner verborgen.
 
@@ -34,11 +37,11 @@ Zwei Kopien von `uc.js` auf einer Seite setzen die Einwilligungswahl zurück –
 
 ## Checkout und Kundenkonten
 
-Die Seiten für **Checkout** und **Kundenkonten** von Shopify laufen getrennt von Ihrem Onlineshop-Theme. Um zu prüfen, ob das Banner dort erscheint, öffnen Sie den Checkout in einem privaten Fenster und suchen Sie unter DevTools → Netzwerk nach `uc.js`.
+Die App-Einbettung läuft auf den Seiten Ihres **Onlineshop-Themes**. Shopify lädt Theme-App-Einbettungen weder im **Checkout** noch auf den neuen Seiten für **Kundenkonten**, daher erscheint das Banner dort nicht.
 
 ## Prüfen, ob es funktioniert
 
-Öffnen Sie Ihren Shop in einem privaten Fenster. Das Banner sollte erscheinen, und unter DevTools → Netzwerk sollte `uc.js` genau einmal (nicht zweimal) von `cdn.intastellar.eu` laden. Akzeptieren oder ablehnen und neu laden: Die Wahl sollte bestehen bleiben.
+Öffnen Sie Ihren Shop in einem privaten Fenster. Das Banner sollte erscheinen, und unter DevTools → Netzwerk sollte `uc.js` genau einmal (nicht zweimal) von `cdn.intastellar.eu` laden. Akzeptieren oder ablehnen und neu laden: Die Wahl sollte bestehen bleiben. Erscheint das Banner nicht, prüfen Sie, ob die App-Einbettung für Ihr **veröffentlichtes** Theme aktiviert ist.
 
 ## Datenschutzerklärung
 

@@ -19,6 +19,9 @@ O Intastellar Consents está disponível como **app oficial da Shopify**. O app 
 1. Abra o [Intastellar Consents na Shopify App Store](https://apps.shopify.com/intastellar-consents).
 2. Escolha **Instalar** e aprove o app para a sua loja.
 3. Siga a configuração no app para informar a URL da sua política de privacidade e as configurações do banner.
+4. Ative a incorporação do app: no admin da Shopify, vá em **Loja virtual → Temas**, escolha **Personalizar** no tema ativo, abra **Incorporações de apps** (App embeds) no editor de temas, ative o **Intastellar Consents** e escolha **Salvar**.
+
+As incorporações de apps são ativadas por tema. Se você publicar outro tema depois, ative a incorporação nele também.
 
 A URL da sua política de privacidade precisa ser uma página **HTTPS** acessível, por exemplo a política de privacidade da loja em **Configurações → Políticas**. Se ela não estiver acessível, o banner fica oculto.
 
@@ -34,11 +37,11 @@ Duas cópias do `uc.js` na mesma página redefinem a escolha de consentimento, e
 
 ## Checkout e contas de cliente
 
-As páginas de **checkout** e de **contas de cliente** da Shopify funcionam separadas do tema da sua loja virtual. Para ver se o banner aparece ali, abra o checkout em uma janela anônima e procure o `uc.js` em DevTools → Rede.
+A incorporação do app roda nas páginas do **tema da sua loja virtual**. A Shopify não carrega incorporações de apps do tema no **checkout** nem nas novas páginas de **contas de cliente**, então o banner não aparece ali.
 
 ## Verifique se funciona
 
-Abra a sua loja em uma janela anônima. O banner deve aparecer, e DevTools → Rede deve mostrar o `uc.js` carregando de `cdn.intastellar.eu` uma vez (não duas). Aceite ou recuse e recarregue: a escolha deve ser mantida.
+Abra a sua loja em uma janela anônima. O banner deve aparecer, e DevTools → Rede deve mostrar o `uc.js` carregando de `cdn.intastellar.eu` uma vez (não duas). Aceite ou recuse e recarregue: a escolha deve ser mantida. Se o banner não aparecer, confira se a incorporação do app está ativa no tema **publicado**.
 
 ## Política de privacidade
 

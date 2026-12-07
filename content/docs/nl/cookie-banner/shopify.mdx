@@ -19,6 +19,9 @@ Intastellar Consents is beschikbaar als **officiële Shopify-app**. De app voegt
 1. Open [Intastellar Consents in de Shopify App Store](https://apps.shopify.com/intastellar-consents).
 2. Kies **Installeren** en keur de app goed voor uw winkel.
 3. Volg de configuratie in de app om de URL van uw privacybeleid en de bannerinstellingen in te vullen.
+4. Zet de app-insluiting aan: ga in de Shopify-beheeromgeving naar **Webwinkel → Thema's**, kies **Aanpassen** bij uw actieve thema, open **App-insluitingen** (App embeds) in de thema-editor, zet **Intastellar Consents** aan en kies **Opslaan**.
+
+App-insluitingen worden per thema aangezet. Publiceert u later een ander thema, zet de insluiting daar dan ook aan.
 
 De URL van uw privacybeleid moet een bereikbare **HTTPS**-pagina zijn, bijvoorbeeld het privacybeleid van uw winkel onder **Instellingen → Beleid**. Is die niet bereikbaar, dan blijft de banner verborgen.
 
@@ -34,11 +37,11 @@ Twee kopieën van `uc.js` op een pagina zetten de toestemmingskeuze terug, dus h
 
 ## Afrekenen en klantaccounts
 
-De pagina's voor **afrekenen** en **klantaccounts** van Shopify draaien los van het thema van uw webwinkel. Om te zien of de banner daar verschijnt, opent u het afrekenen in een privévenster en zoekt u naar `uc.js` in DevTools → Netwerk.
+De app-insluiting draait op de pagina's van het **thema van uw webwinkel**. Shopify laadt thema-app-insluitingen niet bij het **afrekenen** of op de nieuwe pagina's voor **klantaccounts**, dus daar verschijnt de banner niet.
 
 ## Controleren of het werkt
 
-Open uw webwinkel in een privévenster. De banner moet verschijnen, en DevTools → Netwerk moet tonen dat `uc.js` één keer (niet twee keer) laadt vanaf `cdn.intastellar.eu`. Accepteer of weiger en herlaad: de keuze moet blijven bestaan.
+Open uw webwinkel in een privévenster. De banner moet verschijnen, en DevTools → Netwerk moet tonen dat `uc.js` één keer (niet twee keer) laadt vanaf `cdn.intastellar.eu`. Accepteer of weiger en herlaad: de keuze moet blijven bestaan. Verschijnt de banner niet, controleer dan of de app-insluiting aanstaat voor uw **gepubliceerde** thema.
 
 ## Privacybeleid
 
