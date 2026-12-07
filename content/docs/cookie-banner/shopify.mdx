@@ -1,20 +1,20 @@
 ---
 title: Shopify
-description: Install Intastellar Consents on Shopify with the official app, or add it manually to your theme’s Liquid layout.
+description: Install Intastellar Consents on Shopify with the official app from the Shopify App Store — no theme code needed.
 order: 70
-lastUpdated: "2026-12-06"
+lastUpdated: "2026-12-07"
 related:
-  - title: Get Started (JavaScript)
-    href: /docs/cookie-banner/javascript/getting-started
-  - title: Customize appearance and behavior
-    href: /docs/cookie-banner/javascript/customize
+  - title: Integrations overview
+    href: /docs/cookie-banner/integrations-overview
+  - title: Google Consent Mode v2
+    href: /docs/cookie-banner/google-consent-mode
 ---
 
 # Shopify
 
-Intastellar Consents is available as an **official Shopify app**. Use the app for the quickest install; edit your theme manually only if you need full control over the snippet.
+Intastellar Consents is available as an **official Shopify app**. The app adds the banner to your storefront for you, so you don't need to edit your theme code.
 
-## Install the Shopify app (recommended)
+## Install the Shopify app
 
 1. Open [Intastellar Consents on the Shopify App Store](https://apps.shopify.com/intastellar-consents).
 2. Choose **Install** and approve the app for your store.
@@ -22,48 +22,23 @@ Intastellar Consents is available as an **official Shopify app**. Use the app fo
 
 {/* TODO(Felix): add the exact in-app setup steps (for example whether merchants enable an **App embed** under **Online Store → Themes → Customize**, and which settings the app exposes). */}
 
-Use **either** the app **or** the manual snippet below — not both. Two copies of `uc.js` on a page make the consent choice reset.
+Your privacy policy URL must be a live **HTTPS** page, for example your store's privacy policy under **Settings → Policies**. If it isn't reachable, the banner stays hidden.
 
-## Manual install (`theme.liquid`)
+## Moving from a manual install
 
-1. In Shopify admin go to **Online Store → Themes**.
-2. On your live theme, choose **⋯ → Edit code**.
-3. Under **Layout**, open **`theme.liquid`** (or the main layout your theme uses).
-4. Paste the **configuration block** and **script tag** from [Get Started (JavaScript)](/docs/cookie-banner/javascript/getting-started) **immediately after** the opening `<head>` tag (before `{{ content_for_header }}` is fine, as long as both scripts run in `<head>`).
+If you added the Intastellar snippet to **`theme.liquid`** before the app existed, remove it after you install the app:
 
-Use your real **shop domain** (or primary custom domain) for `settings.rootDomain`, your **Intastellar company slug**, **privacy policy URL**, **logo**, colours, and optional **`gtagId`**, matching the [JavaScript guide](/docs/cookie-banner/javascript/getting-started) and [`window.INTA` schema](/docs/cookie-banner/javascript/inta-schema).
+1. In Shopify admin go to **Online Store → Themes**, then choose **⋯ → Edit code** on your live theme.
+2. Under **Layout**, open **`theme.liquid`**.
+3. Delete the `window.INTA` script block and the `<script src="https://cdn.intastellar.eu/uc.js">` tag, then save.
 
-Example shape (placeholders only—copy the full snippet from the JS guide):
-
-```liquid
-<head>
-  <script>
-    window.INTA = {
-      policy_link: "https://your-shop-domain.com/policies/privacy-policy",
-      settings: {
-        rootDomain: "your-shop-domain.com",
-        company: "yourcompany",
-        arrange: "ltr",
-        color: "#000000",
-        logo: "https://cdn.shopify.com/.../your-logo.png",
-        design: "overlay",
-        gtagId: "G-XXXXXXXXXX",
-        requiredCookies: [],
-        keepInLocalStorage: [],
-      },
-    };
-  </script>
-  <script src="https://cdn.intastellar.eu/uc.js"></script>
-  {{ content_for_header }}
-```
-
-Shopify often serves assets from `cdn.shopify.com`; your **logo** can be a file from **Content → Files** or your theme assets. Use an **https** URL.
+Two copies of `uc.js` on a page make the consent choice reset, so keep only the app.
 
 ## Checkout and customer accounts
 
 {/* TODO(Felix): confirm whether the Shopify app covers checkout and customer account pages, and update this section. */}
 
-Shopify **checkout** and **customer account** domains differ from your storefront host. The standard **`theme.liquid`** snippet covers the **Online Store** theme only. If you need the banner on checkout or new customer account UI, you will need **additional** placement or configuration where Shopify allows scripts for those surfaces (and may require Shopify Plus or supported checkout extensions)—treat that as a separate integration.
+Shopify **checkout** and **customer account** pages run separately from your Online Store theme. To see whether the banner appears there, open checkout in a private window and look for `uc.js` in DevTools → Network.
 
 ## Verify it works
 
@@ -75,6 +50,6 @@ By implementing the solution you agree to the [cookie banner privacy policy](htt
 
 ## Related
 
-- [Get Started (JavaScript)](/docs/cookie-banner/javascript/getting-started)
-- [Customize](/docs/cookie-banner/javascript/customize)
+- [Integrations overview](/docs/cookie-banner/integrations-overview)
+- [Google Consent Mode v2](/docs/cookie-banner/google-consent-mode)
 - [Documentation home](/docs/cookie-banner)

@@ -296,7 +296,7 @@ export const de: MessageTree = {
     ql9Label: "Intastellar Consents — Google Tag Manager",
     ql9Hint: "Das Banner bei Consent Initialization ausführen, dann Ihre Tags absichern",
     ql10Label: "Intastellar Consents — Shopify",
-    ql10Hint: "Offizielle Shopify-App installieren oder das Snippet in Ihr Theme einfügen",
+    ql10Hint: "Offizielle Shopify-App installieren",
     ql11Label: "Intastellar Accounts — Partner-Websites",
     ql11Hint: "API-Schlüssel, erlaubter Host, Mit Intastellar anmelden, Token-Prüfung",
     ql12Label: "API-Referenz",

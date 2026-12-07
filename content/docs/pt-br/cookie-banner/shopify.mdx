@@ -1,57 +1,44 @@
 ---
 title: Shopify
-description: Adicione o Intastellar Consents a uma loja Shopify editando o layout Liquid do tema (sem app).
+description: Instale o Intastellar Consents na Shopify com o app oficial da Shopify App Store — sem mexer no código do tema.
 order: 70
-lastUpdated: "2026-04-06"
+lastUpdated: "2026-12-07"
 related:
-  - title: Primeiros passos (JavaScript)
-    href: /docs/cookie-banner/javascript/getting-started
-  - title: Personalizar aparência e comportamento
-    href: /docs/cookie-banner/javascript/customize
+  - title: Integrações de terceiros
+    href: /docs/cookie-banner/integrations-overview
+  - title: Google Consent Mode
+    href: /docs/cookie-banner/google-consent-mode
 ---
 
 # Shopify
 
-O Intastellar Consents está disponível como **app oficial da Shopify**: [instale pela Shopify App Store](https://apps.shopify.com/intastellar-consents). Prefere editar o tema? O método manual abaixo continua funcionando. Use **o app ou** o trecho de código — não os dois.
+O Intastellar Consents está disponível como **app oficial da Shopify**. O app adiciona o banner à sua loja para você, então não é preciso editar o código do tema.
 
-## Adicionar o trecho em `theme.liquid`
+## Instale o app da Shopify
 
-1. No admin da Shopify vá em **Loja virtual → Temas**.
-2. No tema ativo, escolha **⋯ → Editar código**.
-3. Em **Layout**, abra **`theme.liquid`** (ou o layout principal que o tema usa).
-4. Cole o **bloco de configuração** e a **tag script** de [Primeiros passos (JavaScript)](/docs/cookie-banner/javascript/getting-started) **logo após** a tag de abertura `<head>` (antes de `{{ content_for_header }}` está ok, desde que ambos os scripts rodem no `<head>`).
+1. Abra o [Intastellar Consents na Shopify App Store](https://apps.shopify.com/intastellar-consents).
+2. Escolha **Instalar** e aprove o app para a sua loja.
+3. Siga a configuração no app para informar a URL da sua política de privacidade e as configurações do banner.
 
-Use o **domínio real da loja** (ou domínio personalizado principal) em `settings.rootDomain`, o **slug da empresa Intastellar**, **URL da política de privacidade**, **logo**, cores e opcionalmente **`gtagId`**, como no [guia JavaScript](/docs/cookie-banner/javascript/getting-started) e no [esquema `window.INTA`](/docs/cookie-banner/javascript/inta-schema).
+A URL da sua política de privacidade precisa ser uma página **HTTPS** acessível, por exemplo a política de privacidade da loja em **Configurações → Políticas**. Se ela não estiver acessível, o banner fica oculto.
 
-Formato de exemplo (apenas placeholders — copie o trecho completo do guia JS):
+## Migrar de uma instalação manual
 
-```liquid
-<head>
-  <script>
-    window.INTA = {
-      policy_link: "https://your-shop-domain.com/policies/privacy-policy",
-      settings: {
-        rootDomain: "your-shop-domain.com",
-        company: "yourcompany",
-        arrange: "ltr",
-        color: "#000000",
-        logo: "https://cdn.shopify.com/.../your-logo.png",
-        design: "overlay",
-        gtagId: "G-XXXXXXXXXX",
-        requiredCookies: [],
-        keepInLocalStorage: [],
-      },
-    };
-  </script>
-  <script src="https://cdn.intastellar.eu/uc.js"></script>
-  {{ content_for_header }}
-```
+Se você adicionou o trecho da Intastellar no **`theme.liquid`** antes de o app existir, remova-o depois de instalar o app:
 
-A Shopify costuma servir assets de `cdn.shopify.com`; o **logo** pode ser um arquivo de **Conteúdo → Arquivos** ou assets do tema. Use URL **https**.
+1. No admin da Shopify, vá em **Loja virtual → Temas** e escolha **⋯ → Editar código** no tema ativo.
+2. Em **Layout**, abra o **`theme.liquid`**.
+3. Apague o bloco de script `window.INTA` e a tag `<script src="https://cdn.intastellar.eu/uc.js">` e salve.
+
+Duas cópias do `uc.js` na mesma página redefinem a escolha de consentimento, então mantenha só o app.
 
 ## Checkout e contas de cliente
 
-O **checkout** e as **contas de cliente** da Shopify usam domínios diferentes do host da vitrine. O trecho padrão em **`theme.liquid`** cobre só o tema da **Loja virtual**. Se precisar do banner no checkout ou na nova UI de conta de cliente, será necessário **colocação ou configuração adicional** onde a Shopify permitir scripts nessas superfícies (e pode exigir Shopify Plus ou extensões de checkout suportadas) — trate como integração separada.
+As páginas de **checkout** e de **contas de cliente** da Shopify funcionam separadas do tema da sua loja virtual. Para ver se o banner aparece ali, abra o checkout em uma janela anônima e procure o `uc.js` em DevTools → Rede.
+
+## Verifique se funciona
+
+Abra a sua loja em uma janela anônima. O banner deve aparecer, e DevTools → Rede deve mostrar o `uc.js` carregando de `cdn.intastellar.eu` uma vez (não duas). Aceite ou recuse e recarregue: a escolha deve ser mantida.
 
 ## Política de privacidade
 
@@ -59,6 +46,6 @@ Ao implementar a solução você concorda com a [política de privacidade do ban
 
 ## Relacionados
 
-- [Primeiros passos (JavaScript)](/docs/cookie-banner/javascript/getting-started)
-- [Personalizar](/docs/cookie-banner/javascript/customize)
+- [Integrações de terceiros](/docs/cookie-banner/integrations-overview)
+- [Google Consent Mode](/docs/cookie-banner/google-consent-mode)
 - [Início da documentação](/docs/cookie-banner)

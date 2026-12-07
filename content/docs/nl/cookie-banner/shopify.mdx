@@ -1,57 +1,44 @@
 ---
 title: Shopify
-description: Intastellar Consents aan een Shopify-winkel toevoegen door het Liquid-layout van het thema te bewerken (geen app vereist).
+description: Installeer Intastellar Consents op Shopify met de officiële app uit de Shopify App Store — zonder themacode.
 order: 70
-lastUpdated: "2026-04-06"
+lastUpdated: "2026-12-07"
 related:
-  - title: Aan de slag (JavaScript)
-    href: /docs/cookie-banner/javascript/getting-started
-  - title: Uiterlijk en gedrag aanpassen
-    href: /docs/cookie-banner/javascript/customize
+  - title: Integraties met derden
+    href: /docs/cookie-banner/integrations-overview
+  - title: Google Consent Mode
+    href: /docs/cookie-banner/google-consent-mode
 ---
 
 # Shopify
 
-Intastellar Consents is beschikbaar als **officiële Shopify-app**: [installeer hem via de Shopify App Store](https://apps.shopify.com/intastellar-consents). Wil je het thema liever zelf aanpassen? De handmatige methode hieronder werkt nog steeds. Gebruik **óf** de app **óf** het fragment — niet allebei.
+Intastellar Consents is beschikbaar als **officiële Shopify-app**. De app voegt de banner voor u toe aan uw webwinkel, dus u hoeft uw themacode niet te bewerken.
 
-## Fragment in `theme.liquid` plakken
+## De Shopify-app installeren
 
-1. Ga in Shopify-admin naar **Online winkel → Thema’s**.
-2. Kies bij het live-thema **⋯ → Code bewerken**.
-3. Open onder **Lay-out** **`theme.liquid`** (of het hoofdlayout van uw thema).
-4. Plak het **configuratieblok** en **script-tag** uit [Aan de slag (JavaScript)](/docs/cookie-banner/javascript/getting-started) **direct na** de openende `<head>`-tag (vóór `{{ content_for_header }}` is prima zolang beide scripts in `<head>` draaien).
+1. Open [Intastellar Consents in de Shopify App Store](https://apps.shopify.com/intastellar-consents).
+2. Kies **Installeren** en keur de app goed voor uw winkel.
+3. Volg de configuratie in de app om de URL van uw privacybeleid en de bannerinstellingen in te vullen.
 
-Gebruik uw echte **winkeldomein** (of primaire custom domain) voor `settings.rootDomain`, uw **Intastellar bedrijfsslug**, **privacy-URL**, **logo**, kleuren en optioneel **`gtagId`**, zoals in de [JavaScript-gids](/docs/cookie-banner/javascript/getting-started) en het [`window.INTA`-schema](/docs/cookie-banner/javascript/inta-schema).
+De URL van uw privacybeleid moet een bereikbare **HTTPS**-pagina zijn, bijvoorbeeld het privacybeleid van uw winkel onder **Instellingen → Beleid**. Is die niet bereikbaar, dan blijft de banner verborgen.
 
-Voorbeeldvorm (alleen placeholders — kopieer het volledige fragment uit de JS-gids):
+## Overstappen van een handmatige installatie
 
-```liquid
-<head>
-  <script>
-    window.INTA = {
-      policy_link: "https://your-shop-domain.com/policies/privacy-policy",
-      settings: {
-        rootDomain: "your-shop-domain.com",
-        company: "yourcompany",
-        arrange: "ltr",
-        color: "#000000",
-        logo: "https://cdn.shopify.com/.../your-logo.png",
-        design: "overlay",
-        gtagId: "G-XXXXXXXXXX",
-        requiredCookies: [],
-        keepInLocalStorage: [],
-      },
-    };
-  </script>
-  <script src="https://cdn.intastellar.eu/uc.js"></script>
-  {{ content_for_header }}
-```
+Hebt u het Intastellar-fragment in **`theme.liquid`** gezet voordat de app bestond, verwijder het dan na het installeren van de app:
 
-Shopify levert assets vaak via `cdn.shopify.com`; uw **logo** kan uit **Inhoud → Bestanden** of thema-assets komen. Gebruik een **https**-URL.
+1. Ga in de Shopify-beheeromgeving naar **Webwinkel → Thema's** en kies bij uw actieve thema **⋯ → Code bewerken**.
+2. Open onder **Layout** het bestand **`theme.liquid`**.
+3. Verwijder het scriptblok `window.INTA` en de tag `<script src="https://cdn.intastellar.eu/uc.js">` en sla op.
+
+Twee kopieën van `uc.js` op een pagina zetten de toestemmingskeuze terug, dus houd alleen de app.
 
 ## Afrekenen en klantaccounts
 
-**Afrekenen** en **klantaccount**-domeinen verschillen van de storefront-host. Het standaard-**`theme.liquid`**-fragment dekt alleen het **Online winkel**-thema. Voor de banner op checkout of de nieuwe klantaccount-UI zijn **extra** plaatsing of configuratie nodig waar Shopify scripts toestaat (eventueel Shopify Plus of ondersteunde checkout-extensies) — dat is een **aparte** integratie.
+De pagina's voor **afrekenen** en **klantaccounts** van Shopify draaien los van het thema van uw webwinkel. Om te zien of de banner daar verschijnt, opent u het afrekenen in een privévenster en zoekt u naar `uc.js` in DevTools → Netwerk.
+
+## Controleren of het werkt
+
+Open uw webwinkel in een privévenster. De banner moet verschijnen, en DevTools → Netwerk moet tonen dat `uc.js` één keer (niet twee keer) laadt vanaf `cdn.intastellar.eu`. Accepteer of weiger en herlaad: de keuze moet blijven bestaan.
 
 ## Privacybeleid
 
@@ -59,6 +46,6 @@ Door de oplossing te implementeren gaat u akkoord met het [privacybeleid voor de
 
 ## Zie ook
 
-- [Aan de slag (JavaScript)](/docs/cookie-banner/javascript/getting-started)
-- [Aanpassen](/docs/cookie-banner/javascript/customize)
+- [Integraties met derden](/docs/cookie-banner/integrations-overview)
+- [Google Consent Mode](/docs/cookie-banner/google-consent-mode)
 - [Documentatie-start](/docs/cookie-banner)

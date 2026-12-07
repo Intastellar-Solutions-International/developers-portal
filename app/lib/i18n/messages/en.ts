@@ -304,7 +304,7 @@ export const en = {
     ql9Label: "Intastellar Consents — Google Tag Manager",
     ql9Hint: "Run the banner on Consent Initialization, then gate your tags",
     ql10Label: "Intastellar Consents — Shopify",
-    ql10Hint: "Install the official Shopify app, or add the snippet to your theme",
+    ql10Hint: "Install the official Shopify app",
     ql11Label: "Intastellar Accounts — Partner sites",
     ql11Hint: "API key, allowed host, Sign in with Intastellar, token verification",
     ql12Label: "API reference",

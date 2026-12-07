@@ -294,7 +294,7 @@ export const nl: MessageTree = {
     ql9Label: "Intastellar Consents — Google Tag Manager",
     ql9Hint: "Laat de banner draaien bij Consent Initialization en beveilig daarna uw tags",
     ql10Label: "Intastellar Consents — Shopify",
-    ql10Hint: "Installeer de officiële Shopify-app, of voeg het fragment toe aan uw thema",
+    ql10Hint: "Installeer de officiële Shopify-app",
     ql11Label: "Intastellar Accounts — Partnersites",
     ql11Hint: "API-sleutel, toegestane host, Inloggen met Intastellar, tokencontrole",
     ql12Label: "API-referentie",
