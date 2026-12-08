@@ -1,0 +1,188 @@
+---
+title: Server-side verification (API)
+description: The Intastellar Shield siteverify API. Request, response, error codes, and examples in curl, PHP, Node.js and Python.
+order: 2
+lastUpdated: "2026-12-08"
+---
+
+# Server-side verification (API)
+
+```http
+POST https://analytics.consentsmanagement.com/api/shield-siteverify
+Authorization: Bearer shs_…
+Content-Type: application/json
+
+{ "response": "<token>" }
+```
+
+Call it from your server, never from the browser. It needs your secret key.
+
+## Request
+
+The body can be JSON or form-encoded.
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `response` | Yes | The token from the `inta-shield-response` form field |
+| `secret` | One of the two | Your secret key `shs_…`. Or send it as the header `Authorization: Bearer shs_…` |
+| `fields` | No | The form's fields, for the [content check](/docs/shield/v1/detection-and-troubleshooting#content-signals). An object of name → value. In a form-encoded body, send that object as a JSON string. |
+
+**About `fields`:**
+
+- Leave out passwords and card numbers. Fields with names like `password`, `card`, `cvc`, `iban` or `token` are ignored anyway.
+- Limits: 50 fields, 5,000 characters per field, 20,000 characters in total.
+- They're checked in memory and never stored or logged. Only the reason codes are kept.
+
+`remoteip` and `idempotency_key` aren't supported. Leave them out.
+
+## Response
+
+```json
+{
+  "success": true,
+  "challenge_ts": "2026-12-08T09:30:00.000Z",
+  "hostname": "www.example.com",
+  "score": 1,
+  "reasons": [],
+  "error-codes": []
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `success` | Accept the submission only when this is `true` |
+| `challenge_ts` | When the token was issued (ISO 8601) |
+| `hostname` | The host of the page the token was issued on |
+| `score` | 0 to 1. `success` is `true` at 0.5 or higher |
+| `reasons` | Why the score was lowered. See [reasons](/docs/shield/v1/detection-and-troubleshooting#reasons) |
+| `error-codes` | Why verification failed. See below |
+
+Tokens are **single-use** and **expire 5 minutes** after the visitor submits the form.
+
+## HTTP status
+
+| Status | When |
+| --- | --- |
+| `200` | Every verification result, **including failures**. Check `success`. |
+| `400` | The secret is missing |
+| `401` | The secret is wrong |
+| `405` | Any method other than `POST` |
+
+## Error codes
+
+| Code | Meaning |
+| --- | --- |
+| `missing-input-secret` | No secret key sent |
+| `invalid-input-secret` | The secret key is wrong or the site was removed |
+| `missing-input-response` | The form arrived without a token, usually a bot posting directly |
+| `invalid-input-response` | The token is malformed or belongs to another site |
+| `timeout-or-duplicate` | The token is older than 5 minutes or was already verified |
+| `low-score` | Looks like spam. See `reasons` |
+
+## Examples
+
+<CodeGroup labels={["curl", "PHP", "Node.js", "Python"]}>
+
+```sh
+curl -X POST https://analytics.consentsmanagement.com/api/shield-siteverify \
+  -H "Authorization: Bearer $INTA_SHIELD_SECRET" \
+  -d "response=$TOKEN"
+```
+
+```php
+<?php
+// No library. For a ready-made helper, see IntaShield.php.
+$ch = curl_init('https://analytics.consentsmanagement.com/api/shield-siteverify');
+curl_setopt_array($ch, [
+    CURLOPT_POST           => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_TIMEOUT        => 5,
+    CURLOPT_HTTPHEADER     => [
+        'Authorization: Bearer ' . getenv('INTA_SHIELD_SECRET'),
+        'Content-Type: application/json',
+    ],
+    CURLOPT_POSTFIELDS     => json_encode([
+        'response' => $_POST['inta-shield-response'] ?? '',
+        'fields'   => [
+            'email'   => $_POST['email'] ?? '',
+            'message' => $_POST['message'] ?? '',
+        ],
+    ]),
+]);
+$body = curl_exec($ch);
+$status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+curl_close($ch);
+
+if ($body === false || $status >= 500) {
+    // Shield unreachable: decide whether to accept or reject (see "Outages" below).
+    $ok = false;
+} else {
+    $ok = !empty(json_decode($body, true)['success']);
+}
+
+if (!$ok) {
+    http_response_code(400);
+    exit('Your message could not be sent. Please try again.');
+}
+```
+
+```js
+// Node.js 18+ (built-in fetch)
+async function verifyShield(token, fields) {
+  const res = await fetch("https://analytics.consentsmanagement.com/api/shield-siteverify", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.INTA_SHIELD_SECRET}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ response: token, fields }),
+    signal: AbortSignal.timeout(5000),
+  });
+  if (res.status >= 500) throw new Error(`Shield unavailable: ${res.status}`);
+  return res.json();
+}
+
+// In your handler:
+const result = await verifyShield(req.body["inta-shield-response"], {
+  email: req.body.email,
+  message: req.body.message,
+});
+if (!result.success) {
+  return res.status(400).send("Your message could not be sent. Please try again.");
+}
+```
+
+```python
+import os
+import requests
+
+def verify_shield(token, fields=None):
+    r = requests.post(
+        "https://analytics.consentsmanagement.com/api/shield-siteverify",
+        headers={"Authorization": f"Bearer {os.environ['INTA_SHIELD_SECRET']}"},
+        json={"response": token, "fields": fields or {}},
+        timeout=5,
+    )
+    if r.status_code >= 500:
+        raise RuntimeError(f"Shield unavailable: {r.status_code}")
+    return r.json()
+
+# In your handler (Flask shown):
+result = verify_shield(
+    request.form.get("inta-shield-response", ""),
+    {"email": request.form.get("email", ""), "message": request.form.get("message", "")},
+)
+if not result.get("success"):
+    return "Your message could not be sent. Please try again.", 400
+```
+
+</CodeGroup>
+
+## Outages
+
+If the request fails (network error, timeout, `5xx`), your code has to choose:
+
+- **Fail open:** accept the submission. You never lose a real lead, but spam gets through while Shield is unreachable.
+- **Fail closed:** reject the submission. No spam gets through, but real visitors can't send the form during the outage.
+
+The [PHP library](/docs/shield/v1/php-library) fails open by default. When you call the API directly, decide this yourself: the examples above treat an outage as an error.

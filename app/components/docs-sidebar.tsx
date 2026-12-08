@@ -8,11 +8,13 @@ import {
 
 export function DocsSidebar({
   product,
+  productTitle,
   productRootHref,
   sections,
   extraSections,
 }: {
   product: string;
+  productTitle?: string;
   productRootHref: string;
   sections: SidebarSection[];
   extraSections?: ExtraNavSection[];
@@ -25,6 +27,7 @@ export function DocsSidebar({
         </div>
         <DocsNavSections
           product={product}
+          productTitle={productTitle}
           productRootHref={productRootHref}
           sections={sections}
           extraSections={extraSections}

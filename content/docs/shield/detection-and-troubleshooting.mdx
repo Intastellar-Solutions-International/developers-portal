@@ -1,0 +1,140 @@
+---
+title: How detection works & troubleshooting
+description: How Intastellar Shield scores a submission, what each reason code means, and fixes for CSP errors, expired tokens, localhost testing and double submits.
+order: 5
+lastUpdated: "2026-12-08"
+---
+
+# How detection works & troubleshooting
+
+## Scoring
+
+Every submission starts at a score of 1. `success` is `true` at **0.5 or higher**.
+
+- **Hard signals** set the score to 0. One is enough to fail.
+- **Soft signals** each lower the score by 0.3. One still passes (0.7); two fail (0.4).
+
+The signals found are listed in `reasons` in the [siteverify response](/docs/shield/v1/siteverify-api#response).
+
+## Reasons
+
+### Hard signals
+
+| Reason | Meaning |
+| --- | --- |
+| `honeypot` | The hidden trap field was filled in |
+| `webdriver` | The browser reports it's automated (Selenium, Puppeteer, Playwright…) |
+| `too-fast` | Submitted within 2 seconds of the page loading |
+| `bot-ua` | The user agent is a bot, a script (curl, python-requests…) or missing |
+
+### Soft signals
+
+| Reason | Meaning |
+| --- | --- |
+| `no-interaction` | No mouse, touch or keyboard use in the form |
+| `hosting-network` | Sent from a data-centre or cloud network |
+| `rate-limited` | More than 10 submissions from the same IP to the site in 10 minutes. That IP also gets a 10× harder proof-of-work puzzle |
+
+### Content signals
+
+Only checked when your server sends `fields`. The [PHP library](/docs/shield/v1/php-library#content-check) does this by default.
+
+The content check targets cold outreach that people or tools send through contact forms: directory and listing offers, "free, no commission", "reply yes", SEO and backlinks, web design and lead-gen pitches, crypto. It knows these patterns in English, German and Danish.
+
+| Reason | Type | Meaning |
+| --- | --- | --- |
+| `spam-content` | Hard | The text matches three or more kinds of pitch at once |
+| `sales-pitch` | Soft | One or two kinds of pitch. Each one lowers the score by 0.3 |
+| `promotes-own-site` | Soft | The sender's own company domain (from their email address, not Gmail, Outlook etc.) is advertised in the message |
+| `fake-phone` | Soft | A phone field like `1000000000`, `1234567890` or `5555555` |
+| `many-links` | Soft | Three or more links, or a link shortener (bit.ly …) |
+
+**Example.** This message:
+
+```text
+email:   anna@travelguide-nordic.com
+phone:   1234567890
+message: Hi! We are making a travel catalogue and would like to add your
+         business. It's free and there's no commission. Just reply "yes" and
+         we'll set up your page on travelguide-nordic.com.
+```
+
+fails with:
+
+```json
+{
+  "success": false,
+  "score": 0,
+  "reasons": ["spam-content", "promotes-own-site", "fake-phone"],
+  "error-codes": ["low-score"]
+}
+```
+
+The content check doesn't judge what a message means. A hand-written message that doesn't look like a pitch gets through, and an unusual real enquiry could be flagged.
+
+## Troubleshooting
+
+### Every submission fails with `missing-input-response`
+
+The form arrived without a token.
+
+- Is the `.inta-shield` `div` **inside** the `<form>`?
+- Does the page load the widget script? Check the **Network** tab for `shield-widget`.
+- Is the page on HTTPS or `localhost`? The widget needs the Web Crypto API.
+- Does your Content-Security-Policy allow the widget? See below.
+- Is the form sent with `form.submit()` or without a `<form>`? Use [manual mode](/docs/shield/v1/javascript-forms#manual-mode).
+- If you build the request body yourself, did you include the token? See [React](/docs/shield/v1/javascript-forms#react-building-your-own-body).
+
+### Content-Security-Policy
+
+Allow `https://analytics.consentsmanagement.com` in both `script-src` and `connect-src`:
+
+```http
+Content-Security-Policy: script-src 'self' https://analytics.consentsmanagement.com; connect-src 'self' https://analytics.consentsmanagement.com
+```
+
+Add these to your existing policy rather than replacing it.
+
+### `timeout-or-duplicate`
+
+The token is older than 5 minutes, or was already verified.
+
+- Verify each token once, right after the submit. Don't verify it in the browser and again on the server.
+- In manual mode, call `IntaShield.execute()` for **every** submission. Reusing the previous token fails.
+
+### Double submit
+
+Each submit attempt gets its own token, so a second click sends a second, valid submission. If you see duplicate leads, disable the button while the request is in flight:
+
+```js
+form.addEventListener("submit", () => {
+  form.querySelector("button[type=submit]").disabled = true;
+});
+```
+
+Re-enable it if the request fails, so the visitor can try again.
+
+### Testing on localhost
+
+- Add `localhost` to the site's domains in **Settings → Spam protection**.
+- Wait at least 2 seconds after the page loads before you submit, or you'll get `too-fast`.
+- Type in the form with the keyboard or mouse. Filling it with a script gives `no-interaction`.
+- Automated browser tests (Selenium, Puppeteer, Playwright) fail with `webdriver`. Mock your server's verification step in those tests.
+- Testing with curl always fails (`missing-input-response` or `bot-ua`). That's expected.
+
+### `invalid-input-response`
+
+The token is malformed or belongs to another site. Check that the site key in the page and the secret on the server belong to the same site in **Settings → Spam protection**.
+
+### `invalid-input-secret` (HTTP 401)
+
+The secret is wrong, or the site was removed. If someone created a new secret, the old one stopped working immediately. Update `INTA_SHIELD_SECRET` on every server.
+
+### Real visitors are blocked
+
+Check the main reasons in **Settings → Spam protection**.
+
+- `hosting-network` plus one more soft signal: visitors on a VPN or corporate proxy can hit this.
+- `sales-pitch` on genuine enquiries: send fewer fields, for example only the message, or turn the content check off.
+
+There's no fallback puzzle for a wrongly flagged visitor. Write your error message so they can reach you another way.

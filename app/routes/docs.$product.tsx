@@ -22,18 +22,19 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const locale = resolveLocaleFromRequest(request);
   const product = params.product;
   const products = await listProducts(locale);
-  if (!product || !products.some((p) => p.slug === product)) {
+  const productSummary = products.find((p) => p.slug === product);
+  if (!product || !productSummary) {
     throw data("Product not found", { status: 404 });
   }
   const pathname = new URL(request.url).pathname;
   const version = resolveSidebarVersion(product, pathname);
   const sidebar = await getSidebar(product, version, locale);
   const productRootHref = docHref(locale, product, version);
-  return { product, sidebar, productRootHref };
+  return { product, productTitle: productSummary.title, sidebar, productRootHref };
 }
 
 export default function DocsProductLayout() {
-  const { product, sidebar, productRootHref } = useLoaderData<typeof loader>();
+  const { product, productTitle, sidebar, productRootHref } = useLoaderData<typeof loader>();
   const { t, locale } = useI18n();
 
   const extraSections: ExtraNavSection[] | undefined =
@@ -59,6 +60,7 @@ export default function DocsProductLayout() {
     <div className="flex flex-col gap-8 lg:flex-row lg:gap-8 xl:gap-10">
       <DocsSidebar
         product={product}
+        productTitle={productTitle}
         productRootHref={productRootHref}
         sections={sidebar}
         extraSections={extraSections}
@@ -67,6 +69,7 @@ export default function DocsProductLayout() {
         <div className="flex min-w-0 flex-1 flex-col">
           <DocsMobileNav
             product={product}
+            productTitle={productTitle}
             productRootHref={productRootHref}
             sections={sidebar}
             extraSections={extraSections}
