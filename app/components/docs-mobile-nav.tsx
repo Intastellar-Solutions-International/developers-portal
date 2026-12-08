@@ -13,12 +13,14 @@ import { CloseIcon, MenuIcon } from "~/components/ui/icons";
 
 export function DocsMobileNav({
   product,
+  productTitle,
   productRootHref,
   sections,
   extraSections,
   end,
 }: {
   product: string;
+  productTitle?: string;
   productRootHref: string;
   sections: SidebarSection[];
   extraSections?: ExtraNavSection[];
@@ -92,6 +94,7 @@ export function DocsMobileNav({
             >
               <DocsNavSections
                 product={product}
+                productTitle={productTitle}
                 productRootHref={productRootHref}
                 sections={sections}
                 extraSections={extraSections}

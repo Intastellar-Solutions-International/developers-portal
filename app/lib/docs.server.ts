@@ -116,7 +116,9 @@ function sidebarSectionId(relFromProduct: string): SidebarSectionId {
     n === "consents.mdx" ||
     n === "analytics.mdx" ||
     n === "accounts.mdx" ||
-    n === "status.mdx"
+    n === "status.mdx" ||
+    // Shield siteverify reference
+    n === "siteverify-api.mdx"
   ) {
     return "reference";
   }

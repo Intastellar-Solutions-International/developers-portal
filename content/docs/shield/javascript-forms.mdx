@@ -1,0 +1,124 @@
+---
+title: JavaScript forms
+description: Use Intastellar Shield with fetch, XHR, React and Next.js forms. Automatic submit handling, data-mode="manual", IntaShield.execute(), and the full JavaScript API.
+order: 4
+lastUpdated: "2026-12-08"
+---
+
+# JavaScript forms
+
+## Most dynamic forms need no extra code
+
+If the widget `div` is inside a `<form>` that's sent through its submit event, it just works:
+
+```js
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await fetch("/contact", { method: "POST", body: new FormData(form) }); // token is included
+});
+```
+
+- The widget catches every submit before your own handlers, makes a new token, then submits again. Your handler runs with the token already in the form. That includes handlers that call `preventDefault()` and send `new FormData(form)`, and React's `onSubmit`.
+- One token per attempt, so an AJAX form can be sent again after an error.
+- Several forms or modals on one page: each form starts its calculation when it comes on screen or is first touched.
+- React/Next.js: widgets mounted later are found automatically. If a re-render removes the hidden field or the badge, they're put back.
+
+### React: building your own body
+
+If your `onSubmit` sends JSON from component state instead of `FormData`, read the token from the form:
+
+```tsx
+function ContactForm() {
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const token = IntaShield.getResponse(e.currentTarget);
+    await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, message, "inta-shield-response": token }),
+    });
+  }
+
+  return (
+    <form onSubmit={onSubmit}>
+      <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+      <textarea value={message} onChange={(e) => setMessage(e.target.value)} />
+      <div className="inta-shield" data-sitekey="shk_YOUR_SITE_KEY" />
+      <button type="submit">Send</button>
+    </form>
+  );
+}
+```
+
+Load the widget script once, for example in your root layout:
+
+```html
+<script src="https://analytics.consentsmanagement.com/api/shield-widget" async defer></script>
+```
+
+## Manual mode
+
+Two cases aren't covered automatically:
+
+- `form.submit()`: it fires no submit event.
+- Requests built without a `<form>`.
+
+Use `data-mode="manual"` and call `IntaShield.execute()` yourself:
+
+```html
+<div class="inta-shield" data-sitekey="shk_YOUR_SITE_KEY" data-mode="manual"></div>
+```
+
+```js
+const token = await IntaShield.execute(form);   // also fills the hidden field
+await fetch("/contact.php", { method: "POST", body: new FormData(form) });
+```
+
+Each token works once. Call `execute()` again for every submission. It always returns a new token.
+
+## Attributes
+
+Set these on the `.inta-shield` element.
+
+| Attribute | Description |
+| --- | --- |
+| `data-sitekey` | **Required.** Your site key `shk_…` |
+| `data-response-field` | Rename the token field. Default `inta-shield-response` |
+| `data-mode="manual"` | Don't hook the form's submit. Call `IntaShield.execute()` yourself |
+| `data-callback="fnName"` | A global function called with each new token |
+
+## JavaScript API
+
+Every method takes a form, the widget element, or a selector.
+
+| Method | Returns |
+| --- | --- |
+| `IntaShield.execute(target)` | Promise with a **new** token. Also fills the hidden field |
+| `IntaShield.getResponse(target)` | The current token (string, may be empty) |
+| `IntaShield.reset(target)` | Clears the token and prepares a new one |
+| `IntaShield.render(target)` | Sets up a widget now. Normally automatic |
+
+### Events
+
+```js
+// Bubbles from the widget element
+form.addEventListener("inta-shield:token", (e) => {
+  console.log(e.detail.token);
+});
+
+// Fired on window when the script is ready
+window.addEventListener("inta-shield:ready", () => { /* … */ });
+```
+
+Or add `?onload=fnName` to the script URL to have `fnName` called when the script is ready:
+
+```html
+<script src="https://analytics.consentsmanagement.com/api/shield-widget?onload=shieldReady" async defer></script>
+```
+
+## If Intastellar can't be reached
+
+The form is still submitted, without a token. Your server rejects it with its own message, instead of the button doing nothing.

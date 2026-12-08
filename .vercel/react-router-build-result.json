@@ -22,6 +22,7 @@
       "routes/api.status.uptime": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/api.status.uptime-badge": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/api.indexnow.publish": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
+      "routes/api.shield.secret": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/indexnow-well-known": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/auth.github.callback": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/auth.github": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
@@ -43,6 +44,7 @@
       "routes/account.login": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/account.profile": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/account.api-keys": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
+      "routes/account.shield": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/$": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/home__de": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/search__de": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
@@ -61,6 +63,7 @@
       "routes/account.login__de": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/account.profile__de": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/account.api-keys__de": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
+      "routes/account.shield__de": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/$__de": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/home__da": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/search__da": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
@@ -79,6 +82,7 @@
       "routes/account.login__da": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/account.profile__da": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/account.api-keys__da": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
+      "routes/account.shield__da": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/$__da": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/home__fr": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/search__fr": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
@@ -97,6 +101,7 @@
       "routes/account.login__fr": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/account.profile__fr": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/account.api-keys__fr": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
+      "routes/account.shield__fr": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/$__fr": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/home__nl": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/search__nl": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
@@ -115,6 +120,7 @@
       "routes/account.login__nl": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/account.profile__nl": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/account.api-keys__nl": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
+      "routes/account.shield__nl": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/$__nl": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/home__pt-br": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/search__pt-br": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
@@ -133,6 +139,7 @@
       "routes/account.login__pt-br": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/account.profile__pt-br": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/account.api-keys__pt-br": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
+      "routes/account.shield__pt-br": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0",
       "routes/$__pt-br": "nodejs_eyJydW50aW1lIjoibm9kZWpzIn0"
     },
     "routes": {
@@ -246,6 +253,15 @@
         "parentId": "root",
         "file": "app/routes/api.indexnow.publish.tsx",
         "path": "api/indexnow/publish",
+        "config": {
+          "runtime": "nodejs"
+        }
+      },
+      "routes/api.shield.secret": {
+        "id": "routes/api.shield.secret",
+        "parentId": "root",
+        "file": "app/routes/api.shield.secret.tsx",
+        "path": "api/shield/secret",
         "config": {
           "runtime": "nodejs"
         }
@@ -467,6 +483,15 @@
           "runtime": "nodejs"
         }
       },
+      "routes/account.shield": {
+        "id": "routes/account.shield",
+        "parentId": "routes/account.layout",
+        "file": "app/routes/account.shield.tsx",
+        "path": "shield",
+        "config": {
+          "runtime": "nodejs"
+        }
+      },
       "routes/$": {
         "id": "routes/$",
         "parentId": "root",
@@ -654,6 +679,15 @@
         "parentId": "routes/account.layout__de",
         "file": "app/routes/account.api-keys.tsx",
         "path": "api-keys",
+        "config": {
+          "runtime": "nodejs"
+        }
+      },
+      "routes/account.shield__de": {
+        "id": "routes/account.shield__de",
+        "parentId": "routes/account.layout__de",
+        "file": "app/routes/account.shield.tsx",
+        "path": "shield",
         "config": {
           "runtime": "nodejs"
         }
@@ -849,6 +883,15 @@
           "runtime": "nodejs"
         }
       },
+      "routes/account.shield__da": {
+        "id": "routes/account.shield__da",
+        "parentId": "routes/account.layout__da",
+        "file": "app/routes/account.shield.tsx",
+        "path": "shield",
+        "config": {
+          "runtime": "nodejs"
+        }
+      },
       "routes/$__da": {
         "id": "routes/$__da",
         "parentId": "root",
@@ -1036,6 +1079,15 @@
         "parentId": "routes/account.layout__fr",
         "file": "app/routes/account.api-keys.tsx",
         "path": "api-keys",
+        "config": {
+          "runtime": "nodejs"
+        }
+      },
+      "routes/account.shield__fr": {
+        "id": "routes/account.shield__fr",
+        "parentId": "routes/account.layout__fr",
+        "file": "app/routes/account.shield.tsx",
+        "path": "shield",
         "config": {
           "runtime": "nodejs"
         }
@@ -1231,6 +1283,15 @@
           "runtime": "nodejs"
         }
       },
+      "routes/account.shield__nl": {
+        "id": "routes/account.shield__nl",
+        "parentId": "routes/account.layout__nl",
+        "file": "app/routes/account.shield.tsx",
+        "path": "shield",
+        "config": {
+          "runtime": "nodejs"
+        }
+      },
       "routes/$__nl": {
         "id": "routes/$__nl",
         "parentId": "root",
@@ -1422,6 +1483,15 @@
           "runtime": "nodejs"
         }
       },
+      "routes/account.shield__pt-br": {
+        "id": "routes/account.shield__pt-br",
+        "parentId": "routes/account.layout__pt-br",
+        "file": "app/routes/account.shield.tsx",
+        "path": "shield",
+        "config": {
+          "runtime": "nodejs"
+        }
+      },
       "routes/$__pt-br": {
         "id": "routes/$__pt-br",
         "parentId": "root",
@@ -1524,6 +1594,12 @@
         "parentId": "root",
         "file": "routes/api.indexnow.publish.tsx",
         "path": "api/indexnow/publish"
+      },
+      "routes/api.shield.secret": {
+        "id": "routes/api.shield.secret",
+        "parentId": "root",
+        "file": "routes/api.shield.secret.tsx",
+        "path": "api/shield/secret"
       },
       "routes/indexnow-well-known": {
         "id": "routes/indexnow-well-known",
@@ -1675,6 +1751,12 @@
         "file": "routes/account.api-keys.tsx",
         "path": "api-keys"
       },
+      "routes/account.shield": {
+        "id": "routes/account.shield",
+        "parentId": "routes/account.layout",
+        "file": "routes/account.shield.tsx",
+        "path": "shield"
+      },
       "routes/$": {
         "id": "routes/$",
         "parentId": "root",
@@ -1807,6 +1889,12 @@
         "parentId": "routes/account.layout__de",
         "file": "routes/account.api-keys.tsx",
         "path": "api-keys"
+      },
+      "routes/account.shield__de": {
+        "id": "routes/account.shield__de",
+        "parentId": "routes/account.layout__de",
+        "file": "routes/account.shield.tsx",
+        "path": "shield"
       },
       "routes/$__de": {
         "id": "routes/$__de",
@@ -1941,6 +2029,12 @@
         "file": "routes/account.api-keys.tsx",
         "path": "api-keys"
       },
+      "routes/account.shield__da": {
+        "id": "routes/account.shield__da",
+        "parentId": "routes/account.layout__da",
+        "file": "routes/account.shield.tsx",
+        "path": "shield"
+      },
       "routes/$__da": {
         "id": "routes/$__da",
         "parentId": "root",
@@ -2073,6 +2167,12 @@
         "parentId": "routes/account.layout__fr",
         "file": "routes/account.api-keys.tsx",
         "path": "api-keys"
+      },
+      "routes/account.shield__fr": {
+        "id": "routes/account.shield__fr",
+        "parentId": "routes/account.layout__fr",
+        "file": "routes/account.shield.tsx",
+        "path": "shield"
       },
       "routes/$__fr": {
         "id": "routes/$__fr",
@@ -2207,6 +2307,12 @@
         "file": "routes/account.api-keys.tsx",
         "path": "api-keys"
       },
+      "routes/account.shield__nl": {
+        "id": "routes/account.shield__nl",
+        "parentId": "routes/account.layout__nl",
+        "file": "routes/account.shield.tsx",
+        "path": "shield"
+      },
       "routes/$__nl": {
         "id": "routes/$__nl",
         "parentId": "root",
@@ -2340,6 +2446,12 @@
         "file": "routes/account.api-keys.tsx",
         "path": "api-keys"
       },
+      "routes/account.shield__pt-br": {
+        "id": "routes/account.shield__pt-br",
+        "parentId": "routes/account.layout__pt-br",
+        "file": "routes/account.shield.tsx",
+        "path": "shield"
+      },
       "routes/$__pt-br": {
         "id": "routes/$__pt-br",
         "parentId": "root",
@@ -2408,6 +2520,10 @@
           {
             "file": "routes/api.indexnow.publish.tsx",
             "path": "api/indexnow/publish"
+          },
+          {
+            "file": "routes/api.shield.secret.tsx",
+            "path": "api/shield/secret"
           },
           {
             "file": "routes/indexnow-well-known.tsx",
@@ -2513,6 +2629,10 @@
               {
                 "file": "routes/account.api-keys.tsx",
                 "path": "api-keys"
+              },
+              {
+                "file": "routes/account.shield.tsx",
+                "path": "shield"
               }
             ],
             "path": "account"
@@ -2630,6 +2750,11 @@
                 "file": "routes/account.api-keys.tsx",
                 "path": "api-keys",
                 "id": "routes/account.api-keys__de"
+              },
+              {
+                "file": "routes/account.shield.tsx",
+                "path": "shield",
+                "id": "routes/account.shield__de"
               }
             ],
             "path": "de/account",
@@ -2749,6 +2874,11 @@
                 "file": "routes/account.api-keys.tsx",
                 "path": "api-keys",
                 "id": "routes/account.api-keys__da"
+              },
+              {
+                "file": "routes/account.shield.tsx",
+                "path": "shield",
+                "id": "routes/account.shield__da"
               }
             ],
             "path": "da/account",
@@ -2868,6 +2998,11 @@
                 "file": "routes/account.api-keys.tsx",
                 "path": "api-keys",
                 "id": "routes/account.api-keys__fr"
+              },
+              {
+                "file": "routes/account.shield.tsx",
+                "path": "shield",
+                "id": "routes/account.shield__fr"
               }
             ],
             "path": "fr/account",
@@ -2987,6 +3122,11 @@
                 "file": "routes/account.api-keys.tsx",
                 "path": "api-keys",
                 "id": "routes/account.api-keys__nl"
+              },
+              {
+                "file": "routes/account.shield.tsx",
+                "path": "shield",
+                "id": "routes/account.shield__nl"
               }
             ],
             "path": "nl/account",
@@ -3106,6 +3246,11 @@
                 "file": "routes/account.api-keys.tsx",
                 "path": "api-keys",
                 "id": "routes/account.api-keys__pt-br"
+              },
+              {
+                "file": "routes/account.shield.tsx",
+                "path": "shield",
+                "id": "routes/account.shield__pt-br"
               }
             ],
             "path": "pt-br/account",

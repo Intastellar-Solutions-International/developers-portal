@@ -277,7 +277,7 @@ function SiteHeaderInner({
             {authReady && configured && showHeaderSession && headerAccount ? (
               <>
                 <Link
-                  to={lp("/account/profile")}
+                  to={lp("/account")}
                   className="flex max-w-[11rem] items-center gap-2 rounded-md py-1 pl-1 pr-2 transition-colors hover:bg-subtle"
                   title={headerAccount.email}
                 >
@@ -397,7 +397,7 @@ function SiteHeaderInner({
               {authReady && configured && showHeaderSession && headerAccount ? (
                 <div className="space-y-2">
                   <Link
-                    to={lp("/account/profile")}
+                    to={lp("/account")}
                     className="flex items-center gap-3 rounded-lg px-1 py-2 transition-colors hover:bg-subtle"
                     onClick={() => setMenuOpen(false)}
                   >

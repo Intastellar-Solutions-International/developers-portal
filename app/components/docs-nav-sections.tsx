@@ -8,7 +8,7 @@ export type ExtraNavSection = {
   items: { href: string; label: string; external?: boolean }[];
 };
 
-/** Product names come from i18n; unknown slugs fall back to a title-cased slug. */
+/** Product names come from i18n; unknown slugs fall back to the index page title, then a title-cased slug. */
 const PRODUCT_NAME_KEYS: Record<string, string> = {
   "cookie-banner": "nav.intastellarConsents",
   analytics: "nav.intastellarAnalytics",
@@ -36,12 +36,15 @@ const externalLinkClass =
 
 export function DocsNavSections({
   product,
+  productTitle,
   productRootHref,
   sections,
   extraSections,
   onNavigate,
 }: {
   product: string;
+  /** From the product's index.mdx front matter */
+  productTitle?: string;
   /** Versioned product root, e.g. /docs/cookie-banner/v1 */
   productRootHref: string;
   sections: SidebarSection[];
@@ -52,7 +55,7 @@ export function DocsNavSections({
   return (
     <>
       <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">
-        {PRODUCT_NAME_KEYS[product] ? t(PRODUCT_NAME_KEYS[product]) : formatProductTitle(product)}
+        {PRODUCT_NAME_KEYS[product] ? t(PRODUCT_NAME_KEYS[product]) : productTitle ?? formatProductTitle(product)}
       </p>
       <div className="space-y-6">
         {sections.map((section) => (

@@ -1,0 +1,89 @@
+---
+title: PHP library
+description: IntaShield.php, a single-file Intastellar Shield client for PHP 7.0+ with no dependencies. Verifies the token, checks form content, and fails open by default.
+order: 3
+lastUpdated: "2026-12-08"
+---
+
+# PHP library
+
+```php
+require __DIR__ . '/IntaShield.php';
+
+$check = IntaShield::verify(getenv('INTA_SHIELD_SECRET'));
+if (!$check['success']) {
+    http_response_code(400);
+    exit('Your message could not be sent. Please try again.');
+}
+// send the mail / save the lead as before
+```
+
+`IntaShield.php` is a single file with no dependencies, for PHP 7.0 and newer. It uses cURL, or falls back to `file_get_contents` when cURL isn't installed.
+
+## Download
+
+- In the Intastellar Consents platform: **Settings → Spam protection**
+- Or directly: [`https://analytics.consentsmanagement.com/api/shield-php`](https://analytics.consentsmanagement.com/api/shield-php)
+
+```sh
+curl -o IntaShield.php https://analytics.consentsmanagement.com/api/shield-php
+```
+
+## `IntaShield::verify()`
+
+```php
+IntaShield::verify($secret, $token = null, $failOpen = true, $fields = null)
+```
+
+| Argument | Default | Description |
+| --- | --- | --- |
+| `$secret` | | Your secret key `shs_…` |
+| `$token` | `null` | The token. With `null`, reads `$_POST['inta-shield-response']` |
+| `$failOpen` | `true` | What to return when Intastellar can't be reached. See below |
+| `$fields` | `null` | Fields for the content check. See below |
+
+Returns the [siteverify response](/docs/shield/v1/siteverify-api#response) as an array: `success`, `challenge_ts`, `hostname`, `score`, `reasons`, `error-codes`.
+
+## Content check
+
+The content check is **on by default**. With `$fields = null`, the library sends `$_POST`, without the Shield fields and anything that looks like a password or card number.
+
+```php
+// Default: send $_POST (filtered)
+IntaShield::verify($secret);
+
+// Choose the fields yourself
+IntaShield::verify($secret, null, true, array(
+    'email'   => $_POST['email'],
+    'message' => $_POST['message'],
+));
+
+// Turn the content check off
+IntaShield::verify($secret, null, true, array());
+```
+
+The fields are checked in memory and never stored. See [content signals](/docs/shield/v1/detection-and-troubleshooting#content-signals).
+
+## Fail-open
+
+If Intastellar can't be reached (network error, 5-second timeout, or a `5xx` response), `verify()` returns:
+
+```php
+array('success' => true, 'error-codes' => array('service-unavailable'))
+```
+
+An outage never costs you a lead. The trade-off: spam gets through while the service is unreachable.
+
+To reject instead, pass `false` as the third argument:
+
+```php
+$check = IntaShield::verify(getenv('INTA_SHIELD_SECRET'), null, false);
+```
+
+To log outages while still failing open:
+
+```php
+if (in_array('service-unavailable', $check['error-codes'] ?? array(), true)) {
+    error_log('Intastellar Shield unreachable; submission accepted without a check');
+}
+```

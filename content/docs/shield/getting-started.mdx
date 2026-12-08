@@ -1,0 +1,95 @@
+---
+title: Getting started
+description: Create Intastellar Shield keys, add the widget to an HTML form, and verify the token on your server with PHP.
+order: 1
+lastUpdated: "2026-12-08"
+---
+
+# Getting started
+
+Three steps: create keys, add the widget, verify on the server.
+
+## 1. Create keys
+
+On inta.dev, with any account (Intastellar or GitHub sign-in):
+
+1. [Sign in](/account/login) and open **My Account → Intastellar Shield**.
+2. Enter a name for the site and its domains.
+3. Click **Create keys**.
+
+Using Intastellar Consents? An organisation admin can also create keys in the platform under **Settings → Spam protection**.
+
+You get two keys:
+
+| Key | Prefix | Where it goes |
+| --- | --- | --- |
+| Site key | `shk_…` | In the page. It's public. |
+| Secret key | `shs_…` | On your server only. Never in the page or a public repository. |
+
+Store the secret in an environment variable, for example `INTA_SHIELD_SECRET`. Never put it in the page or in a public repository.
+
+**Domains:**
+
+- A domain covers its subdomains: `example.com` also allows `www.example.com`.
+- Up to 10 domains per site.
+- Add `localhost` to test locally.
+- The domains don't need to be set up in Intastellar Consents.
+
+On both pages you can edit domains, create a new secret (the old one stops working immediately), remove the site, and see passed/blocked counts for the last 30 days. The platform page also offers [`IntaShield.php`](/docs/shield/v1/php-library) for download.
+
+## 2. Add the widget
+
+```html
+<script src="https://analytics.consentsmanagement.com/api/shield-widget" async defer></script>
+
+<form method="post" action="/contact.php">
+  <input name="email" type="email" required>
+  <textarea name="message"></textarea>
+  <div class="inta-shield" data-sitekey="shk_YOUR_SITE_KEY"></div>
+  <button type="submit">Send</button>
+</form>
+```
+
+- The `div` must be **inside** the `<form>`.
+- Put it where the badge should appear, typically just above the submit button. The badge can't be hidden.
+- The widget adds two hidden inputs inside the `div`: `inta-shield-response` (the token) and `inta_shield_hp` (a honeypot, hidden from people and screen readers).
+- The page must be served over HTTPS (or `localhost`). The widget uses the browser's Web Crypto API.
+
+The badge shows a shield icon and "Protected by Intastellar Shield", linking to intastellar.eu. Its language follows `<html lang>` (da, de, sv, nb, nl, fr, es, it, pl; English otherwise). It takes the colour of the surrounding text at reduced opacity and sits in a shadow root, so your CSS doesn't affect it.
+
+If your form is sent with JavaScript, it most likely works without changes. See [JavaScript forms](/docs/shield/v1/javascript-forms).
+
+## 3. Verify on the server
+
+Download [`IntaShield.php`](/docs/shield/v1/php-library) and put it next to your form handler:
+
+```php
+<?php
+// contact.php
+require __DIR__ . '/IntaShield.php';
+
+$check = IntaShield::verify(getenv('INTA_SHIELD_SECRET'));
+if (!$check['success']) {
+    http_response_code(400);
+    exit('Your message could not be sent. Please try again, or email us at hello@example.com.');
+}
+
+// send the mail / save the lead as before
+```
+
+`verify()` reads the token from `$_POST['inta-shield-response']`, calls the siteverify API, and returns the response as an array. It also sends the form's fields for the [content check](/docs/shield/v1/detection-and-troubleshooting#content-signals).
+
+Not using PHP? Call the [siteverify API](/docs/shield/v1/siteverify-api) directly. It's one `POST` request.
+
+## Check that it works
+
+1. Open the form and submit it normally. It should go through.
+2. Post to the form URL without the widget. It should be rejected:
+
+```sh
+curl -X POST https://www.example.com/contact.php -d "email=a@example.com&message=hi"
+```
+
+3. Check the passed/blocked counts on your keys page (**My Account → Intastellar Shield**).
+
+Testing locally? Add `localhost` to the site's domains. Submitting within 2 seconds of loading the page counts as `too-fast`, so wait a moment before you click **Send**.

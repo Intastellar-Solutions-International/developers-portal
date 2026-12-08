@@ -26,6 +26,7 @@ Endpoints for Intastellar products, grouped by product. Each page lists the HTTP
 | Intastellar Accounts | `https://apis.intastellaraccounts.com` | Token verification, current user |
 | Intastellar Accounts (hosted sign-in) | `https://www.intastellaraccounts.com` | Sign-in and sign-up pages opened in a popup |
 | Intastellar Analytics | `https://analytics.consentsmanagement.com` | Tracking embed and event collection |
+| Intastellar Shield | `https://analytics.consentsmanagement.com` | Spam protection widget and siteverify API |
 | Intastellar Consents | `https://cdn.intastellar.eu` | Banner script (`uc.js`); the banner itself has a JavaScript API, not an HTTP API |
 | inta.dev status | `https://inta.dev/api` | Service status, uptime, status feed |
 
@@ -34,7 +35,7 @@ Endpoints for Intastellar products, grouped by product. Each page lists the HTTP
 The products run on a few brand domains, one job each:
 
 - **`intastellaraccounts.com`** — Intastellar Accounts: `www.` hosts the sign-in pages, `apis.` the Accounts API.
-- **`consentsmanagement.com`** — Intastellar Analytics: `analytics.` serves the tracking embed and receives events.
+- **`consentsmanagement.com`** — Intastellar Analytics and Intastellar Shield: `analytics.` serves the tracking embed, receives events, and hosts the spam protection widget and siteverify API.
 - **`intastellar.eu`** — static files: `cdn.` serves the Intastellar Consents banner script (`uc.js`).
 - **`inta.dev`** — this developer portal, its docs, and the public Status API.
 
@@ -45,7 +46,7 @@ The products run on a few brand domains, one job each:
 - [Authentication](/docs/api/authentication) — API keys and Bearer tokens
 - [Rate limits](/docs/api/rate-limits)
 - [Errors](/docs/api/errors) — error format and status codes
-- Endpoints: [Intastellar Consents](/docs/api/consents) · [Intastellar Analytics](/docs/api/analytics) · [Intastellar Accounts](/docs/api/accounts) · [Status](/docs/api/status)
+- Endpoints: [Intastellar Consents](/docs/api/consents) · [Intastellar Analytics](/docs/api/analytics) · [Intastellar Accounts](/docs/api/accounts) · [Intastellar Shield](/docs/shield/v1/siteverify-api) · [Status](/docs/api/status)
 
 ## OpenAPI
 

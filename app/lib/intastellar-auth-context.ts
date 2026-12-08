@@ -16,6 +16,13 @@ export type IntastellarAuthContextValue = {
   users: IntastellarUser[];
   error: string | null;
   signin: (email?: string) => Promise<void>;
+  /**
+   * Intastellar sign-in that links the result onto the portal account already signed in
+   * (e.g. GitHub-only) instead of switching accounts.
+   */
+  connectIntastellar: () => Promise<void>;
+  /** Error code from the last `connectIntastellar` link (`intastellar_taken`, `already_linked`, `verify_failed`, …). */
+  connectError: string | null;
   logout: () => void | Promise<void>;
 };
 
@@ -31,6 +38,8 @@ export const SSO_BOOTSTRAPPING_AUTH: IntastellarAuthContextValue = {
   users: [],
   error: null,
   signin: noopAsync,
+  connectIntastellar: noopAsync,
+  connectError: null,
   logout: noop,
 };
 
@@ -42,6 +51,8 @@ export const DEFAULT_UNCONFIGURED_AUTH: IntastellarAuthContextValue = {
   users: [],
   error: null,
   signin: noopAsync,
+  connectIntastellar: noopAsync,
+  connectError: null,
   logout: noop,
 };
 

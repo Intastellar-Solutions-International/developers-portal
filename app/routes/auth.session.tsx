@@ -1,14 +1,22 @@
+import { ObjectId } from "mongodb";
 import { data } from "react-router";
 
 import type { Route } from "./+types/auth.session";
 import { portalSessionFromIntastellarUserJson } from "~/lib/intastellar-portal-session.server";
+import {
+  readIntastellarAccountToken,
+  verifyIntastellarTokenEmail,
+} from "~/lib/intastellar-token.server";
 import { isMongoConfigured } from "~/lib/mongodb.server";
 import {
   serializePortalSessionClearCookie,
   serializeSsoSnapshotClearCookie,
 } from "~/lib/portal-session.server";
 import { commitPortalSession, getPortalSession } from "~/sessions.server";
-import { ensureUserFromIntastellar } from "~/lib/user-accounts.server";
+import {
+  ensureUserFromIntastellar,
+  linkIntastellarIdentityToPortalAccount,
+} from "~/lib/user-accounts.server";
 
 export function loader() {
   return new Response(null, { status: 404 });
@@ -31,7 +39,37 @@ export async function action({ request }: Route.ActionArgs) {
     return data({ ok: false as const, error: "invalid_json" }, { status: 400 });
   }
 
-  const parsed = body as { user?: unknown };
+  const parsed = body as { user?: unknown; link?: unknown };
+
+  /**
+   * `link: true` ("Connect Intastellar account"): attach the Intastellar login to the account
+   * that is already signed in instead of switching to it. The email comes from verifying the
+   * `inta_acc` token server-side, not from the posted `user`. Without a portal account to link
+   * to, fall through to a normal sign-in.
+   */
+  if (parsed.link === true && isMongoConfigured()) {
+    const current = await getPortalSession(request.headers.get("Cookie"));
+    const accountIdHex = current.get("accountId")?.trim();
+    let accountId: ObjectId | null = null;
+    try {
+      accountId = accountIdHex ? new ObjectId(accountIdHex) : null;
+    } catch {
+      accountId = null;
+    }
+    if (accountId) {
+      const token = readIntastellarAccountToken(request);
+      const email = token ? await verifyIntastellarTokenEmail(token) : null;
+      if (!email) {
+        return data({ ok: false as const, error: "verify_failed" }, { status: 401 });
+      }
+      const linked = await linkIntastellarIdentityToPortalAccount(accountId, email);
+      if (!linked.ok) {
+        return data({ ok: false as const, error: linked.error }, { status: 409 });
+      }
+      return data({ ok: true as const, linked: true as const });
+    }
+  }
+
   const portalProfile = portalSessionFromIntastellarUserJson(parsed.user);
   if (!portalProfile) {
     return data({ ok: false as const, error: "invalid_user" }, { status: 400 });

@@ -123,8 +123,12 @@ function IntastellarAuthEnabled({
    * Identity comes from the SDK (`loginCallback` → `account.user` or `getUsers()`), not from
    * server-side token verification against Intastellar.
    */
+  /** Set by `connectIntastellar` so the next sign-in callback links instead of switching accounts. */
+  const linkIntentUntil = useRef(0);
+  const [lastSubmitWasLink, setLastSubmitWasLink] = useState(false);
+
   const submitIntastellarUserForPortalSession = useCallback(
-    async (user: IntastellarUser) => {
+    async (user: IntastellarUser, link = false) => {
       if (!user.email?.trim()) return;
       /**
        * Send the full SDK user object so `/auth/session` can read every field the API
@@ -133,7 +137,7 @@ function IntastellarAuthEnabled({
        * email to fall back on.
        */
       await sessionFetcher.submit(
-        { user: { ...user } },
+        { user: { ...user }, ...(link ? { link: true } : {}) },
         { method: "post", action: "/auth/session", encType: "application/json" },
       );
     },
@@ -142,7 +146,10 @@ function IntastellarAuthEnabled({
 
   const onIntastellarSignedIn = useCallback(
     async (account: IntastellarAccount) => {
-      await submitIntastellarUserForPortalSession(account.user);
+      const link = linkIntentUntil.current > Date.now();
+      linkIntentUntil.current = 0;
+      setLastSubmitWasLink(link);
+      await submitIntastellarUserForPortalSession(account.user, link);
       revalidator.revalidate();
     },
     [submitIntastellarUserForPortalSession, revalidator.revalidate],
@@ -230,10 +237,29 @@ function IntastellarAuthEnabled({
         /* ignore */
       }
       setIgnoreSdkSession(false);
+      linkIntentUntil.current = 0;
       await signin(email);
     },
     [signin],
   );
+
+  const connectIntastellar = useCallback(async () => {
+    try {
+      sessionStorage.removeItem(IGNORE_SDK_AFTER_PORTAL_LOGOUT_KEY);
+    } catch {
+      /* ignore */
+    }
+    setIgnoreSdkSession(false);
+    /** Expires so a cancelled popup doesn't turn a later plain sign-in into a link. */
+    linkIntentUntil.current = Date.now() + 10 * 60_000;
+    await signin();
+  }, [signin]);
+
+  const sessionResult = sessionFetcher.data as { ok?: boolean; error?: unknown } | undefined;
+  const connectError =
+    lastSubmitWasLink && sessionFetcher.state === "idle" && sessionResult?.ok === false
+      ? String(sessionResult.error ?? "unknown")
+      : null;
 
   const logout = useCallback(async () => {
     try {
@@ -319,6 +345,8 @@ function IntastellarAuthEnabled({
       users: effectiveUsers,
       error: effectiveError,
       signin: signinWrapped,
+      connectIntastellar,
+      connectError,
       logout,
     }),
     [
@@ -327,6 +355,8 @@ function IntastellarAuthEnabled({
       effectiveUsers,
       effectiveError,
       signinWrapped,
+      connectIntastellar,
+      connectError,
       logout,
     ],
   );

@@ -1,0 +1,54 @@
+---
+title: Migrating from reCAPTCHA / Turnstile
+description: Switch from Google reCAPTCHA or Cloudflare Turnstile to Intastellar Shield. Field-by-field mapping of script, element, token field and siteverify request.
+order: 6
+lastUpdated: "2026-12-08"
+---
+
+# Migrating from reCAPTCHA / Turnstile
+
+| | reCAPTCHA v2/v3 | Turnstile | Intastellar Shield |
+| --- | --- | --- | --- |
+| Script | `google.com/recaptcha/api.js` | `challenges.cloudflare.com/turnstile/v0/api.js` | `analytics.consentsmanagement.com/api/shield-widget` |
+| Element | `div.g-recaptcha` | `div.cf-turnstile` | `div.inta-shield` |
+| Token field | `g-recaptcha-response` | `cf-turnstile-response` | `inta-shield-response` |
+| Verify URL | `google.com/recaptcha/api/siteverify` | `challenges.cloudflare.com/turnstile/v0/siteverify` | `analytics.consentsmanagement.com/api/shield-siteverify` |
+| Body | `secret`, `response` | `secret`, `response` | `secret` (or Bearer header), `response` |
+
+The response has the same `success`, `challenge_ts`, `hostname` and `error-codes` fields, plus `score` and `reasons`. Most server code only needs the URL and the field name changed.
+
+## Steps
+
+1. [Create keys](/docs/shield/v1/getting-started#1-create-keys) on inta.dev under **My Account → Intastellar Shield**.
+2. Replace the script tag and the widget element:
+
+```html
+<!-- before (Turnstile) -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<div class="cf-turnstile" data-sitekey="0x4AAAA…"></div>
+
+<!-- after -->
+<script src="https://analytics.consentsmanagement.com/api/shield-widget" async defer></script>
+<div class="inta-shield" data-sitekey="shk_YOUR_SITE_KEY"></div>
+```
+
+3. On the server, change the verify URL, the token field name and the secret:
+
+```diff
+- $url   = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+- $token = $_POST['cf-turnstile-response'];
++ $url   = 'https://analytics.consentsmanagement.com/api/shield-siteverify';
++ $token = $_POST['inta-shield-response'];
+```
+
+4. Remove `remoteip` and `idempotency_key` from the request. They're **not** supported.
+5. Update your Content-Security-Policy: allow `https://analytics.consentsmanagement.com` in `script-src` and `connect-src`.
+
+## Differences to know
+
+- **The widget `div` must be inside the `<form>`.** reCAPTCHA v3 and some Turnstile setups render elsewhere on the page.
+- **No visible challenge.** There's no checkbox and no puzzle, and no fallback challenge for a wrongly flagged visitor.
+- **Badge.** A small "Protected by Intastellar Shield" badge appears where you put the `div`. It can't be hidden.
+- **Score.** Like reCAPTCHA v3, there's a `score` (0 to 1), but you don't pick a threshold: `success` is already `true` at 0.5 or higher.
+- **Optional content check.** Send the form's `fields` to also catch cold outreach. See [content signals](/docs/shield/v1/detection-and-troubleshooting#content-signals).
+- **JavaScript API.** `IntaShield.execute()`, `getResponse()`, `reset()` and `render()` work like their reCAPTCHA/Turnstile counterparts. See [JavaScript forms](/docs/shield/v1/javascript-forms).

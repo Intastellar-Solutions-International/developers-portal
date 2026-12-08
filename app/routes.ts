@@ -43,6 +43,7 @@ const systemRoutes: RouteConfigEntry[] = [
   route("api/status/uptime", "routes/api.status.uptime.tsx"),
   route("api/status/uptime/badge", "routes/api.status.uptime-badge.tsx"),
   route("api/indexnow/publish", "routes/api.indexnow.publish.tsx"),
+  route("api/shield/secret", "routes/api.shield.secret.tsx"),
   route(
     ".well-known/indexnow/:indexnowWellKey",
     "routes/indexnow-well-known.tsx",
@@ -86,6 +87,7 @@ const localizedAppRoutes: RouteConfigEntry[] = [
     route("login", "routes/account.login.tsx"),
     route("profile", "routes/account.profile.tsx"),
     route("api-keys", "routes/account.api-keys.tsx"),
+    route("shield", "routes/account.shield.tsx"),
   ]),
   route("*", "routes/$.tsx"),
 ];

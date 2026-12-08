@@ -1,0 +1,70 @@
+---
+title: Intastellar Shield
+description: Spam protection for website forms. No puzzle, no checkbox, no cookies. An alternative to Google reCAPTCHA and Cloudflare Turnstile.
+hub_order: 30
+hub_tagline: Spam protection for forms. No puzzles, no cookies.
+order: 0
+lastUpdated: "2026-12-08"
+---
+
+# Intastellar Shield
+
+Intastellar Shield blocks spam sent through your website forms. Visitors don't solve a puzzle or tick a checkbox. All they see is a small "Protected by Intastellar Shield" badge in the form.
+
+```html
+<script src="https://analytics.consentsmanagement.com/api/shield-widget" async defer></script>
+
+<form method="post" action="/contact.php">
+  <input name="email" type="email" required>
+  <textarea name="message"></textarea>
+  <div class="inta-shield" data-sitekey="shk_YOUR_SITE_KEY"></div>
+  <button type="submit">Send</button>
+</form>
+```
+
+Your server then checks the token with one `POST` request. See [Getting started](/docs/shield/v1/getting-started).
+
+## How it differs from reCAPTCHA and Turnstile
+
+- **No challenge for people.** There's no image puzzle and no checkbox. The browser does the work in the background.
+- **No cookies, no local storage, no tracking.** It doesn't follow visitors across sites or days.
+- **Checks the message too (optional).** Your server can send the form's fields, and Shield flags typical cold outreach: directory listings, SEO offers, "reply yes" pitches.
+- **Familiar API.** The siteverify request and response follow the reCAPTCHA/Turnstile format, so [migrating](/docs/shield/v1/migrating-from-recaptcha-turnstile) usually means changing a URL and a field name.
+
+## How it works
+
+1. **Challenge.** The widget script loads with the page and fetches a signed proof-of-work challenge: find a number `n` where SHA-256(salt + n) equals a given hash. The browser solves it in the background (about 0.3 s at normal difficulty) while the visitor fills in the form.
+2. **Token.** On submit, the widget sends the solution plus a few signals to Intastellar. It gets back a single-use token, puts it in the hidden field `inta-shield-response`, and submits the form.
+3. **Verify.** Your server sends the token and your secret key to the [siteverify API](/docs/shield/v1/siteverify-api).
+4. **Decide.** The API answers `success: true` or `false`, with a score and reasons. Your server accepts or drops the submission.
+
+Bots that post straight to your form URL skip the widget, so they have no token and fail.
+
+## Privacy
+
+- No cookies, no local storage, no tracking.
+- The only thing stored about the visitor is a hash of their IP address. The hash changes every day, so a visitor can't be followed across days.
+- Records are deleted after 30 days. All data is stored in the EU (Frankfurt).
+- **Form content:** if your server sends the form's fields for the content check, they are checked in memory and never stored or logged. Only the reason codes are kept.
+
+Because it sets no cookies and stores nothing on the device, Shield is designed to work without consent and doesn't need an entry in your cookie banner. Whether that holds for your site is for you to assess in your own privacy documentation.
+
+## Limits
+
+- **It stops automated spam:** bots and scripts posting in bulk. The content check also catches typical cold outreach typed in by people, but only the patterns it knows. A hand-written message that doesn't look like a pitch gets through, and an unusual real enquiry could be flagged. It doesn't judge the meaning of the text.
+- **No plugins yet.** There's no WordPress plugin and no form-builder integrations. It works on any site where you can add the script and check the token on the server.
+- **No fallback challenge.** A visitor who is wrongly flagged gets no puzzle to prove they're human. They see your server's error message, so write that message to offer another way to reach you (email, phone).
+
+## In this section
+
+### Getting started
+- [Getting started](/docs/shield/v1/getting-started): create keys, add the widget, verify on the server (HTML + PHP)
+
+### Reference
+- [Server-side verification (API)](/docs/shield/v1/siteverify-api): request, response, error codes; curl, PHP, Node.js and Python examples
+- [PHP library](/docs/shield/v1/php-library): `IntaShield.php`, one file, fail-open by default
+- [JavaScript forms](/docs/shield/v1/javascript-forms): `fetch`, React, `data-mode="manual"` and the `IntaShield` API
+
+### Operations
+- [How detection works & troubleshooting](/docs/shield/v1/detection-and-troubleshooting): scoring, reasons, common problems
+- [Migrating from reCAPTCHA / Turnstile](/docs/shield/v1/migrating-from-recaptcha-turnstile): field-by-field mapping

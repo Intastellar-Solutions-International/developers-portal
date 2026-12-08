@@ -48,7 +48,7 @@ export default function AccountLogin() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectTarget = searchParams.get("redirect");
-  const profileHref = useLocalizedHref("/account/profile");
+  const profileHref = useLocalizedHref("/account");
   const { authReady, configured, isLoading, isSignedIn, signin, error } =
     useIntastellarAuth();
   const root = useResolvedRootLoaderData() as RootLoaderData | undefined;

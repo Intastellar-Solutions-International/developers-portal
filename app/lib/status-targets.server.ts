@@ -57,6 +57,12 @@ const DEFAULT_TARGETS: StatusTarget[] = [
     name: "Intastellar Consents — analytics collect (health)",
     url: "https://analytics.intastellarsolutions.com/collect?health=1",
   },
+  {
+    id: "shield-widget",
+    name: "Spam protection widget (shield-widget)",
+    url: "https://analytics.consentsmanagement.com/api/shield-widget",
+    method: "HEAD",
+  },
 ];
 
 /**
