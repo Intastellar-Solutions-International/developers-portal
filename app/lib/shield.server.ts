@@ -1,22 +1,16 @@
 import type { Locale } from "~/lib/i18n/locale";
 import { interpolate, translatePath } from "~/lib/i18n/messages";
+import type { ResolvedPortalUser } from "~/lib/portal-user.server";
 
-import {
-  SHIELD_PRODUCT_NAME,
-  type ShieldOrganisation,
-  type ShieldSite,
-} from "./shield";
+import { SHIELD_PRODUCT_NAME, type ShieldSite } from "./shield";
 
 /**
- * Server-only client for Shield key management. Calls go to the platform API as the
- * signed-in developer (Intastellar Accounts token from the `inta_acc` cookie); inta.dev
- * holds no database connection or Shield secret of its own. Never log or return the token.
+ * Server-only client for Shield key management. inta.dev authenticates to the platform with
+ * a service secret (`SHIELD_PORTAL_KEY`) and names the owner from the portal session, so any
+ * signed-in user (GitHub or Intastellar) gets their own keys without an organisation.
+ * Never log or return the service secret.
  */
 
-const INTA_ACC_COOKIE = "inta_acc";
-const INTASTELLAR_ACCOUNT_ISSUER = "Intastellar Account";
-const ORGANISATIONS_URL =
-  "https://apis.intastellarsolutions.com/analytics/settings/getOrganisation";
 const REQUEST_TIMEOUT_MS = 10_000;
 
 function shieldApiBase(): string {
@@ -24,79 +18,47 @@ function shieldApiBase(): string {
   return (raw || "https://www.intastellarconsents.com").replace(/\/+$/, "");
 }
 
-function readCookieValues(header: string | null, name: string): string[] {
-  if (!header) return [];
-  const out: string[] = [];
-  for (const part of header.split(";")) {
-    const idx = part.indexOf("=");
-    if (idx === -1) continue;
-    if (part.slice(0, idx).trim() !== name) continue;
-    const v = part.slice(idx + 1).trim();
-    if (!v) continue;
-    try {
-      out.push(decodeURIComponent(v));
-    } catch {
-      out.push(v);
-    }
-  }
-  return out;
+function shieldApiSecret(): string | null {
+  return process.env.SHIELD_PORTAL_KEY?.trim() || null;
 }
 
-/** Accepts base64 and base64url, with or without padding. */
-function decodeBase64(s: string): string | null {
-  if (!/^[A-Za-z0-9+/_=-]+$/.test(s)) return null;
-  try {
-    return Buffer.from(s.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
-  } catch {
-    return null;
-  }
+export function isShieldConfigured(): boolean {
+  return shieldApiSecret() != null;
 }
 
-function jwtPayload(jwt: string): Record<string, unknown> | null {
-  const parts = jwt.split(".");
-  if (parts.length !== 3) return null;
-  const json = decodeBase64(parts[1]!);
-  if (!json) return null;
-  try {
-    const v = JSON.parse(json) as unknown;
-    return v && typeof v === "object" ? (v as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
+/** Who the keys belong to. Built from the session only, never from the request body. */
+export type ShieldOwner = { ownerId: string; email: string };
 
-function isUsableIntastellarPayload(p: Record<string, unknown> | null): boolean {
-  if (!p || p.iss !== INTASTELLAR_ACCOUNT_ISSUER) return false;
-  if (typeof p.exp === "number" && p.exp * 1000 < Date.now()) return false;
-  return true;
-}
-
-/**
- * The sign-in SDK stores the token in `inta_acc` either as a raw JWT or as base64 of the
- * whole JWT. Both are passed on unchanged; the base64 form is decoded as a whole (never
- * split on "."), only to check the issuer and expiry.
- */
-export function readIntastellarAccountToken(request: Request): string | null {
-  for (const value of readCookieValues(request.headers.get("Cookie"), INTA_ACC_COOKIE)) {
-    if (isUsableIntastellarPayload(jwtPayload(value))) return value;
-    const decoded = decodeBase64(value);
-    if (decoded && isUsableIntastellarPayload(jwtPayload(decoded))) return value;
-  }
-  return null;
+/** Null without a portal account id (keys are owned per inta.dev account). */
+export function shieldOwnerForUser(user: ResolvedPortalUser): ShieldOwner | null {
+  if (!user.accountId || !user.email) return null;
+  return { ownerId: `user:${user.accountId.toHexString()}`, email: user.email };
 }
 
 export type ShieldResult<T> =
   | { ok: true; data: T }
-  /** `status` 0 = network error or timeout */
+  /** `status` 0 = network error, timeout, or no service secret configured */
   | { ok: false; status: number; error?: string };
 
-async function requestJson(
-  url: string,
-  init: RequestInit,
+async function shieldRequest(
+  owner: ShieldOwner,
+  init: { method: "GET" } | { method: "POST"; body: unknown },
 ): Promise<ShieldResult<unknown>> {
+  const secret = shieldApiSecret();
+  if (!secret) return { ok: false, status: 0 };
   let res: Response;
   try {
-    res = await fetch(url, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    res = await fetch(`${shieldApiBase()}/api/shield-sites`, {
+      method: init.method,
+      headers: {
+        Authorization: `Bearer ${secret}`,
+        "X-Shield-Owner": owner.ownerId,
+        "X-User-Email": owner.email,
+        "Content-Type": "application/json",
+      },
+      body: init.method === "POST" ? JSON.stringify(init.body) : undefined,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
   } catch {
     return { ok: false, status: 0 };
   }
@@ -126,24 +88,6 @@ function asCount(v: unknown): number {
   return typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : 0;
 }
 
-function parseOrganisations(body: unknown): ShieldOrganisation[] {
-  let list: unknown = body;
-  if (list && typeof list === "object" && !Array.isArray(list)) {
-    const o = list as Record<string, unknown>;
-    list = o.organisations ?? o.data;
-  }
-  if (!Array.isArray(list)) return [];
-  const out: ShieldOrganisation[] = [];
-  for (const row of list) {
-    if (!row || typeof row !== "object") continue;
-    const o = row as Record<string, unknown>;
-    const id = asString(o.id);
-    if (!id) continue;
-    out.push({ id, name: asString(o.name).trim() || id });
-  }
-  return out;
-}
-
 function parseSite(raw: unknown): ShieldSite | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
@@ -168,46 +112,19 @@ function parseSite(raw: unknown): ShieldSite | null {
   };
 }
 
-export async function listOrganisations(
-  token: string,
-  email: string,
-): Promise<ShieldResult<ShieldOrganisation[]>> {
-  const r = await requestJson(ORGANISATIONS_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ organisationMember: email }),
-  });
-  return r.ok ? { ok: true, data: parseOrganisations(r.data) } : r;
+function parseSites(v: unknown): ShieldSite[] {
+  return Array.isArray(v) ? v.map(parseSite).filter((s): s is ShieldSite => s != null) : [];
 }
 
-export type ShieldCaller = { token: string; organisationId: string; email: string };
-
-function shieldHeaders(c: ShieldCaller): HeadersInit {
-  return {
-    Authorization: `Bearer ${c.token}`,
-    Organisation: c.organisationId,
-    "X-User-Email": c.email,
-    "Content-Type": "application/json",
-  };
-}
-
-export async function listShieldSites(c: ShieldCaller): Promise<ShieldResult<ShieldSite[]>> {
-  const r = await requestJson(`${shieldApiBase()}/api/shield-sites`, {
-    method: "GET",
-    headers: shieldHeaders(c),
-  });
+export async function listShieldSites(owner: ShieldOwner): Promise<ShieldResult<ShieldSite[]>> {
+  const r = await shieldRequest(owner, { method: "GET" });
   if (!r.ok) return r;
-  const sites = (r.data as { sites?: unknown } | null)?.sites;
-  return {
-    ok: true,
-    data: Array.isArray(sites) ? sites.map(parseSite).filter((s): s is ShieldSite => s != null) : [],
-  };
+  return { ok: true, data: parseSites((r.data as { sites?: unknown } | null)?.sites) };
 }
 
 export type ShieldMutation =
+  /** First visit: creates the owner's workspace and first site in one call. */
+  | { action: "start"; label: string; domains: string }
   | { action: "create"; label: string; domains: string }
   | { action: "update"; id: string; label: string; domains: string }
   | { action: "rotate"; id: string }
@@ -217,14 +134,10 @@ export type ShieldMutation =
 export type ShieldMutationResult = { site: ShieldSite | null; secretKey: string | null };
 
 export async function mutateShieldSite(
-  c: ShieldCaller,
+  owner: ShieldOwner,
   body: ShieldMutation,
 ): Promise<ShieldResult<ShieldMutationResult>> {
-  const r = await requestJson(`${shieldApiBase()}/api/shield-sites`, {
-    method: "POST",
-    headers: shieldHeaders(c),
-    body: JSON.stringify(body),
-  });
+  const r = await shieldRequest(owner, { method: "POST", body });
   if (!r.ok) return r;
   const o = (r.data ?? {}) as Record<string, unknown>;
   return {
@@ -236,11 +149,13 @@ export async function mutateShieldSite(
   };
 }
 
-export type ShieldFailureKind = "reauth" | "unsupported" | "message";
+export type ShieldFailureKind = "unsupported" | "message";
 
 /**
- * Maps an API failure to what the page shows. 401 → sign in again; 400 "Unknown action"
- * on `reveal` → the platform predates reveal (hide Show/Copy secret).
+ * Maps an API failure to what the page shows. 400/404/409 carry a message meant for the
+ * developer (validation, "at most 25 sites", "created before secrets were kept"); 401/403
+ * mean inta.dev's service secret is wrong, which the developer can't fix. A 400
+ * "Unknown action" on `reveal` → the platform predates reveal (hide Show/Copy secret).
  */
 export function describeShieldFailure(
   locale: Locale,
@@ -249,25 +164,16 @@ export function describeShieldFailure(
 ): { kind: ShieldFailureKind; message: string } {
   const t = (key: string) =>
     interpolate(translatePath(locale, key), { product: SHIELD_PRODUCT_NAME });
-  if (failure.status === 401) return { kind: "reauth", message: t("shield.reauthBody") };
   if (action === "reveal" && failure.status === 400 && /unknown action/i.test(failure.error ?? "")) {
     return { kind: "unsupported", message: t("shield.errRevealUnsupported") };
   }
   switch (failure.status) {
-    case 0:
-      return { kind: "message", message: t("shield.errUnavailable") };
     case 400:
-      return { kind: "message", message: failure.error || t("shield.errGeneric") };
-    case 403:
-      return { kind: "message", message: t("shield.errForbidden") };
-    case 404:
-      return { kind: "message", message: t("shield.errNotFound") };
     case 409:
-      return { kind: "message", message: t("shield.errRevealOld") };
+      return { kind: "message", message: failure.error || t("shield.errGeneric") };
+    case 404:
+      return { kind: "message", message: failure.error || t("shield.errNotFound") };
     default:
-      return {
-        kind: "message",
-        message: failure.status >= 500 ? t("shield.errUnavailable") : failure.error || t("shield.errGeneric"),
-      };
+      return { kind: "message", message: t("shield.errUnavailable") };
   }
 }

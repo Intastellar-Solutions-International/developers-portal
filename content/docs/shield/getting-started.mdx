@@ -11,18 +11,20 @@ Three steps: create keys, add the widget, verify on the server.
 
 ## 1. Create keys
 
-An organisation admin creates the keys in the Intastellar Consents platform:
+On inta.dev, with any account (Intastellar or GitHub sign-in):
 
-1. Go to **Settings → Spam protection**.
+1. [Sign in](/account/login) and open **My Account → Intastellar Shield**.
 2. Enter a name for the site and its domains.
 3. Click **Create keys**.
+
+Using Intastellar Consents? An organisation admin can also create keys in the platform under **Settings → Spam protection**.
 
 You get two keys:
 
 | Key | Prefix | Where it goes |
 | --- | --- | --- |
 | Site key | `shk_…` | In the page. It's public. |
-| Secret key | `shs_…` | On your server only. **Shown once.** |
+| Secret key | `shs_…` | On your server only. Never in the page or a public repository. |
 
 Store the secret in an environment variable, for example `INTA_SHIELD_SECRET`. Never put it in the page or in a public repository.
 
@@ -33,7 +35,7 @@ Store the secret in an environment variable, for example `INTA_SHIELD_SECRET`. N
 - Add `localhost` to test locally.
 - The domains don't need to be set up in Intastellar Consents.
 
-The same page lets you edit domains, create a new secret (the old one stops working immediately), remove the site, and see passed/blocked counts for the last 30 days with the main reasons. You can also download [`IntaShield.php`](/docs/shield/v1/php-library) there.
+On both pages you can edit domains, create a new secret (the old one stops working immediately), remove the site, and see passed/blocked counts for the last 30 days. The platform page also offers [`IntaShield.php`](/docs/shield/v1/php-library) for download.
 
 ## 2. Add the widget
 
@@ -88,6 +90,6 @@ Not using PHP? Call the [siteverify API](/docs/shield/v1/siteverify-api) directl
 curl -X POST https://www.example.com/contact.php -d "email=a@example.com&message=hi"
 ```
 
-3. Look at **Settings → Spam protection** for the passed/blocked counts.
+3. Check the passed/blocked counts on your keys page (**My Account → Intastellar Shield**).
 
 Testing locally? Add `localhost` to the site's domains. Submitting within 2 seconds of loading the page counts as `too-fast`, so wait a moment before you click **Send**.

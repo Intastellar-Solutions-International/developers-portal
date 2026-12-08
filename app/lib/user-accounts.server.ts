@@ -403,6 +403,52 @@ export async function linkGitHubIdentityToPortalAccount(
   return { ok: true };
 }
 
+export type LinkIntastellarToPortalAccountError =
+  | "not_found"
+  | "intastellar_taken"
+  | "already_linked";
+
+/**
+ * Attach an Intastellar login to an **already logged-in** portal account (e.g. GitHub-only),
+ * without switching accounts. `email` must come from a server-side token verification, not
+ * from the browser. No email match with the account is required: the Intastellar login is
+ * proven by its token and the portal account by the session.
+ */
+export async function linkIntastellarIdentityToPortalAccount(
+  accountId: ObjectId,
+  email: string,
+): Promise<{ ok: true } | { ok: false; error: LinkIntastellarToPortalAccountError }> {
+  const coll = await getCollection<UserAccountRecord>(USER_ACCOUNTS_COLLECTION);
+  if (!coll) return { ok: false, error: "not_found" };
+
+  const subject = normalizeEmail(email);
+  const other = await coll.findOne({
+    _id: { $ne: accountId },
+    identities: { $elemMatch: { provider: "intastellar", subject } },
+  });
+  if (other) return { ok: false, error: "intastellar_taken" };
+
+  const doc = await coll.findOne({ _id: accountId });
+  if (!doc) return { ok: false, error: "not_found" };
+
+  const existing = doc.identities.find((i) => i.provider === "intastellar");
+  if (existing) {
+    return existing.subject === subject ? { ok: true } : { ok: false, error: "already_linked" };
+  }
+
+  const now = new Date();
+  await coll.updateOne(
+    { _id: accountId },
+    {
+      $push: {
+        identities: { provider: "intastellar", subject, email: subject, linkedAt: now },
+      },
+      $set: { primaryEmail: doc.primaryEmail || subject, updatedAt: now },
+    },
+  );
+  return { ok: true };
+}
+
 export async function getUserAccountById(
   id: ObjectId,
 ): Promise<UserAccountRecord & { _id: ObjectId } | null> {

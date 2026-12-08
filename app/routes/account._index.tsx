@@ -10,13 +10,9 @@ import { translatePath } from "~/lib/i18n/messages";
 import { resolveLocaleFromRequest } from "~/lib/i18n/resolve-locale.server";
 import { isMongoConfigured } from "~/lib/mongodb.server";
 import { resolvePortalSessionForRequest } from "~/lib/portal-account.server";
-import { publicAccountToResolved } from "~/lib/portal-user.server";
+import { publicAccountToResolved, type ResolvedPortalUser } from "~/lib/portal-user.server";
 import { SHIELD_DOCS_PRODUCT, SHIELD_PRODUCT_NAME } from "~/lib/shield";
-import {
-  listOrganisations,
-  listShieldSites,
-  readIntastellarAccountToken,
-} from "~/lib/shield.server";
+import { isShieldConfigured, listShieldSites, shieldOwnerForUser } from "~/lib/shield.server";
 import { getUserAccountById, type AuthProviderId } from "~/lib/user-accounts.server";
 import { useI18n } from "~/providers/i18n-provider";
 
@@ -24,22 +20,13 @@ export function meta({ loaderData }: Route.MetaArgs) {
   return [{ title: translatePath(loaderData?.locale ?? "en", "accountOverview.metaTitle") }];
 }
 
-type ShieldSummary =
-  | { state: "reauth" | "unavailable" | "no-orgs" }
-  | { state: "sites"; count: number; organisation: string; organisationId: string }
-  | { state: "orgs"; count: number };
+type ShieldSummary = { state: "unavailable" } | { state: "sites"; count: number };
 
-async function loadShieldSummary(request: Request, email: string): Promise<ShieldSummary> {
-  const token = readIntastellarAccountToken(request);
-  if (!token) return { state: "reauth" };
-  const orgs = await listOrganisations(token, email);
-  if (!orgs.ok) return { state: orgs.status === 401 ? "reauth" : "unavailable" };
-  if (orgs.data.length === 0) return { state: "no-orgs" };
-  if (orgs.data.length > 1) return { state: "orgs", count: orgs.data.length };
-  const org = orgs.data[0]!;
-  const sites = await listShieldSites({ token, organisationId: org.id, email });
-  if (!sites.ok) return { state: sites.status === 401 ? "reauth" : "unavailable" };
-  return { state: "sites", count: sites.data.length, organisation: org.name, organisationId: org.id };
+async function loadShieldSummary(user: ResolvedPortalUser): Promise<ShieldSummary> {
+  const owner = isShieldConfigured() ? shieldOwnerForUser(user) : null;
+  if (!owner) return { state: "unavailable" };
+  const sites = await listShieldSites(owner);
+  return sites.ok ? { state: "sites", count: sites.data.length } : { state: "unavailable" };
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -53,7 +40,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const [keys, doc, shield] = await Promise.all([
     mongo ? listApiKeysForUser(user.accountId, user.email) : Promise.resolve(null),
     mongo && user.accountId ? getUserAccountById(user.accountId) : Promise.resolve(null),
-    loadShieldSummary(request, user.email),
+    loadShieldSummary(user),
   ]);
   const providers = [...new Set((doc?.identities ?? []).map((i) => i.provider))] as AuthProviderId[];
   return {
@@ -105,18 +92,13 @@ export default function AccountOverview() {
   const tp = (key: string, vars?: Record<string, string | number>) =>
     t(key, { product: SHIELD_PRODUCT_NAME, ...vars });
 
-  const shieldHref =
-    shield.state === "sites" ? `${lp("/account/shield")}?org=${encodeURIComponent(shield.organisationId)}` : lp("/account/shield");
+  const shieldHref = lp("/account/shield");
   const shieldCard =
     shield.state === "sites"
-      ? { value: String(shield.count), caption: t("accountOverview.shieldSitesIn", { organisation: shield.organisation }) }
-      : shield.state === "orgs"
-        ? { value: String(shield.count), caption: t("accountOverview.shieldOrganisations") }
-        : shield.state === "reauth"
-          ? { value: "—", caption: t("accountOverview.shieldReauth") }
-          : shield.state === "no-orgs"
-            ? { value: "—", caption: t("accountOverview.shieldNoOrgs") }
-            : { value: "—", caption: t("accountOverview.shieldUnavailable") };
+      ? shield.count > 0
+        ? { value: String(shield.count), caption: t("accountOverview.shieldSites") }
+        : { value: "0", caption: t("accountOverview.shieldNone") }
+      : { value: "—", caption: t("accountOverview.shieldUnavailable") };
 
   const quickLinks = [
     {

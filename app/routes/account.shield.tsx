@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import {
   Form,
   Link,
@@ -25,19 +25,17 @@ import {
   shieldInstallSnippet,
   shortenSecretPrefix,
   shortenSiteKey,
-  type ShieldOrganisation,
   type ShieldSite,
 } from "~/lib/shield";
 import {
   describeShieldFailure,
-  listOrganisations,
+  isShieldConfigured,
   listShieldSites,
   mutateShieldSite,
-  readIntastellarAccountToken,
+  shieldOwnerForUser,
   type ShieldMutation,
 } from "~/lib/shield.server";
-import { useIntastellarAuth } from "~/providers/intastellar-auth-provider";
-import { useI18n, useLocalizedHref } from "~/providers/i18n-provider";
+import { useI18n } from "~/providers/i18n-provider";
 
 export function meta({ loaderData }: Route.MetaArgs) {
   const locale = loaderData?.locale ?? "en";
@@ -51,17 +49,11 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 type ShieldLoaderData = { locale: Locale } & (
-  | { state: "reauth" }
-  | { state: "error"; error: string }
-  | { state: "no-orgs" }
-  | {
-      state: "ready";
-      organisations: ShieldOrganisation[];
-      /** Null while several organisations exist and none is chosen. */
-      organisationId: string | null;
-      sites: ShieldSite[];
-      sitesError: string | null;
-    }
+  /** `SHIELD_PORTAL_KEY` isn't set on this server. */
+  | { state: "unconfigured" }
+  /** Signed in, but without a portal account id (MongoDB not configured). */
+  | { state: "no-account" }
+  | { state: "ready"; sites: ShieldSite[]; sitesError: string | null }
 );
 
 export async function loader({ request }: Route.LoaderArgs): Promise<ShieldLoaderData> {
@@ -73,58 +65,14 @@ export async function loader({ request }: Route.LoaderArgs): Promise<ShieldLoade
     const back = encodeURIComponent(`${url.pathname}${url.search}`);
     throw redirect(`${withLocalePrefix("/account/login", locale)}?redirect=${back}`);
   }
+  if (!isShieldConfigured()) return { locale, state: "unconfigured" };
+  const owner = shieldOwnerForUser(user);
+  if (!owner) return { locale, state: "no-account" };
 
-  const token = readIntastellarAccountToken(request);
-  if (!token) return { locale, state: "reauth" };
-
-  const orgs = await listOrganisations(token, user.email);
-  if (!orgs.ok) {
-    const f = describeShieldFailure(locale, orgs);
-    if (f.kind === "reauth") return { locale, state: "reauth" };
-    return { locale, state: "error", error: translatePath(locale, "shield.errOrganisations") };
-  }
-  if (orgs.data.length === 0) return { locale, state: "no-orgs" };
-
-  const requested = new URL(request.url).searchParams.get("org");
-  const selected =
-    orgs.data.find((o) => o.id === requested) ??
-    (orgs.data.length === 1 ? orgs.data[0]! : null);
-  if (!selected) {
-    return {
-      locale,
-      state: "ready",
-      organisations: orgs.data,
-      organisationId: null,
-      sites: [],
-      sitesError: null,
-    };
-  }
-
-  const sites = await listShieldSites({
-    token,
-    organisationId: selected.id,
-    email: user.email,
-  });
-  if (!sites.ok) {
-    const f = describeShieldFailure(locale, sites);
-    if (f.kind === "reauth") return { locale, state: "reauth" };
-    return {
-      locale,
-      state: "ready",
-      organisations: orgs.data,
-      organisationId: selected.id,
-      sites: [],
-      sitesError: f.message,
-    };
-  }
-  return {
-    locale,
-    state: "ready",
-    organisations: orgs.data,
-    organisationId: selected.id,
-    sites: sites.data,
-    sitesError: null,
-  };
+  const sites = await listShieldSites(owner);
+  return sites.ok
+    ? { locale, state: "ready", sites: sites.data, sitesError: null }
+    : { locale, state: "ready", sites: [], sitesError: describeShieldFailure(locale, sites).message };
 }
 
 type Intent = ShieldMutation["action"];
@@ -134,12 +82,12 @@ export type ShieldActionData =
       ok: true;
       intent: Intent;
       siteId: string | null;
-      /** Only after `create` / `rotate`; lives in this response and component state, nowhere else. */
+      /** Only after `start` / `create` / `rotate`; lives in this response and component state, nowhere else. */
       issued: { label: string; siteKey: string; secretKey: string } | null;
     }
-  | { ok: false; intent: Intent | null; siteId: string | null; reauth: boolean; error: string };
+  | { ok: false; intent: Intent | null; siteId: string | null; error: string };
 
-const INTENTS: Intent[] = ["create", "update", "rotate", "revoke"];
+const INTENTS: Intent[] = ["start", "create", "update", "rotate", "revoke"];
 
 export async function action({ request }: Route.ActionArgs): Promise<ShieldActionData> {
   const locale = resolveLocaleFromRequest(request);
@@ -147,47 +95,34 @@ export async function action({ request }: Route.ActionArgs): Promise<ShieldActio
   const rawIntent = String(form.get("intent") ?? "") as Intent;
   const intent = INTENTS.includes(rawIntent) ? rawIntent : null;
   const siteId = String(form.get("id") ?? "") || null;
-  const organisationId = String(form.get("org") ?? "");
 
   const { account } = await resolvePortalSessionForRequest(request);
   const user = publicAccountToResolved(account);
-  const token = readIntastellarAccountToken(request);
-  if (!user || !token) {
-    return {
-      ok: false,
-      intent,
-      siteId,
-      reauth: true,
-      error: describeShieldFailure(locale, { status: 401 }).message,
-    };
-  }
-  if (!intent || !organisationId) {
-    return { ok: false, intent, siteId, reauth: false, error: translatePath(locale, "shield.errGeneric") };
+  /** Owner comes from the session only, never from the form. */
+  const owner = user ? shieldOwnerForUser(user) : null;
+  if (!owner || !intent) {
+    return { ok: false, intent, siteId, error: translatePath(locale, "shield.errGeneric") };
   }
 
   const label = String(form.get("label") ?? "").trim().slice(0, 80);
   const domains = String(form.get("domains") ?? "");
   const body: ShieldMutation =
-    intent === "create"
-      ? { action: "create", label, domains }
+    intent === "start" || intent === "create"
+      ? { action: intent, label, domains }
       : intent === "update"
         ? { action: "update", id: siteId ?? "", label, domains }
         : { action: intent, id: siteId ?? "" };
 
-  const r = await mutateShieldSite({ token, organisationId, email: user.email }, body);
+  const r = await mutateShieldSite(owner, body);
   if (!r.ok) {
-    const f = describeShieldFailure(locale, r, intent);
-    return { ok: false, intent, siteId, reauth: f.kind === "reauth", error: f.message };
+    return { ok: false, intent, siteId, error: describeShieldFailure(locale, r, intent).message };
   }
   const { site, secretKey } = r.data;
   return {
     ok: true,
     intent,
     siteId: site?.id ?? siteId,
-    issued:
-      secretKey && site
-        ? { label: site.label, siteKey: site.siteKey, secretKey }
-        : null,
+    issued: secretKey && site ? { label: site.label, siteKey: site.siteKey, secretKey } : null,
   };
 }
 
@@ -322,8 +257,6 @@ export default function AccountShield() {
   const navigation = useNavigation();
   const busy = navigation.state !== "idle";
   const { t, locale } = useI18n();
-  const { configured: ssoConfigured, signin } = useIntastellarAuth();
-  const loginHref = useLocalizedHref("/account/login");
   const tp = (key: string, vars?: Record<string, string | number>) =>
     t(key, { product: SHIELD_PRODUCT_NAME, ...vars });
 
@@ -338,48 +271,24 @@ export default function AccountShield() {
   const [issued, setIssued] = useState<{ intent: Intent; label: string; siteKey: string; secretKey: string } | null>(() =>
     actionData?.ok && actionData.issued ? { intent: actionData.intent, ...actionData.issued } : null,
   );
-  const [clientReauth, setClientReauth] = useState(() => actionData?.ok === false && actionData.reauth);
-  const [signingIn, setSigningIn] = useState(false);
-
-  const organisationId = loaderData.state === "ready" ? loaderData.organisationId : null;
-  const shownOrganisationId = useRef(organisationId);
-
-  /** Fresh loader data (e.g. after "Sign in again") clears a reauth prompt from a failed action. */
-  useEffect(() => {
-    setClientReauth(false);
-  }, [loaderData]);
 
   useEffect(() => {
-    if (!actionData) return;
-    if (actionData.ok) {
-      setOpenRow(null);
-      if (actionData.intent === "create") setShowCreate(false);
-      if (actionData.issued) setIssued({ intent: actionData.intent, ...actionData.issued });
-      if (actionData.siteId && actionData.intent !== "create") {
-        const id = actionData.siteId;
-        setRevealed(({ [id]: _, ...rest }) => rest);
-      }
-    } else if (actionData.reauth) {
-      setClientReauth(true);
+    if (!actionData?.ok) return;
+    setOpenRow(null);
+    if (actionData.intent === "create") setShowCreate(false);
+    if (actionData.issued) setIssued({ intent: actionData.intent, ...actionData.issued });
+    if (actionData.siteId && actionData.intent !== "create" && actionData.intent !== "start") {
+      const id = actionData.siteId;
+      setRevealed(({ [id]: _, ...rest }) => rest);
     }
   }, [actionData]);
-
-  /** Switching organisation drops everything tied to the previous one. */
-  useEffect(() => {
-    if (shownOrganisationId.current === organisationId) return;
-    shownOrganisationId.current = organisationId;
-    setRevealed({});
-    setRowErrors({});
-    setOpenRow(null);
-    setIssued(null);
-  }, [organisationId]);
 
   async function fetchSecret(id: string): Promise<string> {
     const res = await fetch("/api/shield/secret", {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ org: organisationId, id, locale }),
+      body: JSON.stringify({ id, locale }),
     });
     const body = (await res.json().catch(() => ({}))) as { secretKey?: string; kind?: string; error?: string };
     if (!res.ok || !body.secretKey) {
@@ -391,10 +300,6 @@ export default function AccountShield() {
   function handleSecretError(id: string, err: unknown) {
     if (err instanceof SecretFetchError && err.kind === "unsupported") {
       setRevealUnsupported(true);
-      return;
-    }
-    if (err instanceof SecretFetchError && err.kind === "reauth") {
-      setClientReauth(true);
       return;
     }
     setRowErrors((p) => ({ ...p, [id]: err instanceof Error ? err.message : t("shield.errGeneric") }));
@@ -440,92 +345,32 @@ export default function AccountShield() {
     }
   }
 
-  async function signInAgain() {
-    setSigningIn(true);
-    try {
-      await signin();
-    } finally {
-      setSigningIn(false);
-    }
-  }
-
   const docsHref = docHref(locale, SHIELD_DOCS_PRODUCT, getDefaultVersionSlug(SHIELD_DOCS_PRODUCT), "getting-started");
-  const needsReauth = loaderData.state === "reauth" || clientReauth;
-  const actionError = actionData && !actionData.ok && !actionData.reauth ? actionData.error : null;
+  const actionError = actionData && !actionData.ok ? actionData.error : null;
   const submittingIntent = navigation.formData?.get("intent");
   const submittingId = navigation.formData?.get("id");
 
-  const organisations = loaderData.state === "ready" ? loaderData.organisations : [];
-
   return (
     <section className="card p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="text-lg font-medium text-fg">{SHIELD_PRODUCT_NAME}</h2>
-          <p className="mt-1 text-sm text-fg-muted">{tp("shield.intro")}</p>
-        </div>
-        {!needsReauth && organisations.length > 1 ? (
-          <Form method="get" className="flex items-center gap-2">
-            <label htmlFor="shield-org" className="text-xs font-medium text-fg-muted">
-              {t("shield.orgLabel")}
-            </label>
-            <select
-              id="shield-org"
-              name="org"
-              className="field mt-0 w-auto max-w-[16rem]"
-              defaultValue={organisationId ?? ""}
-              key={organisationId ?? ""}
-              onChange={(e) => e.currentTarget.form?.requestSubmit()}
-            >
-              {organisationId == null ? (
-                <option value="" disabled>
-                  {t("shield.orgChoose")}
-                </option>
-              ) : null}
-              {organisations.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.name}
-                </option>
-              ))}
-            </select>
-            <noscript>
-              <button type="submit" className={btnSecondaryClass}>
-                {t("shield.orgSwitch")}
-              </button>
-            </noscript>
-          </Form>
-        ) : !needsReauth && organisations.length === 1 ? (
-          <p className="text-sm text-fg-muted">
-            <span className="text-xs font-medium">{t("shield.orgLabel")}:</span> {organisations[0]!.name}
-          </p>
-        ) : null}
+      <div className="min-w-0">
+        <h2 className="text-lg font-medium text-fg">{SHIELD_PRODUCT_NAME}</h2>
+        <p className="mt-1 text-sm text-fg-muted">{tp("shield.intro")}</p>
       </div>
 
       <div className="mt-6 space-y-6">
-        {needsReauth ? (
-          <div className="rounded-lg border border-line bg-surface-muted px-4 py-4">
-            <p className="font-medium text-fg">{t("shield.reauthTitle")}</p>
-            <p className="mt-1 text-sm text-fg-muted">{tp("shield.reauthBody")}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              {ssoConfigured ? (
-                <button type="button" className="btn-primary" disabled={signingIn} onClick={() => void signInAgain()}>
-                  {signingIn ? t("shield.busy") : t("shield.reauthButton")}
-                </button>
-              ) : null}
-              <Link to={`${loginHref}?redirect=${encodeURIComponent(withLocalePrefix("/account/shield", locale))}`} className={linkClass}>
-                {t("shield.reauthLink")}
-              </Link>
-            </div>
-          </div>
-        ) : loaderData.state === "error" ? (
-          <p className={alertClass} role="alert">
-            {loaderData.error}
+        {loaderData.state === "unconfigured" ? (
+          <p className="text-sm text-fg-muted">
+            {t("shield.unconfiguredBefore")}{" "}
+            <code className={codeClass}>SHIELD_PORTAL_KEY</code>{" "}
+            {t("shield.unconfiguredAfter")}
           </p>
-        ) : loaderData.state === "no-orgs" ? (
-          <p className="text-sm text-fg-muted">{tp("shield.noOrgs")}</p>
-        ) : loaderData.state === "ready" && loaderData.organisationId == null ? (
-          <p className="text-sm text-fg-muted">{t("shield.orgPickPrompt")}</p>
-        ) : loaderData.state === "ready" ? (
+        ) : loaderData.state === "no-account" ? (
+          <p className="text-sm text-fg-muted">
+            {t("shield.noAccountBefore")}{" "}
+            <code className={codeClass}>MONGODB_URI</code>{" "}
+            {t("shield.noAccountAfter")}
+          </p>
+        ) : (
           <>
             {actionError ? (
               <p className={alertClass} role="alert">
@@ -564,7 +409,7 @@ export default function AccountShield() {
                     value={issued.secretKey}
                   />
                 </div>
-                {issued.intent === "create" ? (
+                {issued.intent !== "rotate" ? (
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-xs font-medium">{t("shield.snippetTitle")}</p>
@@ -590,10 +435,28 @@ export default function AccountShield() {
               </div>
             ) : null}
 
+            {loaderData.sites.length === 0 && !loaderData.sitesError ? (
+              <Form method="post" className="space-y-4 rounded-lg border border-line px-4 py-5">
+                <input type="hidden" name="intent" value="start" />
+                <div>
+                  <p className="font-medium text-fg">{t("shield.firstTitle")}</p>
+                  <p className="mt-1 text-sm text-fg-muted">{tp("shield.emptyBody")}</p>
+                </div>
+                <SiteFormFields idPrefix="shield-first" />
+                <div className="flex flex-wrap items-center gap-4">
+                  <button type="submit" className="btn-primary" disabled={busy}>
+                    {busy && submittingIntent === "start" ? t("shield.busy") : t("shield.createKeys")}
+                  </button>
+                  <Link to={docsHref} className={linkClass}>
+                    {t("shield.docsLink")}
+                  </Link>
+                </div>
+              </Form>
+            ) : null}
+
             {showCreate ? (
               <Form method="post" className="space-y-4 rounded-lg border border-line px-4 py-4">
                 <input type="hidden" name="intent" value="create" />
-                <input type="hidden" name="org" value={loaderData.organisationId ?? ""} />
                 <p className="text-sm font-medium text-fg">{t("shield.addSite")}</p>
                 <SiteFormFields idPrefix="shield-new" />
                 <div className="flex flex-wrap gap-2">
@@ -605,21 +468,6 @@ export default function AccountShield() {
                   </button>
                 </div>
               </Form>
-            ) : null}
-
-            {loaderData.sites.length === 0 && !loaderData.sitesError && !showCreate ? (
-              <div className="rounded-lg border border-dashed border-line-strong px-4 py-8 text-center">
-                <p className="font-medium text-fg">{t("shield.emptyTitle")}</p>
-                <p className="mx-auto mt-1 max-w-md text-sm text-fg-muted">{tp("shield.emptyBody")}</p>
-                <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
-                  <button type="button" className="btn-primary" onClick={() => setShowCreate(true)}>
-                    {t("shield.addSite")}
-                  </button>
-                  <Link to={docsHref} className={linkClass}>
-                    {t("shield.docsLink")}
-                  </Link>
-                </div>
-              </div>
             ) : null}
 
             {loaderData.sites.length > 0 ? (
@@ -770,7 +618,6 @@ export default function AccountShield() {
                               <tr className="border-b border-line bg-surface-muted">
                                 <td colSpan={5} className="px-4 py-4">
                                   <Form method="post" className="space-y-3">
-                                    <input type="hidden" name="org" value={loaderData.organisationId ?? ""} />
                                     <input type="hidden" name="id" value={s.id} />
                                     {mode === "edit" ? (
                                       <>
@@ -830,7 +677,7 @@ export default function AccountShield() {
               </div>
             ) : null}
           </>
-        ) : null}
+        )}
       </div>
     </section>
   );

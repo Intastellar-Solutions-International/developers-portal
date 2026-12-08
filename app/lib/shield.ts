@@ -14,8 +14,6 @@ export const SHIELD_WIDGET_SCRIPT_URL =
 /** Environment variable name suggested for the secret key in UI copy. */
 export const SHIELD_SECRET_ENV_NAME = "INTA_SHIELD_SECRET";
 
-export type ShieldOrganisation = { id: string; name: string };
-
 export type ShieldSite = {
   id: string;
   label: string;
@@ -24,6 +22,7 @@ export type ShieldSite = {
   secretPrefix: string;
   secretViewable: boolean;
   createdAt: string;
+  /** `reasons` is optional in the API; empty when absent. */
   last30: { passed: number; blocked: number; reasons: Record<string, number> };
 };
 

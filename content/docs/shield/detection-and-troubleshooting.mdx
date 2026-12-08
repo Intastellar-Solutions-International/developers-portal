@@ -116,7 +116,7 @@ Re-enable it if the request fails, so the visitor can try again.
 
 ### Testing on localhost
 
-- Add `localhost` to the site's domains in **Settings → Spam protection**.
+- Add `localhost` to the site's domains on your keys page.
 - Wait at least 2 seconds after the page loads before you submit, or you'll get `too-fast`.
 - Type in the form with the keyboard or mouse. Filling it with a script gives `no-interaction`.
 - Automated browser tests (Selenium, Puppeteer, Playwright) fail with `webdriver`. Mock your server's verification step in those tests.
@@ -124,7 +124,7 @@ Re-enable it if the request fails, so the visitor can try again.
 
 ### `invalid-input-response`
 
-The token is malformed or belongs to another site. Check that the site key in the page and the secret on the server belong to the same site in **Settings → Spam protection**.
+The token is malformed or belongs to another site. Check that the site key in the page and the secret on the server belong to the same site on your keys page.
 
 ### `invalid-input-secret` (HTTP 401)
 
@@ -132,7 +132,7 @@ The secret is wrong, or the site was removed. If someone created a new secret, t
 
 ### Real visitors are blocked
 
-Check the main reasons in **Settings → Spam protection**.
+Check the blocked counts on your keys page, and the `reasons` in your siteverify responses.
 
 - `hosting-network` plus one more soft signal: visitors on a VPN or corporate proxy can hit this.
 - `sales-pitch` on genuine enquiries: send fewer fields, for example only the message, or turn the content check off.

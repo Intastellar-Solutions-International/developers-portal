@@ -5,11 +5,11 @@ import { publicAccountToResolved } from "~/lib/portal-user.server";
 import {
   describeShieldFailure,
   mutateShieldSite,
-  readIntastellarAccountToken,
+  shieldOwnerForUser,
 } from "~/lib/shield.server";
 
 /**
- * `POST /api/shield/secret` `{ org, id, locale }` → `{ secretKey }`.
+ * `POST /api/shield/secret` `{ id, locale }` → `{ secretKey }`.
  * JSON (not a route action) so "Copy secret" can fetch and copy in the same click.
  * The secret is only in this response: never cached, logged, or put in loader data.
  */
@@ -41,22 +41,16 @@ export async function action({ request }: Route.ActionArgs) {
     return json({ error: "Invalid JSON" }, 400);
   }
   const locale = typeof body.locale === "string" && isLocale(body.locale) ? body.locale : DEFAULT_LOCALE;
-  const org = typeof body.org === "string" ? body.org : "";
   const id = typeof body.id === "string" ? body.id : "";
-  if (!org || !id) return json({ error: "Missing org or id" }, 400);
+  if (!id) return json({ error: "Missing id" }, 400);
 
   const { account } = await getPortalAccountSnapshot(request);
   const user = publicAccountToResolved(account);
-  const token = readIntastellarAccountToken(request);
-  if (!user || !token) {
-    const f = describeShieldFailure(locale, { status: 401 });
-    return json({ kind: f.kind, error: f.message }, 401);
-  }
+  /** Owner comes from the session only, never from the request body. */
+  const owner = user ? shieldOwnerForUser(user) : null;
+  if (!owner) return json({ error: "Not signed in" }, 401);
 
-  const r = await mutateShieldSite(
-    { token, organisationId: org, email: user.email },
-    { action: "reveal", id },
-  );
+  const r = await mutateShieldSite(owner, { action: "reveal", id });
   if (!r.ok || !r.data.secretKey) {
     const f = r.ok
       ? describeShieldFailure(locale, { status: 500 })
