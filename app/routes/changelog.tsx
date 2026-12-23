@@ -3,6 +3,7 @@ import { Link, useLoaderData, useSearchParams } from "react-router";
 import type { Route } from "./+types/changelog";
 import type {
   ChangelogEntry,
+  ConsentsSource,
   GithubChangelogResult,
   NpmChangelogEntry,
   NpmChangelogResult,
@@ -35,16 +36,24 @@ function formatDate(iso: string | null) {
   return formatDateMedium(iso);
 }
 
-type Platform = "consents" | "signin" | "analytics";
+type Platform = "consents" | "analytics" | "shield" | "signin";
 type SigninSource = "npm" | "github";
 
-/** Tab links keep the visitor's language (`/de/changelog?…`). */
-function changelogHref(locale: Locale, platform: Platform, signinSource?: SigninSource) {
-  if (platform === "consents") return withLocalePrefix("/changelog", locale);
+/**
+ * Tab links keep the visitor's language (`/de/changelog?…`). `source` is the sub-tab: npm or
+ * GitHub for Accounts, platform / Shopify app / cookie banner for Consents.
+ */
+function changelogHref(locale: Locale, platform: Platform, source?: SigninSource | ConsentsSource) {
   const sp = new URLSearchParams();
-  sp.set("platform", platform);
-  if (platform === "signin" && signinSource === "github") sp.set("source", "github");
-  return withLocalePrefix(`/changelog?${sp.toString()}`, locale);
+  if (platform !== "consents") sp.set("platform", platform);
+  if (
+    (platform === "signin" && source === "github") ||
+    (platform === "consents" && (source === "shopify" || source === "banner"))
+  ) {
+    sp.set("source", source);
+  }
+  const qs = sp.toString();
+  return withLocalePrefix(qs ? `/changelog?${qs}` : "/changelog", locale);
 }
 
 function tabClass(active: boolean) {
@@ -56,17 +65,20 @@ function tabClass(active: boolean) {
 function GithubEntryList({
   data,
   product,
+  intro,
 }: {
   data: GithubChangelogResult;
   /** Product name for the intro line, e.g. "Intastellar Consents". */
   product: string;
+  /** Replaces the "Release notes for …" sentence. */
+  intro?: string;
 }) {
   const { t } = useI18n();
   const { entries, repo, error } = data;
   return (
     <>
       <p className="mt-2 text-sm text-fg-muted">
-        {t("changelog.releaseNotesFor", { product })}{" "}
+        {intro ?? t("changelog.releaseNotesFor", { product })}{" "}
         <a
           href={`https://github.com/${repo}`}
           className="text-accent hover:text-accent-hover"
@@ -106,10 +118,11 @@ function GithubEntry({ e }: { e: ChangelogEntry & { renderedBody?: string } }) {
           rel="noreferrer noopener"
           className="text-lg font-semibold text-accent hover:text-accent-hover"
         >
-          {e.title}
+          {/* A day of commits has no name of its own: its date is the heading. */}
+          {e.source === "commits" ? formatDate(e.date) : e.title}
         </a>
         <span className="text-sm text-fg-subtle">
-          {formatDate(e.date) ?? e.tag}
+          {e.source === "commits" ? null : formatDate(e.date) ?? e.tag}
           {e.prerelease ? (
             <span className="ml-2 rounded bg-subtle px-2 py-0.5 text-xs font-medium text-fg-soft">
               {t("changelog.prerelease")}
@@ -188,15 +201,69 @@ function NpmEntryList({ data }: { data: NpmChangelogResult }) {
   );
 }
 
+/** Analytics and Shield ship in the Consents repo: until they have tagged releases, point there. */
+function SharedRepoEmpty({ product }: { product: "analytics" | "shield" }) {
+  const { t, locale } = useI18n();
+  return (
+    <p className="mt-2 text-sm text-fg-muted">
+      {t(`changelog.${product}EmptyBefore`)}
+      <Link to={changelogHref(locale, "consents")} className="text-accent hover:text-accent-hover">
+        {t(`changelog.${product}EmptyLink`)}
+      </Link>
+      {t(`changelog.${product}EmptyAfter`)}
+    </p>
+  );
+}
+
+const PLATFORM_TABS: Array<{ platform: Platform; label: string }> = [
+  { platform: "consents", label: "Intastellar Consents" },
+  { platform: "analytics", label: "Intastellar Analytics" },
+  { platform: "shield", label: "Intastellar Shield" },
+  { platform: "signin", label: "Intastellar Accounts" },
+];
+
+function parsePlatform(raw: string | null): Platform {
+  return raw === "signin" || raw === "analytics" || raw === "shield" ? raw : "consents";
+}
+
 export default function ChangelogPage() {
   const { t, locale } = useI18n();
-  const { consents, signinGithub, analytics, analyticsInConsentsRepo, signinNpm } = useLoaderData<typeof loader>();
+  const {
+    consents,
+    consentsShopify,
+    consentsBanner,
+    signinGithub,
+    analytics,
+    analyticsInConsentsRepo,
+    shield,
+    shieldInConsentsRepo,
+    signinNpm,
+  } = useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
-  const rawPlatform = searchParams.get("platform");
-  const platform: Platform =
-    rawPlatform === "signin" ? "signin" : rawPlatform === "analytics" ? "analytics" : "consents";
-  const signinSource: SigninSource =
-    searchParams.get("source") === "github" ? "github" : "npm";
+  const platform = parsePlatform(searchParams.get("platform"));
+  const rawSource = searchParams.get("source");
+  const signinSource: SigninSource = rawSource === "github" ? "github" : "npm";
+  const consentsSource: ConsentsSource =
+    rawSource === "shopify" || rawSource === "banner" ? rawSource : "platform";
+
+  const subTabs = (
+    tabs: Array<{ href: string; active: boolean; label: string }>,
+  ) => (
+    <div
+      className="mt-6 flex flex-wrap gap-2 rounded-xl border border-line bg-surface-muted p-1"
+      aria-label={t("changelog.sourceAria")}
+    >
+      {tabs.map((tab) => (
+        <Link
+          key={tab.href}
+          to={tab.href}
+          className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tabClass(tab.active)}`}
+        >
+          {tab.label}
+        </Link>
+      ))}
+    </div>
+  );
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
@@ -209,108 +276,91 @@ export default function ChangelogPage() {
         className="mt-8 flex flex-wrap gap-2 rounded-xl border border-line bg-surface-muted p-1"
         aria-label={t("changelog.chooseProduct")}
       >
-        <Link
-          to={changelogHref(locale, "consents")}
-          className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tabClass(platform === "consents")}`}
-        >
-          Intastellar Consents
-        </Link>
-        <Link
-          to={changelogHref(locale, "analytics")}
-          className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tabClass(platform === "analytics")}`}
-        >
-          Intastellar Analytics
-        </Link>
-        <Link
-          to={changelogHref(
-            locale,
-            "signin",
-            platform === "signin" ? signinSource : "npm",
-          )}
-          className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tabClass(platform === "signin")}`}
-        >
-          Intastellar Accounts
-        </Link>
+        {PLATFORM_TABS.map((tab) => (
+          <Link
+            key={tab.platform}
+            to={changelogHref(
+              locale,
+              tab.platform,
+              tab.platform === "signin" && platform === "signin" ? signinSource : undefined,
+            )}
+            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tabClass(platform === tab.platform)}`}
+          >
+            {tab.label}
+          </Link>
+        ))}
       </div>
 
       {platform === "consents" ? (
         <section className="mt-10" aria-labelledby="consents-heading">
-          <h2
-            id="consents-heading"
-            className="text-lg font-semibold text-fg"
-          >
+          <h2 id="consents-heading" className="text-lg font-semibold text-fg">
             Intastellar Consents
           </h2>
-          <GithubEntryList
-            data={consents}
-            product="Intastellar Consents"
-          />
+          {subTabs([
+            { href: changelogHref(locale, "consents"), active: consentsSource === "platform", label: t("changelog.tabPlatform") },
+            { href: changelogHref(locale, "consents", "shopify"), active: consentsSource === "shopify", label: t("changelog.tabShopify") },
+            { href: changelogHref(locale, "consents", "banner"), active: consentsSource === "banner", label: t("changelog.tabBanner") },
+          ])}
+          <div className="mt-8">
+            {consentsSource === "shopify" ? (
+              <GithubEntryList
+                data={consentsShopify}
+                product="Intastellar Consents for Shopify"
+                intro={t("changelog.shopifyIntro")}
+              />
+            ) : consentsSource === "banner" ? (
+              <GithubEntryList
+                data={consentsBanner}
+                product={`Intastellar Consents – ${t("changelog.tabBanner")}`}
+              />
+            ) : (
+              <GithubEntryList data={consents} product="Intastellar Consents" />
+            )}
+          </div>
         </section>
       ) : platform === "analytics" ? (
         <section className="mt-10" aria-labelledby="analytics-heading">
-          <h2
-            id="analytics-heading"
-            className="text-lg font-semibold text-fg"
-          >
+          <h2 id="analytics-heading" className="text-lg font-semibold text-fg">
             Intastellar Analytics
           </h2>
           {analyticsInConsentsRepo && analytics.entries.length === 0 ? (
-            <p className="mt-2 text-sm text-fg-muted">
-              {t("changelog.analyticsEmptyBefore")}
-              <Link to={changelogHref(locale, "consents")} className="text-accent hover:text-accent-hover">
-                {t("changelog.analyticsEmptyLink")}
-              </Link>
-              {t("changelog.analyticsEmptyAfter")}
-            </p>
+            <SharedRepoEmpty product="analytics" />
           ) : (
-            <GithubEntryList
-              data={analytics}
-              product="Intastellar Analytics"
-            />
+            <GithubEntryList data={analytics} product="Intastellar Analytics" />
+          )}
+        </section>
+      ) : platform === "shield" ? (
+        <section className="mt-10" aria-labelledby="shield-heading">
+          <h2 id="shield-heading" className="text-lg font-semibold text-fg">
+            Intastellar Shield
+          </h2>
+          {shieldInConsentsRepo && shield.entries.length === 0 ? (
+            <SharedRepoEmpty product="shield" />
+          ) : (
+            <GithubEntryList data={shield} product="Intastellar Shield" />
           )}
         </section>
       ) : (
         <section className="mt-10" aria-labelledby="signin-heading">
-          <h2
-            id="signin-heading"
-            className="text-lg font-semibold text-fg"
-          >
+          <h2 id="signin-heading" className="text-lg font-semibold text-fg">
             Intastellar Accounts
           </h2>
           <p className="mt-1 text-sm text-fg-muted">
             {t("changelog.accountsIntroBefore")}
-            <strong className="font-medium text-fg-soft">
-              {signinNpm.packageName}
-            </strong>
+            <strong className="font-medium text-fg-soft">{signinNpm.packageName}</strong>
             {t("changelog.accountsIntroAfter")}
           </p>
 
-          <div
-            className="mt-6 flex flex-wrap gap-2 rounded-xl border border-line bg-surface-muted p-1"
-            aria-label={t("changelog.sourceAria")}
-          >
-            <Link
-              to={changelogHref(locale, "signin", "npm")}
-              className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tabClass(signinSource === "npm")}`}
-            >
-              {t("changelog.tabNpm")}
-            </Link>
-            <Link
-              to={changelogHref(locale, "signin", "github")}
-              className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tabClass(signinSource === "github")}`}
-            >
-              {t("changelog.tabGithub")}
-            </Link>
-          </div>
+          {subTabs([
+            { href: changelogHref(locale, "signin", "npm"), active: signinSource === "npm", label: t("changelog.tabNpm") },
+            { href: changelogHref(locale, "signin", "github"), active: signinSource === "github", label: t("changelog.tabGithub") },
+          ])}
 
           <div className="mt-8">
             {signinSource === "npm" ? (
               <NpmEntryList data={signinNpm} />
             ) : (
-              <GithubEntryList
-                data={signinGithub}
-                product="Intastellar Accounts"
-              />
+              <GithubEntryList data={signinGithub} product="Intastellar Accounts" />
             )}
           </div>
         </section>

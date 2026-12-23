@@ -25,12 +25,14 @@ const TAG_CLASSES: Record<Tone, string> = {
 const PRODUCT_TONE: Record<LatestChangelogEntry["product"], Tone> = {
   consents: "sky",
   analytics: "emerald",
+  shield: "amber",
   accounts: "violet",
 };
 
 const PRODUCT_NAME_KEY: Record<LatestChangelogEntry["product"], string> = {
   consents: "nav.intastellarConsents",
   analytics: "nav.intastellarAnalytics",
+  shield: "nav.intastellarShield",
   accounts: "nav.intastellarAccounts",
 };
 
@@ -38,8 +40,15 @@ const PRODUCT_NAME_KEY: Record<LatestChangelogEntry["product"], string> = {
 const CHANGELOG_PLATFORM: Record<LatestChangelogEntry["product"], string> = {
   consents: "consents",
   analytics: "analytics",
+  shield: "shield",
   accounts: "signin",
 };
+
+function changelogEntryPath(e: LatestChangelogEntry): string {
+  const sp = new URLSearchParams({ platform: CHANGELOG_PLATFORM[e.product] });
+  if (e.consentsSource) sp.set("source", e.consentsSource);
+  return `/changelog?${sp.toString()}`;
+}
 
 function ProductTag({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
@@ -124,7 +133,7 @@ function LatestChangelog({ entries }: { entries: LatestChangelogEntry[] | null }
       {entries.map((e) => (
         <li key={`${e.product}-${e.title}-${e.date}`}>
           <Link
-            to={withLocalePrefix(`/changelog?platform=${CHANGELOG_PLATFORM[e.product]}`, locale)}
+            to={withLocalePrefix(changelogEntryPath(e), locale)}
             className="card-interactive flex h-full flex-col gap-2 p-4 hover:border-brand/50"
           >
             <div className="flex items-center justify-between gap-2">

@@ -16,7 +16,10 @@ export async function markdownToHtml(markdown: string): Promise<string> {
   return toHtml(hast as Parameters<typeof toHtml>[0], { allowDangerousHtml: true });
 }
 
-/** GitHub releases / tags (Consents + Sign-In repo). */
+/**
+ * GitHub releases / tags, or one day of commits for repos that ship without releases
+ * (the Shopify app). A `commits` entry's title is its commit subjects joined; pages show its date instead.
+ */
 export type ChangelogEntry = {
   tag: string;
   title: string;
@@ -24,7 +27,7 @@ export type ChangelogEntry = {
   date: string | null;
   url: string;
   prerelease: boolean;
-  source: "release" | "tag";
+  source: "release" | "tag" | "commits";
 };
 
 /** npm publish history for @scope/pkg. */
@@ -160,6 +163,76 @@ export async function fetchGithubChangelog(
   };
 }
 
+/** Commit subjects that say nothing to a reader of the changelog. */
+const NOISE_COMMIT = /^(merge\b|new build$|wip$|bump version\b)/i;
+
+/** How many days of commits a commit-based changelog lists. */
+const COMMIT_DAYS = 30;
+
+/**
+ * For repos that ship without GitHub releases (the Shopify app is released through the Shopify
+ * App Store): the default branch's recent commits, one entry per UTC day, newest first.
+ */
+export async function fetchGithubCommitChangelog(
+  repoFull: string,
+): Promise<GithubChangelogResult> {
+  const parsed = parseRepo(repoFull);
+  if (!parsed) {
+    return { entries: [], repo: repoFull, error: "Invalid repo (expected owner/name)." };
+  }
+  const { owner, name } = parsed;
+  const repo = `${owner}/${name}`;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/commits?per_page=100`, {
+      headers: githubHeaders(),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (!res.ok) return { entries: [], repo, error: `Commits API ${res.status}` };
+    const data = (await res.json()) as Array<{
+      sha: string;
+      html_url: string;
+      parents: unknown[];
+      commit: { message: string; author: { date: string } | null; committer: { date: string } | null };
+    }>;
+
+    const days = new Map<string, Array<{ subject: string; url: string; sha: string; date: string }>>();
+    for (const c of data) {
+      if (c.parents.length > 1) continue;
+      const subject = c.commit.message.split("\n")[0].trim();
+      const date = c.commit.author?.date ?? c.commit.committer?.date;
+      if (!subject || !date || NOISE_COMMIT.test(subject)) continue;
+      const day = date.slice(0, 10);
+      const list = days.get(day) ?? [];
+      list.push({ subject, url: c.html_url, sha: c.sha, date });
+      days.set(day, list);
+    }
+
+    const escapeMd = (t: string) => t.replace(/([\\`*_[\]<>])/g, "\\$1");
+    const entries: ChangelogEntry[] = [...days.entries()]
+      .sort(([a], [b]) => b.localeCompare(a))
+      .slice(0, COMMIT_DAYS)
+      .map(([day, commits]) => {
+        const next = new Date(`${day}T00:00:00Z`);
+        next.setUTCDate(next.getUTCDate() + 1);
+        return {
+          tag: `commits-${day}`,
+          title: commits.map((c) => c.subject).join(" · "),
+          body: commits
+            .map((c) => `- ${escapeMd(c.subject)} ([\`${c.sha.slice(0, 7)}\`](${c.url}))`)
+            .join("\n"),
+          // Newest commit of the day, so entries sort and display like releases.
+          date: commits[0].date,
+          url: `https://github.com/${repo}/commits?since=${day}T00:00:00Z&until=${next.toISOString().slice(0, 10)}T00:00:00Z`,
+          prerelease: false,
+          source: "commits" as const,
+        };
+      });
+    return { entries, repo, error: null };
+  } catch {
+    return { entries: [], repo, error: "Failed to reach GitHub." };
+  }
+}
+
 function semverCoreParts(v: string): number[] {
   const core = v.split("-")[0].split(".");
   return core.map((p) => {
@@ -231,7 +304,10 @@ export async function fetchNpmPackageVersions(
   }
 }
 
-const DEFAULT_CONSENTS_REPO = "felixaschultz/intastellar-consents-banner";
+/** The Intastellar Consents platform (dashboard + APIs); Analytics and Shield ship from it too. */
+const DEFAULT_CONSENTS_REPO = "Intastellar-Solutions-International/intastellar-consents-platform";
+const DEFAULT_CONSENTS_BANNER_REPO = "felixaschultz/intastellar-consents-banner";
+const DEFAULT_CONSENTS_SHOPIFY_REPO = "felixaschultz/Intastellar-consents-shopify";
 const DEFAULT_SIGNIN_REPO = "Intastellar-Solutions-International/intastellar-signin";
 const DEFAULT_SIGNIN_NPM_PACKAGE = "@intastellar/signin-sdk-react";
 
@@ -241,11 +317,19 @@ export type RenderedGithubChangelog = Omit<GithubChangelogResult, "entries"> & {
 };
 
 export type ChangelogData = {
+  /** Intastellar Consents platform releases, minus those that belong to Analytics or Shield. */
   consents: RenderedGithubChangelog;
+  /** The Intastellar Consents Shopify app, from its commit history (it has no GitHub releases). */
+  consentsShopify: RenderedGithubChangelog;
+  /** The Intastellar Consents cookie banner script. */
+  consentsBanner: RenderedGithubChangelog;
   signinGithub: RenderedGithubChangelog;
   analytics: RenderedGithubChangelog;
   /** Intastellar Analytics ships in the Intastellar Consents repo unless a separate repo is configured. */
   analyticsInConsentsRepo: boolean;
+  shield: RenderedGithubChangelog;
+  /** Intastellar Shield ships in the Intastellar Consents repo unless a separate repo is configured. */
+  shieldInConsentsRepo: boolean;
   signinNpm: NpmChangelogResult;
 };
 
@@ -270,32 +354,61 @@ export function isAnalyticsRelease(e: { title: string; tag: string }): boolean {
   return /intastellar analytics/i.test(e.title) || /^analytics-/i.test(e.tag);
 }
 
-async function fetchChangelogData(): Promise<ChangelogData> {
-  const consentsRepo = (process.env.CHANGELOG_GITHUB_REPO ?? DEFAULT_CONSENTS_REPO).trim();
-  const signinRepo = (process.env.SIGNIN_CHANGELOG_GITHUB_REPO ?? DEFAULT_SIGNIN_REPO).trim();
-  const signinNpmPackage = (process.env.SIGNIN_NPM_PACKAGE ?? DEFAULT_SIGNIN_NPM_PACKAGE).trim();
-  const analyticsRepo = (process.env.ANALYTICS_CHANGELOG_GITHUB_REPO ?? "").trim();
+/** Same rule for Intastellar Shield: "Intastellar Shield" in the name, or a `shield-` tag. */
+export function isShieldRelease(e: { title: string; tag: string }): boolean {
+  return /intastellar shield/i.test(e.title) || /^shield-/i.test(e.tag);
+}
 
-  const [consentsRaw, signinGithubRaw, analyticsRaw, signinNpm] = await Promise.all([
-    fetchGithubChangelog(consentsRepo),
-    fetchGithubChangelog(signinRepo),
-    analyticsRepo && analyticsRepo !== consentsRepo
-      ? fetchGithubChangelog(analyticsRepo)
-      : Promise.resolve<GithubChangelogResult>({ entries: [], repo: "", error: null }),
+const EMPTY: GithubChangelogResult = { entries: [], repo: "", error: null };
+
+function envRepo(name: string, fallback: string): string {
+  return (process.env[name] ?? fallback).trim();
+}
+
+async function fetchChangelogData(): Promise<ChangelogData> {
+  const consentsRepo = envRepo("CHANGELOG_GITHUB_REPO", DEFAULT_CONSENTS_REPO);
+  const bannerRepo = envRepo("CONSENTS_BANNER_CHANGELOG_GITHUB_REPO", DEFAULT_CONSENTS_BANNER_REPO);
+  const shopifyRepo = envRepo("SHOPIFY_CHANGELOG_GITHUB_REPO", DEFAULT_CONSENTS_SHOPIFY_REPO);
+  const signinRepo = envRepo("SIGNIN_CHANGELOG_GITHUB_REPO", DEFAULT_SIGNIN_REPO);
+  const signinNpmPackage = envRepo("SIGNIN_NPM_PACKAGE", DEFAULT_SIGNIN_NPM_PACKAGE);
+  const analyticsRepo = envRepo("ANALYTICS_CHANGELOG_GITHUB_REPO", "");
+  const shieldRepo = envRepo("SHIELD_CHANGELOG_GITHUB_REPO", "");
+  const ownAnalytics = Boolean(analyticsRepo) && analyticsRepo !== consentsRepo;
+  const ownShield = Boolean(shieldRepo) && shieldRepo !== consentsRepo;
+
+  const [raw, signinNpm] = await Promise.all([
+    Promise.all([
+      fetchGithubChangelog(consentsRepo),
+      fetchGithubCommitChangelog(shopifyRepo),
+      fetchGithubChangelog(bannerRepo),
+      fetchGithubChangelog(signinRepo),
+      ownAnalytics ? fetchGithubChangelog(analyticsRepo) : EMPTY,
+      ownShield ? fetchGithubChangelog(shieldRepo) : EMPTY,
+    ]),
     fetchNpmPackageVersions(signinNpmPackage),
   ]);
+  const [platform, consentsShopify, consentsBanner, signinGithub, ownAnalyticsData, ownShieldData] =
+    await Promise.all(raw.map(renderEntries));
 
-  const [consents, signinGithub, analytics] = await Promise.all([
-    renderEntries(consentsRaw),
-    renderEntries(signinGithubRaw),
-    analyticsRepo && analyticsRepo !== consentsRepo ? renderEntries(analyticsRaw) : null,
-  ]);
+  const inPlatform = (pick: (e: RenderedChangelogEntry) => boolean) => ({
+    ...platform,
+    entries: platform.entries.filter(pick),
+  });
+  const analytics = ownAnalytics ? ownAnalyticsData : inPlatform(isAnalyticsRelease);
+  const shield = ownShield ? ownShieldData : inPlatform(isShieldRelease);
 
   return {
-    consents,
+    // Releases that went to the Analytics or Shield tab are not listed again under Consents.
+    consents: inPlatform(
+      (e) => !(!ownAnalytics && isAnalyticsRelease(e)) && !(!ownShield && isShieldRelease(e)),
+    ),
+    consentsShopify,
+    consentsBanner,
     signinGithub,
-    analytics: analytics ?? { ...consents, entries: consents.entries.filter(isAnalyticsRelease) },
-    analyticsInConsentsRepo: !analytics,
+    analytics,
+    analyticsInConsentsRepo: !ownAnalytics,
+    shield,
+    shieldInConsentsRepo: !ownShield,
     signinNpm,
   };
 }
@@ -306,7 +419,15 @@ let cached: { data: ChangelogData; at: number } | null = null;
 let inflight: Promise<ChangelogData> | null = null;
 
 function hasUpstreamError(d: ChangelogData): boolean {
-  return Boolean(d.consents.error || d.signinGithub.error || d.analytics.error || d.signinNpm.error);
+  return [
+    d.consents,
+    d.consentsShopify,
+    d.consentsBanner,
+    d.signinGithub,
+    d.analytics,
+    d.shield,
+    d.signinNpm,
+  ].some((r) => Boolean(r.error));
 }
 
 /**
@@ -326,10 +447,15 @@ export async function getChangelogData(): Promise<ChangelogData> {
   return cached?.data ?? fresh;
 }
 
-export type ChangelogProduct = "consents" | "analytics" | "accounts";
+export type ChangelogProduct = "consents" | "analytics" | "shield" | "accounts";
+
+/** Sub-tab of the Consents changelog (`source` search param); the platform when absent. */
+export type ConsentsSource = "platform" | "shopify" | "banner";
 
 export type LatestChangelogEntry = {
   product: ChangelogProduct;
+  /** Set for Consents entries that are not platform releases, to link to the right sub-tab. */
+  consentsSource?: Exclude<ConsentsSource, "platform">;
   title: string;
   date: string;
 };
@@ -337,8 +463,14 @@ export type LatestChangelogEntry = {
 /** Newest dated entries across all products, for the home page strip. */
 export async function getLatestChangelogEntries(limit = 3): Promise<LatestChangelogEntry[]> {
   const d = await getChangelogData();
-  const fromGithub = (product: ChangelogProduct, r: RenderedGithubChangelog) =>
-    r.entries.flatMap((e) => (e.date ? [{ product, title: e.title || e.tag, date: e.date }] : []));
+  const fromGithub = (
+    product: ChangelogProduct,
+    r: RenderedGithubChangelog,
+    consentsSource?: LatestChangelogEntry["consentsSource"],
+  ): LatestChangelogEntry[] =>
+    r.entries.flatMap((e) =>
+      e.date ? [{ product, title: e.title || e.tag, date: e.date, ...(consentsSource && { consentsSource }) }] : [],
+    );
   const accounts = fromGithub("accounts", d.signinGithub);
   /** npm patch releases are frequent; only use them when the repo has no dated releases. */
   const accountsNpm = accounts.length
@@ -348,19 +480,16 @@ export async function getLatestChangelogEntries(limit = 3): Promise<LatestChange
           ? [{ product: "accounts" as const, title: `${d.signinNpm.packageName} ${e.version}`, date: e.date }]
           : [],
       );
-  const consentsRepoEntries = d.consents.entries.flatMap((e) =>
-    e.date
-      ? [{
-          // Shared repo: tag Analytics releases as Analytics instead of listing them twice.
-          product: (d.analyticsInConsentsRepo && isAnalyticsRelease(e) ? "analytics" : "consents") as ChangelogProduct,
-          title: e.title || e.tag,
-          date: e.date,
-        }]
-      : [],
-  );
+  /** The Shopify app commits most days: show only its latest day so releases stay visible. */
+  const shopify = fromGithub("consents", d.consentsShopify, "shopify")
+    .slice(0, 1)
+    .map((e) => ({ ...e, title: `Shopify: ${e.title}` }));
   const all: LatestChangelogEntry[] = [
-    ...consentsRepoEntries,
-    ...(d.analyticsInConsentsRepo ? [] : fromGithub("analytics", d.analytics)),
+    ...fromGithub("consents", d.consents),
+    ...shopify,
+    ...fromGithub("consents", d.consentsBanner, "banner"),
+    ...fromGithub("analytics", d.analytics),
+    ...fromGithub("shield", d.shield),
     ...accounts,
     ...accountsNpm,
   ];
