@@ -684,6 +684,13 @@ export const en = {
     latencyLatest: "Latest",
     latencyByRegionCaption: "Response time by probe location",
     latencyDefaultRegionLabel: "This probe",
+    latencyHeading: "Response time",
+    servicesHeading: "Services",
+    uptimeRunsShort: "{{passed}} of {{total}} runs fully up · last {{window}}",
+    timelineBucketOk: "{{from}} – {{to}} · {{total}} checks, all clear",
+    timelineBucketIssues: "{{from}} – {{to}} · {{failed}} of {{total}} checks not fully clear",
+    timelineBucketEmpty: "No checks stored for this period",
+    timelineNow: "Now",
     badgeMainUptime:
       "Service reliability: {{percent}} uptime (last {{window}})",
     badgeSubMonitored:

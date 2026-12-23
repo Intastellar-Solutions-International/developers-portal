@@ -678,6 +678,13 @@ export const fr: MessageTree = {
     latencyLatest: "Dernier",
     latencyByRegionCaption: "Temps de réponse par lieu de sonde",
     latencyDefaultRegionLabel: "Cette sonde",
+    latencyHeading: "Temps de réponse",
+    servicesHeading: "Services",
+    uptimeRunsShort: "{{passed}} exécutions sur {{total}} entièrement disponibles · sur {{window}}",
+    timelineBucketOk: "{{from}} – {{to}} · {{total}} vérifications, toutes OK",
+    timelineBucketIssues: "{{from}} – {{to}} · {{failed}} vérifications sur {{total}} pas entièrement OK",
+    timelineBucketEmpty: "Aucune vérification enregistrée pour cette période",
+    timelineNow: "Maintenant",
     badgeMainUptime:
       "Fiabilité du service : {{percent}} de disponibilité ({{window}})",
     badgeSubMonitored:

@@ -677,6 +677,13 @@ export const nl: MessageTree = {
     latencyLatest: "Laatste",
     latencyByRegionCaption: "Responstijd per probelocatie",
     latencyDefaultRegionLabel: "Deze probe",
+    latencyHeading: "Reactietijd",
+    servicesHeading: "Diensten",
+    uptimeRunsShort: "{{passed}} van {{total}} runs volledig beschikbaar · laatste {{window}}",
+    timelineBucketOk: "{{from}} – {{to}} · {{total}} checks, alles in orde",
+    timelineBucketIssues: "{{from}} – {{to}} · {{failed}} van {{total}} checks niet helemaal in orde",
+    timelineBucketEmpty: "Geen opgeslagen checks voor deze periode",
+    timelineNow: "Nu",
     badgeMainUptime:
       "Servicebetrouwbaarheid: {{percent}} beschikbaarheid (afgelopen {{window}})",
     badgeSubMonitored:

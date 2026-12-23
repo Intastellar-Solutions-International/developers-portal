@@ -674,6 +674,13 @@ export const da: MessageTree = {
     latencyLatest: "Seneste",
     latencyByRegionCaption: "Svartid pr. prøvested",
     latencyDefaultRegionLabel: "Denne prøve",
+    latencyHeading: "Svartid",
+    servicesHeading: "Tjenester",
+    uptimeRunsShort: "{{passed}} af {{total}} kørsler helt oppe · seneste {{window}}",
+    timelineBucketOk: "{{from}} – {{to}} · {{total}} tjek, alle i orden",
+    timelineBucketIssues: "{{from}} – {{to}} · {{failed}} af {{total}} tjek ikke helt i orden",
+    timelineBucketEmpty: "Ingen gemte tjek i denne periode",
+    timelineNow: "Nu",
     badgeMainUptime:
       "Servicetilgængelighed: {{percent}} oppetid (seneste {{window}})",
     badgeSubMonitored:

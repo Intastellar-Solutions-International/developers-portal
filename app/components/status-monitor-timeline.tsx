@@ -11,112 +11,92 @@ type Props = {
   copy: StatusPageCopy;
 };
 
+/** Bars per monitor. Thousands of runs at one segment each read as a solid strip. */
+const BUCKETS = 60;
+
+/** Worst state wins a bucket. */
+const SEVERITY: Record<StatusTimelineSegmentKind, number> = {
+  up: 0,
+  maintenance: 1,
+  operator_notice: 2,
+  probe_down: 3,
+};
+
+type Bucket = {
+  points: StatusTimelinePoint[];
+  worst: StatusTimelineSegmentKind;
+  flagged: number;
+};
+
+/** Splits the stored runs into equal time slices, oldest first. */
+function toBuckets(points: StatusTimelinePoint[]): Bucket[] {
+  const buckets: Bucket[] = Array.from({ length: BUCKETS }, () => ({
+    points: [],
+    worst: "up",
+    flagged: 0,
+  }));
+  const t0 = Date.parse(points[0]!.checkedAt);
+  const span = Math.max(Date.parse(points[points.length - 1]!.checkedAt) - t0, 1);
+  for (const p of points) {
+    const i = Math.min(BUCKETS - 1, Math.floor(((Date.parse(p.checkedAt) - t0) / span) * BUCKETS));
+    const b = buckets[i]!;
+    b.points.push(p);
+    if (p.segmentKind !== "up") b.flagged++;
+    if (SEVERITY[p.segmentKind] > SEVERITY[b.worst]) b.worst = p.segmentKind;
+  }
+  return buckets;
+}
+
+function barClass(b: Bucket): string {
+  if (b.points.length === 0) return "bg-subtle";
+  switch (b.worst) {
+    case "up":
+      return "bg-emerald-500 dark:bg-emerald-500/90";
+    case "maintenance":
+      return "bg-sky-500";
+    case "operator_notice":
+      return "bg-amber-400";
+    case "probe_down":
+      // A single failed run in a busy slice is shown lighter than a slice that was mostly down.
+      return b.flagged / b.points.length < 0.25 ? "bg-red-400/80 dark:bg-red-500/70" : "bg-red-600 dark:bg-red-500";
+    default: {
+      const _exhaustive: never = b.worst;
+      return _exhaustive;
+    }
+  }
+}
+
 /**
- * Horizontal bar of segments — one per stored cron run (oldest left, newest right).
+ * Recent runs of one monitor as a row of bars (oldest left, newest right). Each bar is a time
+ * slice coloured by the worst state in it; hover for the period and how many runs were not clear.
  */
-export function StatusMonitorTimeline({
-  points,
-  liveSingleCheck,
-  copy,
-}: Props) {
+export function StatusMonitorTimeline({ points, liveSingleCheck, copy }: Props) {
   if (points.length === 0) {
-    return (
-      <p className="mt-2 text-xs text-fg-subtle">
-        {copy.timelineNoHistory}
-      </p>
-    );
+    return <p className="mt-3 text-xs text-fg-subtle">{copy.timelineNoHistory}</p>;
   }
 
   const clear = points.filter((p) => p.segmentKind === "up").length;
   const flagged = points.length - clear;
+  const buckets = toBuckets(points);
 
-  const issuePointsNewestFirst = points
-    .filter((p) => p.segmentKind !== "up")
-    .slice()
-    .reverse();
-  const issueShow = issuePointsNewestFirst.slice(0, 18);
-  const issueMore = issuePointsNewestFirst.length - issueShow.length;
-
-  function segmentTooltip(p: StatusTimelinePoint): string {
-    const time = p.checkedAtLabel;
-    switch (p.segmentKind) {
-      case "up":
-        return interpolate(copy.timelineTooltipUp, { time });
-      case "probe_down":
-        return interpolate(copy.timelineTooltipDown, { time });
-      case "operator_notice":
-        return interpolate(copy.timelineTooltipNotice, { time });
-      case "maintenance":
-        return interpolate(copy.timelineTooltipMaintenance, { time });
-      default: {
-        const _exhaustive: never = p.segmentKind;
-        return _exhaustive;
-      }
-    }
-  }
-
-  function segmentClass(kind: StatusTimelineSegmentKind): string {
-    switch (kind) {
-      case "up":
-        return "bg-transparent";
-      case "probe_down":
-        return "bg-red-600 dark:bg-red-500";
-      case "operator_notice":
-        return "bg-amber-400 dark:bg-amber-500";
-      case "maintenance":
-        return "bg-sky-600 dark:bg-sky-500";
-      default: {
-        const _exhaustive: never = kind;
-        return _exhaustive;
-      }
-    }
-  }
-
-  function issueKindLabel(kind: StatusTimelineSegmentKind): string {
-    switch (kind) {
-      case "probe_down":
-        return copy.timelineIssueLabelDown;
-      case "operator_notice":
-        return copy.timelineIssueLabelNotice;
-      case "maintenance":
-        return copy.timelineIssueLabelMaintenance;
-      case "up":
-        return "";
-      default: {
-        const _exhaustive: never = kind;
-        return _exhaustive;
-      }
-    }
-  }
-
-  function issueTimeClass(kind: StatusTimelineSegmentKind): string {
-    switch (kind) {
-      case "probe_down":
-        return "text-red-700 dark:text-red-300";
-      case "operator_notice":
-        return "text-amber-800 dark:text-amber-200";
-      case "maintenance":
-        return "text-sky-800 dark:text-sky-200";
-      case "up":
-        return "";
-      default: {
-        const _exhaustive: never = kind;
-        return _exhaustive;
-      }
-    }
+  function tooltip(b: Bucket): string {
+    if (b.points.length === 0) return copy.timelineBucketEmpty;
+    const vars = {
+      from: b.points[0]!.checkedAtLabel,
+      to: b.points[b.points.length - 1]!.checkedAtLabel,
+      total: b.points.length,
+      failed: b.flagged,
+    };
+    return interpolate(b.flagged ? copy.timelineBucketIssues : copy.timelineBucketOk, vars);
   }
 
   return (
-    <div className="mt-3">
-      <p className="mb-1 text-[0.65rem] font-medium uppercase tracking-wide text-fg-faint">
-        {liveSingleCheck
-          ? copy.timelineCurrentCheckDev
-          : interpolate(copy.timelineRecentChecks, {
-              count: points.length,
-            })}
-      </p>
+    <div className="mt-4">
+      {liveSingleCheck ? (
+        <p className="mb-1.5 text-xs text-fg-subtle">{copy.timelineCurrentCheckDev}</p>
+      ) : null}
       <div
-        className="flex h-5 w-full overflow-hidden rounded-md bg-emerald-500 shadow-inner dark:bg-emerald-600"
+        className="flex h-8 items-stretch gap-[2px]"
         role="img"
         aria-label={interpolate(copy.timelineAriaSummary, {
           n: points.length,
@@ -124,46 +104,24 @@ export function StatusMonitorTimeline({
           flagged,
         })}
       >
-        {points.map((p, i) => (
+        {buckets.map((b, i) => (
           <span
-            key={`${p.checkedAt}-${i}`}
-            title={segmentTooltip(p)}
-            className={`min-h-full min-w-0 flex-1 ${segmentClass(p.segmentKind)} ${
-              p.segmentKind !== "up"
-                ? "relative z-10 ring-1 ring-white/40 dark:ring-zinc-950/50"
-                : ""
-            }`}
+            key={i}
+            title={tooltip(b)}
+            className={`min-w-0 flex-1 rounded-[2px] transition-opacity hover:opacity-70 ${barClass(b)}`}
           />
         ))}
       </div>
-      {!liveSingleCheck && issueShow.length > 0 ? (
-        <div className="mt-2 w-full">
-          <p className="text-[0.65rem] font-medium uppercase tracking-wide text-fg-faint">
-            {copy.timelineIssueListIntro}
-          </p>
-          <ul className="mt-1 space-y-0.5 text-xs text-fg-muted">
-            {issueShow.map((p, idx) => (
-              <li key={`${p.checkedAt}-${idx}`}>
-                <time
-                  dateTime={p.checkedAt}
-                  className={`font-semibold tabular-nums ${issueTimeClass(p.segmentKind)}`}
-                >
-                  {p.checkedAtLabel}
-                </time>
-                <span className="text-fg-subtle">
-                  {" "}
-                  — {issueKindLabel(p.segmentKind)}
-                </span>
-              </li>
-            ))}
-          </ul>
-          {issueMore > 0 ? (
-            <p className="mt-1 text-xs text-fg-subtle">
-              {interpolate(copy.timelineIssueMore, { n: issueMore })}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
+      <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-fg-faint">
+        <span>{points[0]!.checkedAtLabel}</span>
+        <span>{copy.timelineNow}</span>
+      </div>
     </div>
   );
+}
+
+/** Share of runs that were fully clear, for a monitor's own uptime figure. */
+export function monitorUptimePercent(points: StatusTimelinePoint[]): number | null {
+  if (points.length === 0) return null;
+  return (points.filter((p) => p.segmentKind === "up").length / points.length) * 100;
 }

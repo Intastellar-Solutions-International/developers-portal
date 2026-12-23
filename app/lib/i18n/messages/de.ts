@@ -683,6 +683,13 @@ export const de: MessageTree = {
     latencyLatest: "Zuletzt",
     latencyByRegionCaption: "Antwortzeit je Prüfstandort",
     latencyDefaultRegionLabel: "Diese Prüfung",
+    latencyHeading: "Antwortzeit",
+    servicesHeading: "Dienste",
+    uptimeRunsShort: "{{passed}} von {{total}} Läufen vollständig verfügbar · Zeitraum: {{window}}",
+    timelineBucketOk: "{{from}} – {{to}} · {{total}} Prüfungen, alle in Ordnung",
+    timelineBucketIssues: "{{from}} – {{to}} · {{failed}} von {{total}} Prüfungen nicht ganz in Ordnung",
+    timelineBucketEmpty: "Keine gespeicherten Prüfungen in diesem Zeitraum",
+    timelineNow: "Jetzt",
     badgeMainUptime:
       "Servicezuverlässigkeit: {{percent}} Verfügbarkeit (letzte {{window}})",
     badgeSubMonitored:

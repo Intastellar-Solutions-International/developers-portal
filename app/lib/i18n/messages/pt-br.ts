@@ -679,6 +679,13 @@ export const ptBr: MessageTree = {
     latencyLatest: "Última",
     latencyByRegionCaption: "Tempo de resposta por local da sonda",
     latencyDefaultRegionLabel: "Esta sonda",
+    latencyHeading: "Tempo de resposta",
+    servicesHeading: "Serviços",
+    uptimeRunsShort: "{{passed}} de {{total}} execuções totalmente no ar · em {{window}}",
+    timelineBucketOk: "{{from}} – {{to}} · {{total}} verificações, todas OK",
+    timelineBucketIssues: "{{from}} – {{to}} · {{failed}} de {{total}} verificações não totalmente OK",
+    timelineBucketEmpty: "Nenhuma verificação armazenada neste período",
+    timelineNow: "Agora",
     badgeMainUptime:
       "Confiabilidade do serviço: {{percent}} de disponibilidade (últimos {{window}})",
     badgeSubMonitored:
