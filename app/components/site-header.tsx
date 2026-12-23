@@ -195,7 +195,7 @@ function SiteHeaderInner({
             aria-hidden
           />
           <a
-            href="https://www.intastellarsolutions.com"
+            href="https://intastellar.eu"
             target="_blank"
             rel="noreferrer noopener"
             className="hidden min-w-0 items-center gap-1.5 text-xs font-medium text-fg-subtle transition-colors hover:text-accent sm:inline-flex"
@@ -430,7 +430,7 @@ function SiteHeaderInner({
                 </div>
               ) : null}
               <a
-                href="https://www.intastellarsolutions.com"
+                href="https://intastellar.eu"
                 target="_blank"
                 rel="noreferrer noopener"
                 className="mt-2 flex w-full items-center justify-center rounded-lg px-4 py-3 text-base font-medium text-fg-subtle transition-colors hover:bg-subtle hover:text-accent"

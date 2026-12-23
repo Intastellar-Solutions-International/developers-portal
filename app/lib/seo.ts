@@ -22,9 +22,9 @@ const INTASTELLAR_ORG_LOGO =
 /** JSON-LD publisher for inta.dev site graph and doc articles (Intastellar Solutions International). */
 const INTASTELLAR_PUBLISHER_ORG = {
   "@type": "Organization",
-  "@id": "https://www.intastellarsolutions.com/#organization",
+  "@id": "https://intastellar.eu/#organization",
   name: "Intastellar Solutions International",
-  url: "https://www.intastellarsolutions.com/",
+  url: "https://intastellar.eu/",
 } as const;
 
 /** WebSite `about`: products documented on this portal. */
@@ -52,9 +52,9 @@ export function buildGlobalSeoJsonLdMeta(): MetaDescriptor[] {
         "@type": "Organization",
         "@id": companyId,
         name: "Intastellar Solutions",
-        url: "https://www.intastellarsolutions.com/",
+        url: "https://intastellar.eu/",
         logo: INTASTELLAR_ORG_LOGO,
-        sameAs: ["https://www.intastellarsolutions.com/"],
+        sameAs: ["https://intastellar.eu/"],
         subOrganization: { "@id": portalOrgId },
       },
       {
