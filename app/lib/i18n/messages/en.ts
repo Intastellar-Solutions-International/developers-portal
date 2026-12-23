@@ -49,6 +49,8 @@ export const en = {
     errorBody: "Usually that’s a brief network hiccup or a site update that just went live. Reloading normally fixes it.",
     updatingTitle: "Updating to the latest version…",
     updatingBody: "The site was just updated. Reloading the page.",
+    retryingTitle: "Loading the page…",
+    retryingBody: "Retrying with a full page load.",
     reload: "Reload page",
     home: "Home",
     docs: "Documentation",

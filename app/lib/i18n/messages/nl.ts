@@ -41,6 +41,8 @@ export const nl: MessageTree = {
     errorBody: "Meestal is dat een korte netwerkstoring of een update van de site die net live is gegaan. Opnieuw laden lost het meestal op.",
     updatingTitle: "Bijwerken naar de nieuwste versie…",
     updatingBody: "De site is net bijgewerkt. De pagina wordt opnieuw geladen.",
+    retryingTitle: "Pagina wordt geladen…",
+    retryingBody: "Opnieuw proberen met een volledige paginalading.",
     reload: "Pagina opnieuw laden",
     home: "Home",
     docs: "Documentatie",
