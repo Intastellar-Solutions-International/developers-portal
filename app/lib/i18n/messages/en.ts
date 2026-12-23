@@ -696,6 +696,8 @@ export const en = {
     storedUtc: " (stored, UTC)",
     utcOnly: " (UTC)",
     httpStatus: "HTTP {{code}}",
+    monitorPending: "Waiting for first check",
+    monitorRespondingAsExpected: "Responding as expected",
     noResponse: "No response",
     footnoteAria:
       "Technical details for people who operate this status page",

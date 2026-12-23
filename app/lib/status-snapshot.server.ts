@@ -130,3 +130,25 @@ export async function getLatestStatusSnapshot(): Promise<StatusSnapshotPublic | 
   if (!row) return null;
   return toPublic(row);
 }
+
+/**
+ * Line the stored snapshot up with the monitors configured now: results for removed or
+ * paused monitors are dropped (and `overallOk` recomputed), and configured monitors the
+ * cron hasn't checked yet are returned as `pending`, in configuration order.
+ */
+export function alignSnapshotWithTargets(
+  snapshot: StatusSnapshotPublic | null,
+  targets: { id: string; name: string; url: string }[],
+): { snapshot: StatusSnapshotPublic | null; pending: { id: string; name: string; url: string }[] } {
+  if (!snapshot) return { snapshot: null, pending: [] };
+  const byId = new Map(snapshot.results.map((r) => [r.id, r] as const));
+  const results = targets.flatMap((t) => {
+    const r = byId.get(t.id);
+    // Current name and URL, so a renamed monitor updates right away.
+    return r ? [{ ...r, name: t.name, url: t.url }] : [];
+  });
+  return {
+    snapshot: { ...snapshot, results, overallOk: results.every((r) => r.ok) },
+    pending: targets.filter((t) => !byId.has(t.id)).map((t) => ({ id: t.id, name: t.name, url: t.url })),
+  };
+}

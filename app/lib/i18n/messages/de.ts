@@ -696,6 +696,8 @@ export const de: MessageTree = {
     storedUtc: " (gespeichert, UTC)",
     utcOnly: " (UTC)",
     httpStatus: "HTTP {{code}}",
+    monitorPending: "Wartet auf die erste Prüfung",
+    monitorRespondingAsExpected: "Antwortet wie erwartet",
     noResponse: "Keine Antwort",
     footnoteAria: "Technische Details für Betrieb dieser Statusseite",
     footnoteTitle: "Fußnote — Hosting und Konfiguration",

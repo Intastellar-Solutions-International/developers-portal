@@ -10,6 +10,7 @@ import {
   getConfiguredStatusTargets,
   refreshStatusTargets,
   type StatusMonitorRow,
+  type StatusTargetExpect,
 } from "~/lib/status-targets.server";
 
 export const MONITOR_NAME_MAX = 80;
@@ -54,16 +55,44 @@ export function checkMonitorUrl(raw: string): { ok: true; url: string } | { ok: 
   return { ok: true, url: u.toString() };
 }
 
-function validate(input: { name: string; url: string; method: string }): { ok: true; name: string; url: string; method: "GET" | "HEAD" } | { ok: false; error: string } {
+export type MonitorInput = { name: string; url: string; method: string; expectStatus?: string; expectBody?: string };
+
+/**
+ * "What counts as up" from the form: `expectStatus` like "200, 401" (empty: any 2xx) and
+ * `expectBody`, text the response must contain (empty: not checked).
+ */
+export function parseMonitorExpect(input: { expectStatus?: string; expectBody?: string; method: string }):
+  | { ok: true; expect: StatusTargetExpect | undefined }
+  | { ok: false; error: string } {
+  const parts = (input.expectStatus ?? "").split(/[\s,]+/).filter(Boolean);
+  const status: number[] = [];
+  for (const p of parts) {
+    const n = Number(p);
+    if (!Number.isInteger(n) || n < 100 || n > 599) return { ok: false, error: `“${p}” isn't an HTTP status code (100–599).` };
+    if (!status.includes(n)) status.push(n);
+  }
+  if (status.length > 10) return { ok: false, error: "List at most 10 status codes." };
+  const bodyIncludes = (input.expectBody ?? "").trim();
+  if (bodyIncludes.length > 200) return { ok: false, error: "The expected text can be at most 200 characters." };
+  if (bodyIncludes && input.method === "HEAD") return { ok: false, error: "HEAD responses have no body. Use GET to check for text." };
+  if (!status.length && !bodyIncludes) return { ok: true, expect: undefined };
+  return { ok: true, expect: { ...(status.length ? { status } : {}), ...(bodyIncludes ? { bodyIncludes } : {}) } };
+}
+
+function validate(input: MonitorInput):
+  | { ok: true; name: string; url: string; method: "GET" | "HEAD"; expect: StatusTargetExpect | undefined }
+  | { ok: false; error: string } {
   const name = input.name.trim();
   if (!name || name.length > MONITOR_NAME_MAX) return { ok: false, error: `Name is required (max ${MONITOR_NAME_MAX} characters).` };
   if (input.method !== "GET" && input.method !== "HEAD") return { ok: false, error: "Choose GET or HEAD." };
   const url = checkMonitorUrl(input.url);
   if (!url.ok) return url;
-  return { ok: true, name, url: url.url, method: input.method };
+  const expect = parseMonitorExpect(input);
+  if (!expect.ok) return expect;
+  return { ok: true, name, url: url.url, method: input.method, expect: expect.expect };
 }
 
-export async function createCustomMonitor(input: { id: string; name: string; url: string; method: string; createdByEmail: string }): Promise<Result> {
+export async function createCustomMonitor(input: MonitorInput & { id: string; createdByEmail: string }): Promise<Result> {
   const id = input.id.trim().toLowerCase();
   if (!ID_RE.test(id)) return { ok: false, error: "ID: lowercase letters, digits and hyphens, starting with a letter or digit (max 63)." };
   if (getConfiguredStatusTargets().some((t) => t.id === id)) return { ok: false, error: "A built-in monitor already uses this ID." };
@@ -78,6 +107,7 @@ export async function createCustomMonitor(input: { id: string; name: string; url
       name: v.name,
       url: v.url,
       method: v.method,
+      ...(v.expect ? { expect: v.expect } : {}),
       paused: false,
       createdAt: now,
       updatedAt: now,
@@ -91,12 +121,18 @@ export async function createCustomMonitor(input: { id: string; name: string; url
   return { ok: true };
 }
 
-export async function updateCustomMonitor(input: { id: string; name: string; url: string; method: string }): Promise<Result> {
+export async function updateCustomMonitor(input: MonitorInput & { id: string }): Promise<Result> {
   const v = validate(input);
   if (!v.ok) return v;
   const col = await getCollection<StatusMonitorRow>(STATUS_MONITORS_COLLECTION);
   if (!col) return { ok: false, error: "MongoDB is not configured." };
-  const r = await col.updateOne({ id: input.id }, { $set: { name: v.name, url: v.url, method: v.method, updatedAt: new Date() } });
+  const r = await col.updateOne(
+    { id: input.id },
+    {
+      $set: { name: v.name, url: v.url, method: v.method, updatedAt: new Date(), ...(v.expect ? { expect: v.expect } : {}) },
+      ...(v.expect ? {} : { $unset: { expect: "" } }),
+    },
+  );
   if (r.matchedCount === 0) return { ok: false, error: "Monitor not found." };
   await refreshStatusTargets(true);
   return { ok: true };

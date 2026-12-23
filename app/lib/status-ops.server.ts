@@ -61,6 +61,7 @@ import {
   createCustomMonitor,
   deleteCustomMonitor,
   checkMonitorUrl,
+  parseMonitorExpect,
   setCustomMonitorPaused,
   updateCustomMonitor,
 } from "~/lib/status-monitors-db.server";
@@ -107,7 +108,7 @@ export function opsMonitors(): OpsMonitor[] {
 }
 
 /** Every monitor, paused custom ones included, with where it's defined. */
-export function opsAllMonitors(): (OpsMonitor & { method: "GET" | "HEAD"; source: OpsMonitorSource; paused: boolean })[] {
+export function opsAllMonitors(): (OpsMonitor & { method: "GET" | "HEAD" | "POST"; source: OpsMonitorSource; paused: boolean })[] {
   const configured = getConfiguredStatusTargets().map((t) => ({
     id: t.id,
     name: t.name,
@@ -376,7 +377,9 @@ export async function opsAction({ request }: { request: Request }) {
       const url = checkMonitorUrl(String(fd.get("url") ?? ""));
       if (!url.ok) return data({ test: null, testError: url.error });
       const method = fd.get("method") === "HEAD" ? "HEAD" : "GET";
-      const r = await probeStatusTarget({ id: "test", name: "test", url: url.url, method });
+      const expect = parseMonitorExpect({ method, expectStatus: String(fd.get("expectStatus") ?? ""), expectBody: String(fd.get("expectBody") ?? "") });
+      if (!expect.ok) return data({ test: null, testError: expect.error });
+      const r = await probeStatusTarget({ id: "test", name: "test", url: url.url, method, ...(expect.expect ? { expect: expect.expect } : {}) });
       const test: MonitorTestResult = { ok: r.ok, statusCode: r.statusCode, latencyMs: r.latencyMs, error: r.error, url: url.url };
       return data({ test, testError: null });
     }
@@ -387,6 +390,8 @@ export async function opsAction({ request }: { request: Request }) {
         name: String(fd.get("name") ?? ""),
         url: String(fd.get("url") ?? ""),
         method: String(fd.get("method") ?? "GET"),
+        expectStatus: String(fd.get("expectStatus") ?? ""),
+        expectBody: String(fd.get("expectBody") ?? ""),
         createdByEmail: email,
       });
       if (!res.ok) return fail(res.error);
@@ -399,6 +404,8 @@ export async function opsAction({ request }: { request: Request }) {
         name: String(fd.get("name") ?? ""),
         url: String(fd.get("url") ?? ""),
         method: String(fd.get("method") ?? "GET"),
+        expectStatus: String(fd.get("expectStatus") ?? ""),
+        expectBody: String(fd.get("expectBody") ?? ""),
       });
       if (!res.ok) return fail(res.error);
       return redirect(`${OPS_BASE}/monitors?done=monitor-saved`);

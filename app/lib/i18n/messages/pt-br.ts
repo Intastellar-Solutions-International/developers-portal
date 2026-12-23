@@ -691,6 +691,8 @@ export const ptBr: MessageTree = {
     storedUtc: " (armazenado, UTC)",
     utcOnly: " (UTC)",
     httpStatus: "HTTP {{code}}",
+    monitorPending: "Aguardando a primeira verificação",
+    monitorRespondingAsExpected: "Respondendo como esperado",
     noResponse: "Sem resposta",
     footnoteAria:
       "Detalhes técnicos para quem opera esta página de status",

@@ -357,10 +357,16 @@ function CustomMonitorControls({ s }: { s: OpsMonitorState }) {
 }
 
 /** Create (no `existing`) or edit a monitor added from the ops pages. */
-export function MonitorForm({ existing }: { existing?: { id: string; name: string; url: string; method: "GET" | "HEAD" } }) {
+export function MonitorForm({
+  existing,
+}: {
+  existing?: { id: string; name: string; url: string; method: "GET" | "HEAD"; expectStatus: string; expectBody: string };
+}) {
   const [name, setName] = useState(existing?.name ?? "");
   const [url, setUrl] = useState(existing?.url ?? "");
   const [method, setMethod] = useState<"GET" | "HEAD">(existing?.method ?? "GET");
+  const [expectStatus, setExpectStatus] = useState(existing?.expectStatus ?? "");
+  const [expectBody, setExpectBody] = useState(existing?.expectBody ?? "");
   const [customId, setCustomId] = useState<string | null>(null);
   const id = existing?.id ?? customId ?? monitorIdFrom(name);
   const tester = useFetcher<{ test: MonitorTestResult | null; testError: string | null; error?: string }>();
@@ -408,14 +414,56 @@ export function MonitorForm({ existing }: { existing?: { id: string; name: strin
           </select>
         </label>
       </div>
+      <details className="rounded-lg border border-line" open={Boolean(expectStatus || expectBody)}>
+        <summary className="cursor-pointer select-none px-3 py-2 text-sm text-fg-soft">
+          What counts as up{" "}
+          <span className="text-fg-subtle">
+            {expectStatus || expectBody
+              ? `: ${expectStatus ? `HTTP ${expectStatus}` : "any 2xx"}${expectBody ? ` containing “${expectBody}”` : ""}`
+              : ": any 2xx response"}
+          </span>
+        </summary>
+        <div className="grid gap-3 border-t border-line px-3 pb-3 pt-3 sm:grid-cols-[10rem_1fr]">
+          <label className={fieldLabel}>
+            <span className={labelText}>Status codes</span>
+            <input
+              name="expectStatus"
+              value={expectStatus}
+              onChange={(e) => setExpectStatus(e.target.value)}
+              placeholder="any 2xx"
+              className="mt-1 field font-mono"
+              inputMode="numeric"
+              autoComplete="off"
+            />
+          </label>
+          <label className={fieldLabel}>
+            <span className={labelText}>Response must contain</span>
+            <input
+              name="expectBody"
+              value={expectBody}
+              onChange={(e) => setExpectBody(e.target.value)}
+              placeholder={method === "HEAD" ? "Not available with HEAD" : 'e.g. "status":"ok"'}
+              disabled={method === "HEAD"}
+              maxLength={200}
+              className="mt-1 field font-mono disabled:opacity-60"
+              autoComplete="off"
+            />
+          </label>
+          <p className="text-xs text-fg-subtle sm:col-span-2">
+            To check that a backend is running rather than just reachable, call an endpoint that does real work and look for text only a
+            working service returns. An expected error counts too: e.g. status <span className="font-mono">401</span> containing{" "}
+            <span className="font-mono">invalid-input-secret</span>.
+          </p>
+        </div>
+      </details>
       <p className="text-xs text-fg-subtle">
-        Checked every minute; it passes on HTTP 2xx (after redirects) within 12 seconds. Use HEAD for large files such as scripts.
+        Checked every minute with a 12-second limit, following redirects. Use HEAD for large files such as scripts.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           disabled={!url || testing}
-          onClick={() => tester.submit({ intent: "test-monitor", url, method }, { method: "post" })}
+          onClick={() => tester.submit({ intent: "test-monitor", url, method, expectStatus, expectBody: method === "HEAD" ? "" : expectBody }, { method: "post" })}
           className={secondaryBtn}
         >
           {testing ? "Testing…" : "Test now"}
@@ -425,7 +473,7 @@ export function MonitorForm({ existing }: { existing?: { id: string; name: strin
             <span className="text-sm text-red-600 dark:text-red-400">{result.testError}</span>
           ) : result.test ? (
             <span className={`text-sm ${result.test.ok ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`} role="status">
-              {result.test.ok ? "✓ Passes" : "✗ Would fail"}: {result.test.statusCode != null ? `HTTP ${result.test.statusCode}` : result.test.error} in{" "}
+              {result.test.ok ? "✓ Passes" : "✗ Would fail"}: {result.test.ok ? `HTTP ${result.test.statusCode}` : result.test.error} in{" "}
               {result.test.latencyMs} ms
             </span>
           ) : null

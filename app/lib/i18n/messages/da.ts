@@ -687,6 +687,8 @@ export const da: MessageTree = {
     storedUtc: " (gemt, UTC)",
     utcOnly: " (UTC)",
     httpStatus: "HTTP {{code}}",
+    monitorPending: "Venter på første tjek",
+    monitorRespondingAsExpected: "Svarer som forventet",
     noResponse: "Intet svar",
     footnoteAria: "Tekniske detaljer for drift af denne statusside",
     footnoteTitle: "Fodnote — hosting og konfiguration",
