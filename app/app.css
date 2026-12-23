@@ -175,22 +175,21 @@ body {
 }
 
 .docs-prose .mdx-content-root > h1:first-child {
-  margin-bottom: 1.25rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--line);
+  margin-bottom: 1rem;
+  letter-spacing: -0.025em;
 }
 
 /* Lead paragraph right after the title. */
 .docs-prose .mdx-content-root > h1:first-child + p {
-  font-size: 1.125rem;
-  line-height: 1.7;
+  font-size: 1.1875rem;
+  line-height: 1.65;
   color: var(--fg-muted);
+  margin-bottom: 2.25rem;
 }
 
+/* Space, not rules, separates sections; an authored `---` still draws one. */
 .docs-prose :where(h2):not(.not-prose *) {
-  margin-top: 3rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--line);
+  margin-top: 3.25rem;
   font-size: 1.5rem;
   font-weight: 600;
 }
@@ -284,7 +283,11 @@ body {
 
 /* Section rules: h2 already draws a divider, so drop an authored `---` right before one. */
 .docs-prose hr:has(+ h2) {
-  display: none;
+  margin-bottom: 0;
+}
+
+.docs-prose hr + :where(h2) {
+  margin-top: 2.5rem;
 }
 
 .docs-prose hr {

@@ -9,12 +9,17 @@ import {
   DocsNavSections,
   type ExtraNavSection,
 } from "~/components/docs-nav-sections";
+import {
+  DocsProductSwitcher,
+  type DocsProductOption,
+} from "~/components/docs-product-switcher";
 import { CloseIcon, MenuIcon } from "~/components/ui/icons";
 
 export function DocsMobileNav({
   product,
   productTitle,
   productRootHref,
+  products,
   sections,
   extraSections,
   end,
@@ -22,6 +27,7 @@ export function DocsMobileNav({
   product: string;
   productTitle?: string;
   productRootHref: string;
+  products: DocsProductOption[];
   sections: SidebarSection[];
   extraSections?: ExtraNavSection[];
   /** Shown on the right of the mobile top bar (e.g. version switcher). */
@@ -92,6 +98,9 @@ export function DocsMobileNav({
               className="flex-1 overflow-y-auto p-4"
               aria-label={t("docs.breadcrumbDocumentation")}
             >
+              <div className="mb-6">
+                <DocsProductSwitcher current={product} products={products} />
+              </div>
               <DocsNavSections
                 product={product}
                 productTitle={productTitle}
@@ -99,6 +108,7 @@ export function DocsMobileNav({
                 sections={sections}
                 extraSections={extraSections}
                 onNavigate={() => setOpen(false)}
+                showProductTitle={false}
               />
             </nav>
           </div>
