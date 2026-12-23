@@ -11,7 +11,7 @@ type Props = {
 };
 
 /**
- * Doc body: normal pages render MDX; cookie-banner try-out renders the interactive UI (MDX body is empty).
+ * Doc body: normal pages render MDX; Consents try-out renders the interactive UI (MDX body is empty).
  */
 export function CookieBannerTryoutDocBody({
   tryout,

@@ -76,6 +76,8 @@ const localizedAppRoutes: RouteConfigEntry[] = [
     route("terms", "routes/legal.terms.tsx"),
   ]),
   ...prefix("docs", [
+    /** Old Consents docs URLs (/docs/cookie-banner/…): 301 to /docs/consents/…. Matches before `:product`. */
+    route("cookie-banner/*", "routes/docs.legacy-cookie-banner.tsx"),
     layout("routes/docs.layout.tsx", [
       index("routes/docs._index.tsx"),
       route(":product", "routes/docs.$product.tsx", [

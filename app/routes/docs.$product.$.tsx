@@ -93,7 +93,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   );
   const url = new URL(request.url);
   const isJavascriptTryOutDoc =
-    product === "cookie-banner" && docPath === "javascript/try-out";
+    product === "consents" && docPath === "javascript/try-out";
 
   const canonicalDocPath = unlocalizedDocPath(product, version, docPath);
   const { account, setCookieHeaders } =
@@ -304,12 +304,12 @@ export default function ProductDocPage() {
   const productSlug = doc.productSlug ?? "";
   const loaderTryout =
     doc.isJavascriptTryOutDoc === true ||
-    (productSlug === "cookie-banner" && docPathNorm === "javascript/try-out");
+    (productSlug === "consents" && docPathNorm === "javascript/try-out");
   const productFromPath = docsProductSlugFromPathname(pathname);
   const { docTail } = parseDocsProductPath(pathname, productFromPath);
   const docTailNorm = docTail.replace(/^\/+|\/+$/g, "");
   const urlTryout =
-    productFromPath === "cookie-banner" && docTailNorm === "javascript/try-out";
+    productFromPath === "consents" && docTailNorm === "javascript/try-out";
   /** URL fallback avoids an empty MDX shell when loader fields are briefly missing during hydration. */
   const showIntaTryout = loaderTryout || urlTryout;
 

@@ -7,7 +7,7 @@ import { getLocaleFromPathname } from "~/lib/i18n/localized-path";
 import { buildHomePageMeta } from "~/lib/seo";
 import type { RootLoaderData } from "~/providers/intastellar-auth-provider";
 
-/** Snippets mirror the quick starts (cookie-banner/quickstart, analytics/getting-started, accounts React SDK). */
+/** Snippets mirror the quick starts (consents/quickstart, analytics/getting-started, accounts React SDK). */
 const HERO_SNIPPETS = {
   consents: {
     lang: "html",

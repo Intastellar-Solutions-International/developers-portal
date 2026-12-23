@@ -1,0 +1,54 @@
+---
+title: Shopify
+description: Instale o Intastellar Consents na Shopify com o app oficial da Shopify App Store — sem mexer no código do tema.
+order: 70
+lastUpdated: "2026-12-07"
+related:
+  - title: Integrações de terceiros
+    href: /docs/consents/integrations-overview
+  - title: Google Consent Mode
+    href: /docs/consents/google-consent-mode
+---
+
+# Shopify
+
+O Intastellar Consents está disponível como **app oficial da Shopify**. O app adiciona o banner à sua loja para você, então não é preciso editar o código do tema.
+
+## Instale o app da Shopify
+
+1. Abra o [Intastellar Consents na Shopify App Store](https://apps.shopify.com/intastellar-consents).
+2. Escolha **Instalar** e aprove o app para a sua loja.
+3. Siga a configuração no app para informar a URL da sua política de privacidade e as configurações do banner.
+4. Ative a incorporação do app: no admin da Shopify, vá em **Loja virtual → Temas**, escolha **Personalizar** no tema ativo, abra **Incorporações de apps** (App embeds) no editor de temas, ative o **Intastellar Consents** e escolha **Salvar**.
+
+As incorporações de apps são ativadas por tema. Se você publicar outro tema depois, ative a incorporação nele também.
+
+A URL da sua política de privacidade precisa ser uma página **HTTPS** acessível, por exemplo a política de privacidade da loja em **Configurações → Políticas**. Se ela não estiver acessível, o banner fica oculto.
+
+## Migrar de uma instalação manual
+
+Se você adicionou o trecho da Intastellar no **`theme.liquid`** antes de o app existir, remova-o depois de instalar o app:
+
+1. No admin da Shopify, vá em **Loja virtual → Temas** e escolha **⋯ → Editar código** no tema ativo.
+2. Em **Layout**, abra o **`theme.liquid`**.
+3. Apague o bloco de script `window.INTA` e a tag `<script src="https://cdn.intastellar.eu/uc.js">` e salve.
+
+Duas cópias do `uc.js` na mesma página redefinem a escolha de consentimento, então mantenha só o app.
+
+## Checkout e contas de cliente
+
+A incorporação do app roda nas páginas do **tema da sua loja virtual**. A Shopify não carrega incorporações de apps do tema no **checkout** nem nas novas páginas de **contas de cliente**, então o banner não aparece ali.
+
+## Verifique se funciona
+
+Abra a sua loja em uma janela anônima. O banner deve aparecer, e DevTools → Rede deve mostrar o `uc.js` carregando de `cdn.intastellar.eu` uma vez (não duas). Aceite ou recuse e recarregue: a escolha deve ser mantida. Se o banner não aparecer, confira se a incorporação do app está ativa no tema **publicado**.
+
+## Política de privacidade
+
+Ao implementar a solução você concorda com a [política de privacidade do banner de cookies](https://intastellar.eu/legal/privacy).
+
+## Relacionados
+
+- [Integrações de terceiros](/docs/consents/integrations-overview)
+- [Google Consent Mode](/docs/consents/google-consent-mode)
+- [Início da documentação](/docs/consents)

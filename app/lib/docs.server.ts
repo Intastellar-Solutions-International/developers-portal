@@ -31,7 +31,7 @@ export type DocFrontmatter = {
   /** String or YAML-parsed Date; overrides file mtime when valid */
   lastUpdated?: string | Date;
   related?: RelatedLink[];
-  /** Absolute URL or site path (e.g. /og/cookie-banner.png) for Open Graph */
+  /** Absolute URL or site path (e.g. /og/docs/consents/v1/quickstart.png) for Open Graph */
   og_image?: string;
   /** Order on /docs hub (lower first; default 100) */
   hub_order?: number;

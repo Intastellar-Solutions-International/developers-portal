@@ -1,0 +1,119 @@
+---
+title: Intastellar Consents
+description: Quickstart, GTM, GA4 e Consent Mode — documentação Intastellar Consents para desenvolvedores.
+hub_order: 10
+hub_tagline: Banner de cookies e CMP — JS, WordPress, GTM, Shopify.
+order: 0
+lastUpdated: "2026-04-09"
+---
+
+# Documentação
+
+O Intastellar Consents é uma **CMP centrada em script** para sites pequenos e equipes que publicam HTML ou GTM próprios: **o rastreamento não essencial não roda como plenamente consentido antes da escolha do visitante**, o **Google Consent Mode v2** pode alinhar-se ao seu ID de medição quando você configura `gtagId` e as definições das tags, e **análise ou anúncios podem continuar em modos conscientes de consentimento** após aceitar—sem prometer uma „conformidade total“ vaga (isso sempre depende dos **seus** textos de política, lista de fornecedores e o trigger de cada tag).
+
+**Modelo de confiança:** o produto aplica os **mecanismos de consentimento** documentados aqui. **Você** é responsável pelo posicionamento correto, configuração GTM e posicionamento jurídico. Seguindo [Início rápido](/docs/consents/quickstart) → [Como funciona](/docs/consents/how-it-works) → [Conceitos fundamentais](/docs/consents/core-concepts), você pode **verificar o comportamento em DevTools e GTM Preview** antes da produção.
+
+<ReadingPath
+  title="Comece aqui"
+  note="~2 min de instalação · depois leia para produção"
+  steps={[
+    { href: "/docs/consents/quickstart", label: "Início rápido" },
+    { href: "/docs/consents/how-it-works", label: "Como funciona" },
+    { href: "/docs/consents/core-concepts", label: "Conceitos fundamentais" },
+    { href: "/docs/consents/debugging", label: "Solução de problemas" },
+  ]}
+/>
+
+## Referência para desenvolvedores
+
+| Tópico | Guia |
+| --- | --- |
+| **Início rápido (~2 min)** | [Início rápido](/docs/consents/quickstart) — copiar e colar `window.INTA` + `uc.js`, posição exata no `<head>`, expectativa antes/depois do consentimento |
+| **Arquitetura** | [Como funciona](/docs/consents/how-it-works) — ordem de carregamento da página, modelo de bloqueio, sinais GTM/GA/Meta |
+| **Conceitos fundamentais** | [Conceitos fundamentais](/docs/consents/core-concepts) — finalidades, estados de consentimento, bloqueio vs. suas tags, divisão de responsabilidades |
+| **Solução de problemas** | [Solução de problemas](/docs/consents/debugging) — banner ausente, tags cedo demais, consentimento instável, triggers GTM |
+| **Snippet JS completo** | [Primeiros passos (JavaScript)](/docs/consents/javascript/getting-started) — opções comuns + branding |
+| **SPAs / Next.js** | [SPAs and SSR](/docs/consents/javascript/spa-and-ssr) |
+| **Campos `window.INTA`** | [`window.INTA` (JSON Schema)](/docs/consents/javascript/inta-schema) |
+| **Ordem de carregamento e bloqueio** | [Ciclo de vida do script](/docs/consents/javascript/script-lifecycle) |
+| **Eventos / superfície de API** | [Eventos e API](/docs/consents/javascript/events-and-api) |
+| **Integrações (catálogo)** | [Visão geral das integrações](/docs/consents/integrations-overview) — páginas dedicadas: WordPress, Shopify, GTM, GA4, Meta, HubSpot, Clarity & UET, Matomo, Optimizely, VWO, Segment, Pinterest |
+| **Google Consent Mode** | [Google Consent Mode](/docs/consents/google-consent-mode) |
+| **GTM** | [Google Tag Manager](/docs/consents/google-tag-manager) |
+| **GA4** | [Google Analytics 4](/docs/consents/google-analytics-4) |
+| **Meta Pixel** | [Meta Pixel](/docs/consents/meta-pixel) |
+| **TCF, Cookie Observer** | [Recursos avançados](/docs/consents/advanced-features) |
+| **Idiomas e regiões** | [Idioma e regiões](/docs/consents/locale-and-regions) |
+
+Visão geral pública (fora da documentação): [Intastellar Consents](https://intastellar.eu/consents). **Planos e preços:** [página do produto (preços)](https://intastellar.eu/pricing).
+
+**WordPress:** build empacotado mais recente (**v3.3.9**) — [Baixar plugin (ZIP)](https://downloads.wordpress.org/plugin/intastellar-gdpr-cookie-banner.3.3.9.zip).
+
+## Implementado por
+
+<LogoWall
+  logos={[
+    { href: "https://www.bicycleferry.com", src: "https://www.cykelfaergen.info/assets/logo/logo.svg", alt: "Cykelfærgen Flensborg Fjord" },
+    { href: "https://laesoe-booking.dk", src: "https://laesoe-booking.dk/images/logo.png", alt: "Læsø Pakkerejser" },
+    { href: "https://teamjacobsen.dk", src: "https://teamjacobsen.dk/img-own/TB_logo_white_91x50.jpg", alt: "Team Jacobsen" },
+    { href: "https://www.laesoe-efterskole.dk", src: "https://www.laesoe-efterskole.dk/wp-content/uploads/2023/09/cropped-cropped-cropped-cropped-cropped-LaesoeEfterskole_Logo_Farve-1.png", alt: "Læsø Efterskole" },
+    { href: "https://klinik-fysioterapi.dk", src: "https://klinik-fysioterapi.dk/wp-content/uploads/2022/05/cropped-Logo-1-a-768x532.png", alt: "Klinik Fysioterapi, Nordborg" },
+    { href: "https://www.asasoftware.aero", src: "https://asasoftware.aero/wp-content/uploads/2020/04/ASA.svg", alt: "ASA Software" },
+  ]}
+/>
+
+## JavaScript
+
+Para sites personalizados, adicione `window.INTA` mais `uc.js` no `<head>`. Você pode tematizar a UI e usar um **banner totalmente personalizado** combinando o script com os hooks CSS documentados.
+
+[Primeiros passos (JavaScript)](/docs/consents/javascript/getting-started) · [Experimentar](/docs/consents/javascript/try-out)
+
+## Google Tag Manager
+
+Carregue o mesmo trecho de [JavaScript: primeiros passos](/docs/consents/javascript/getting-started) em uma tag **HTML personalizado**. Use **Consent Initialization – All pages** (ou equivalente) para o banner rodar antes das tags de analytics e marketing. Adicione outras tags só **depois** de o consentimento ter sido aplicado.
+
+[Primeiros passos (Google Tag Manager)](/docs/consents/google-tag-manager)
+
+## WordPress
+
+Use o plugin se preferir configurar no wp-admin em vez de código. Baixe em [intastellar.eu/integrations/wordpress](https://intastellar.eu/integrations/wordpress) ou instale pelo [WordPress.org](https://wordpress.org/plugins/intastellar-gdpr-cookie-banner/) — o nome do plugin na loja é histórico; **no Brasil**, alinhe textos e políticas à **LGPD**.
+
+O build WordPress **não** suporta markup de banner totalmente personalizado como a integração JavaScript.
+
+[Primeiros passos (WordPress)](/docs/consents/wordpress/getting-started)
+
+## Shopify
+
+O Intastellar Consents está disponível como **app oficial da Shopify**: [instale pela Shopify App Store](https://apps.shopify.com/intastellar-consents). O app adiciona o banner à sua loja, sem código no tema.
+
+[Shopify (app oficial)](/docs/consents/shopify)
+
+> Ao implementar a solução você concorda com a [política de privacidade do banner de cookies](https://intastellar.eu/legal/privacy).
+
+## Perguntas frequentes
+
+[Ver mais no site de suporte →](https://help.intastellar.eu/)
+
+### Posso usar meu próprio design?
+
+Sim. Carregue o script e estilize ou substitua o banner usando as **classes CSS** documentadas para manter o layout da sua marca.
+
+### O banner não aparece — o que verificar?
+
+**WordPress:** Defina uma URL válida de política de privacidade no plugin (**Intro** ou **Política de privacidade**). Veja [Configuração (WordPress)](/docs/consents/wordpress/config).
+
+**JavaScript:** Garanta que `policy_link` / `settings.privacy_policy` aponte para uma URL real. Veja [Primeiros passos (JavaScript)](/docs/consents/javascript/getting-started).
+
+**Shopify:** No app, defina a URL da política de privacidade como uma página acessível (por exemplo a página de privacidade da loja). Se você adicionou o trecho manualmente no `theme.liquid` antes, remova-o. Veja [Shopify](/docs/consents/shopify).
+
+### Onde coloco o link da política de privacidade?
+
+Em JavaScript, use `settings.privacy_policy` (e/ou `policy_link`) em `window.INTA`. No WordPress, use os campos **Intro** ou **Política de privacidade** do plugin.
+
+## Ajude a construir
+
+[![Intastellar Consents no GitHub](/brand/icons/github-mark-64.png)](https://github.com/felixaschultz/intastellar-consents-banner)
+
+- [Changelog](/changelog) — Intastellar Consents, Intastellar Analytics e Intastellar Accounts
+- [Buscar toda a documentação](/search)
+- [Esquema JSON `window.INTA`](/docs/consents/javascript/inta-schema)

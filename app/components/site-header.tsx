@@ -61,7 +61,7 @@ type ProductEntry = {
 };
 
 const PRODUCTS: ProductEntry[] = [
-  { slug: "cookie-banner", nameKey: "nav.intastellarConsents", blurbKey: "nav.consentsBlurb", mark: "/images/products/consents.svg", changelog: "consents" },
+  { slug: "consents", nameKey: "nav.intastellarConsents", blurbKey: "nav.consentsBlurb", mark: "/images/products/consents.svg", changelog: "consents" },
   { slug: "analytics", nameKey: "nav.intastellarAnalytics", blurbKey: "nav.analyticsBlurb", mark: "/images/products/analytics.svg", changelog: "analytics" },
   { slug: "shield", nameKey: "nav.intastellarShield", blurbKey: "nav.shieldBlurb", mark: "/images/products/shield.svg", changelog: "shield" },
   { slug: "accounts-sign-in", nameKey: "nav.intastellarAccounts", blurbKey: "nav.accountsBlurb", mark: "/images/products/accounts.svg", changelog: "signin" },

@@ -19,7 +19,7 @@ export function SiteFooter() {
   const { t, locale } = useI18n();
   const lp = (path: string) => withLocalePrefix(path, locale);
   const year = new Date().getFullYear();
-  const vCb = getDefaultVersionSlug("cookie-banner");
+  const vCb = getDefaultVersionSlug("consents");
   const vAcc = getDefaultVersionSlug("accounts-sign-in");
   const vAna = getDefaultVersionSlug("analytics");
 
@@ -52,7 +52,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
-                  to={docHref(locale, "cookie-banner", vCb)}
+                  to={docHref(locale, "consents", vCb)}
                   className={linkClass}
                 >
                   {t("footer.intastellarConsents")}

@@ -18,8 +18,9 @@ export function isStaleBuildError(error: unknown): boolean {
 
 /**
  * A request that never got a response (Chrome, Firefox, Safari and Node wordings). During client
- * navigation this is usually a content blocker: EasyList Cookie's `/cookie-banner/*` rule blocks
- * the `.data` request for every /docs/cookie-banner/… page, while full page loads are allowed.
+ * navigation this is usually a content blocker blocking the `.data` request while allowing full
+ * page loads (EasyList Cookie's `/cookie-banner/*` rule did this to the Consents docs until they
+ * moved to /docs/consents/).
  */
 export function isNetworkFetchError(error: unknown): boolean {
   return (

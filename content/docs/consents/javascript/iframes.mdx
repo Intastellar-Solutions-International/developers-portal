@@ -1,0 +1,12 @@
+---
+title: iFrames
+description: Consent-aware patterns when embedding third parties in iframes.
+order: 30
+lastUpdated: "2026-04-05"
+---
+
+# iFrames
+
+Third-party `<iframe>` widgets (players, maps, chat) should only load once the matching purpose is allowed—same rules as scripts on the top-level page.
+
+Wire iframe loading to your Intastellar Consents categories and each vendor’s docs. The overview on the [documentation home](/docs/consents) still applies: initialise the banner early, keep non-essential requests blocked until consent, then enable embeds when appropriate.

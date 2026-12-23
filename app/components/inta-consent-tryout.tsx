@@ -170,9 +170,9 @@ export function IntaConsentTryout({
 }: IntaConsentTryoutProps) {
   const { t, locale } = useI18n();
   const hrefPrivacy = useLocalizedHref("/legal/privacy");
-  const hrefQuickstart = useLocalizedHref("/docs/cookie-banner/quickstart");
-  const hrefEvents = useLocalizedHref("/docs/cookie-banner/javascript/events-and-api");
-  const hrefSchema = useLocalizedHref("/docs/cookie-banner/javascript/inta-schema");
+  const hrefQuickstart = useLocalizedHref("/docs/consents/quickstart");
+  const hrefEvents = useLocalizedHref("/docs/consents/javascript/events-and-api");
+  const hrefSchema = useLocalizedHref("/docs/consents/javascript/inta-schema");
 
   const defaultInta = useMemo(
     () =>

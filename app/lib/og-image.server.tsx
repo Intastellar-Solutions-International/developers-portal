@@ -16,7 +16,7 @@ const PUBLIC_DIR = path.join(process.cwd(), "public");
 
 /** Product marks; the API reference has none and gets a code glyph. */
 const PRODUCT_MARK_FILE: Record<string, string> = {
-  "cookie-banner": "images/products/consents.svg",
+  "consents": "images/products/consents.svg",
   analytics: "images/products/analytics.svg",
   shield: "images/products/shield.svg",
   "accounts-sign-in": "images/products/accounts.svg",

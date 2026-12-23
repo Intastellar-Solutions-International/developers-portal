@@ -163,11 +163,11 @@ function LatestSkeleton() {
 export function Welcome({ data }: { data: HomeLoaderData }) {
   const { t, locale } = useI18n();
   const lp = (path: string) => withLocalePrefix(path, locale);
-  const vCb = getDefaultVersionSlug("cookie-banner");
+  const vCb = getDefaultVersionSlug("consents");
   const vAcc = getDefaultVersionSlug("accounts-sign-in");
   const vAna = getDefaultVersionSlug("analytics");
 
-  const consentsStart = docHref(locale, "cookie-banner", vCb, "quickstart");
+  const consentsStart = docHref(locale, "consents", vCb, "quickstart");
   const analyticsStart = docHref(locale, "analytics", vAna, "getting-started");
   const accountsStart = docHref(locale, "accounts-sign-in", vAcc, "web/integrating-react-and-javascript");
 

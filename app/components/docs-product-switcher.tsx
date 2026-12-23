@@ -14,7 +14,7 @@ export type DocsProductOption = {
 
 /** Logo marks for products that have one. */
 export const DOCS_PRODUCT_MARK: Record<string, string> = {
-  "cookie-banner": "/images/products/consents.svg",
+  "consents": "/images/products/consents.svg",
   analytics: "/images/products/analytics.svg",
   shield: "/images/products/shield.svg",
   "accounts-sign-in": "/images/products/accounts.svg",

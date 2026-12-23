@@ -1,0 +1,66 @@
+---
+title: Primeiros passos
+description: Instalação JavaScript completa—snippet com opções comuns, URL de privacidade e links para início rápido e esquema.
+order: 10
+lastUpdated: "2026-04-08"
+related:
+  - title: Início rápido
+    href: /docs/consents/quickstart
+  - title: Esquema JSON window.INTA
+    href: /docs/consents/javascript/inta-schema
+  - title: SPAs e SSR
+    href: /docs/consents/javascript/spa-and-ssr
+  - title: Ciclo de vida do script
+    href: /docs/consents/javascript/script-lifecycle
+  - title: Visão geral das integrações
+    href: /docs/consents/integrations-overview
+  - title: Personalizar aparência e comportamento
+    href: /docs/consents/javascript/customize
+---
+
+# Primeiros passos (JavaScript)
+
+Para uma **primeira instalação mínima** (~2 minutos), use o **[Início rápido](/docs/consents/quickstart)** — snippet pequeno, passos de verificação claros.
+
+Esta página é a referência de instalação **completa**: campos `settings` comuns, `gtagId` opcional e placeholders de marca. A mesma forma de configuração aparece na visão geral pública [Intastellar Consents](https://intastellar.eu/consents). [Planos e preços](https://intastellar.eu/pricing) estão na página do produto.
+
+**Frameworks:** [SPAs e SSR (Next.js, etc.)](/docs/consents/javascript/spa-and-ssr)
+
+```html
+<script>
+  window.INTA = {
+    policy_link: "https://yourdomain.com/privacy-policy",
+    settings: {
+      rootDomain: "yourdomain.com",
+      company: "yourcompany",
+      arrange: "ltr",
+      color: "#000000",
+      logo: "https://yourdomain.com/logo.png",
+      design: "overlay",
+      gtagId: "G-XXXXXXXXXX",
+      requiredCookies: [],
+      keepInLocalStorage: [],
+    },
+  };
+</script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
+```
+
+Substitua os placeholders por domínio, nome da empresa, cores, URL do logo e IDs de medição. Omita `gtagId` até usar tags Google; veja [Início rápido](/docs/consents/quickstart) etapa 2.
+
+## URL da política de privacidade
+
+Defina uma URL de política acessível. Use `policy_link` e/ou `settings.privacy_policy` em `window.INTA`. URLs ausentes ou inválidas são motivo frequente de banner oculto — veja [FAQ](/docs#faq) na página inicial da documentação.
+
+## Veja também
+
+- [Início rápido](/docs/consents/quickstart)
+- [Referência `window.INTA` (esquema JSON)](/docs/consents/javascript/inta-schema)
+- [Ciclo de vida do script](/docs/consents/javascript/script-lifecycle)
+- [Eventos e API](/docs/consents/javascript/events-and-api)
+- [Visão geral das integrações](/docs/consents/integrations-overview)
+- [Google Consent Mode](/docs/consents/google-consent-mode)
+- [Personalizar](/docs/consents/javascript/customize)
+- [iFrames](/docs/consents/javascript/iframes)
+- [Adicionar logo](/docs/consents/javascript/logo)
+- [Experimentar](/docs/consents/javascript/try-out)

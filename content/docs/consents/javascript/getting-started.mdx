@@ -1,0 +1,66 @@
+---
+title: Get Started
+description: Full JavaScript install—snippet with common options, privacy URL, and links to Quickstart and schema.
+order: 10
+lastUpdated: "2026-04-08"
+related:
+  - title: Quickstart
+    href: /docs/consents/quickstart
+  - title: window.INTA JSON Schema
+    href: /docs/consents/javascript/inta-schema
+  - title: SPAs and SSR
+    href: /docs/consents/javascript/spa-and-ssr
+  - title: Script lifecycle
+    href: /docs/consents/javascript/script-lifecycle
+  - title: Integrations overview
+    href: /docs/consents/integrations-overview
+  - title: Customize appearance and behavior
+    href: /docs/consents/javascript/customize
+---
+
+# Get started (JavaScript)
+
+For a **minimal first install** (~2 minutes), use **[Quickstart](/docs/consents/quickstart)**—small snippet, clear verification steps.
+
+This page is the **full** reference install: common `settings` fields, optional `gtagId`, and placeholders for branding. The same shape of config appears on the public [Intastellar Consents](https://intastellar.eu/consents) overview. [Plans and pricing](https://intastellar.eu/pricing) are on the product page.
+
+**Frameworks:** [SPAs and SSR (Next.js, etc.)](/docs/consents/javascript/spa-and-ssr)
+
+```html
+<script>
+  window.INTA = {
+    policy_link: "https://yourdomain.com/privacy-policy",
+    settings: {
+      rootDomain: "yourdomain.com",
+      company: "yourcompany",
+      arrange: "ltr",
+      color: "#000000",
+      logo: "https://yourdomain.com/logo.png",
+      design: "overlay",
+      gtagId: "G-XXXXXXXXXX",
+      requiredCookies: [],
+      keepInLocalStorage: [],
+    },
+  };
+</script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
+```
+
+Replace placeholders with your domain, company name, colours, logo URL, and measurement IDs. Omit `gtagId` until you use Google tags; see [Quickstart](/docs/consents/quickstart) step 2.
+
+## Privacy policy URL
+
+Set a reachable privacy policy URL. Use `policy_link` and/or `settings.privacy_policy` on `window.INTA`. Missing or invalid URLs are a common reason the banner stays hidden—see the [FAQ](/docs#faq) on the docs home.
+
+## Related
+
+- [Quickstart](/docs/consents/quickstart)
+- [`window.INTA` reference (JSON Schema)](/docs/consents/javascript/inta-schema)
+- [Script lifecycle](/docs/consents/javascript/script-lifecycle)
+- [Events and API](/docs/consents/javascript/events-and-api)
+- [Integrations overview](/docs/consents/integrations-overview)
+- [Google Consent Mode](/docs/consents/google-consent-mode)
+- [Customize](/docs/consents/javascript/customize)
+- [iFrames](/docs/consents/javascript/iframes)
+- [Add logo](/docs/consents/javascript/logo)
+- [Try out](/docs/consents/javascript/try-out)
