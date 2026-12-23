@@ -123,8 +123,22 @@ export function ErrorPage({ error }: { error: unknown }) {
     if (!(isRouteErrorResponse(error) && error.status === 404)) console.error("[inta.dev] route error", error);
   }, [error]);
 
+  // Rendered by the error boundary, so no route `meta` runs: set the title here (React 19 hoists
+  // these into <head>). Error pages should never be indexed.
+  const head = (title: string) => (
+    <>
+      <title>{`${title} · inta.dev`}</title>
+      <meta name="robots" content="noindex" />
+    </>
+  );
+
   if (isRouteErrorResponse(error) && error.status === 404) {
-    return <NotFoundView />;
+    return (
+      <>
+        {head(t("errorPage.notFoundTitle"))}
+        <NotFoundView />
+      </>
+    );
   }
 
   if (reloading) {
@@ -149,6 +163,7 @@ export function ErrorPage({ error }: { error: unknown }) {
 
   return (
     <Shell eyebrow={t("errorPage.errorEyebrow", { status })} title={t("errorPage.errorTitle")} body={t("errorPage.errorBody")}>
+      {head(t("errorPage.errorTitle"))}
       <div className="mt-8 flex flex-wrap gap-3">
         <button type="button" onClick={() => window.location.reload()} className="btn-primary px-4 py-2.5">
           {t("errorPage.reload")}

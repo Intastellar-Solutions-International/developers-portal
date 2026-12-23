@@ -6,7 +6,7 @@ const MAX_URLS_PER_REQUEST = 10_000;
 /** IndexNow key: 8–128 chars, `a-z` `A-Z` `0-9` `-` only. */
 const INDEXNOW_KEY_RE = /^[a-zA-Z0-9-]{8,128}$/;
 
-/** Filename segment `{key}.txt` for key file routes (root or `/.well-known/indexnow/`). */
+/** Filename segment `{key}.txt` for the `/.well-known/indexnow/` key file route. */
 const INDEXNOW_KEY_FILENAME_RE = /^[a-zA-Z0-9-]{8,128}\.txt$/;
 
 export function isValidIndexNowKey(key: string | undefined): boolean {
@@ -15,7 +15,7 @@ export function isValidIndexNowKey(key: string | undefined): boolean {
 
 /**
  * Plain-text key file body if `segment` is exactly `{INDEXNOW_KEY}.txt`; otherwise `null`.
- * Used for `/{key}.txt` and `/.well-known/indexnow/{key}.txt` (mirror for crawlers/tools).
+ * Used for `/.well-known/indexnow/{key}.txt`, the `keyLocation` sent with every submission.
  */
 export function tryIndexNowKeyPlainTextResponse(
   filenameSegment: string,
@@ -52,7 +52,7 @@ export type IndexNowSubmitResult = {
 
 /**
  * POSTs URL batches to api.indexnow.org (Bing + other participating engines).
- * Requires `INDEXNOW_KEY` and a hosted `{key}.txt` on the same host.
+ * Requires `INDEXNOW_KEY`; the key file is served at `/.well-known/indexnow/{key}.txt`.
  */
 export async function submitIndexNowUrls(
   urls: readonly string[],
@@ -70,7 +70,8 @@ export async function submitIndexNowUrls(
 
   const origin = siteOrigin();
   const host = new URL(origin).host;
-  const keyLocation = `${origin}/${key}.txt`;
+  // Not `/{key}.txt` at the root: a route for that would catch every one-segment URL.
+  const keyLocation = `${origin}/.well-known/indexnow/${key}.txt`;
 
   const batches = chunk(urls, MAX_URLS_PER_REQUEST);
   let lastStatus = 200;
