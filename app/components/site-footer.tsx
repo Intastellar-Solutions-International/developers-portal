@@ -68,6 +68,14 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
+                  to={docHref(locale, "shield", getDefaultVersionSlug("shield"))}
+                  className={linkClass}
+                >
+                  {t("nav.intastellarShield")}
+                </Link>
+              </li>
+              <li>
+                <Link
                   to={docHref(locale, "accounts-sign-in", vAcc)}
                   className={linkClass}
                 >
@@ -160,7 +168,7 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <a
-                  href="https://www.intastellarsolutions.com"
+                  href="https://intastellar.eu"
                   target="_blank"
                   rel="noreferrer noopener"
                   className={linkClass}
@@ -173,7 +181,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <a
-                  href="https://www.intastellarsolutions.com/solutions/cookie-consents"
+                  href="https://intastellar.eu/consents"
                   target="_blank"
                   rel="noreferrer noopener"
                   className={linkClass}

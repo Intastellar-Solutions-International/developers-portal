@@ -175,22 +175,21 @@ body {
 }
 
 .docs-prose .mdx-content-root > h1:first-child {
-  margin-bottom: 1.25rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--line);
+  margin-bottom: 1rem;
+  letter-spacing: -0.025em;
 }
 
 /* Lead paragraph right after the title. */
 .docs-prose .mdx-content-root > h1:first-child + p {
-  font-size: 1.125rem;
-  line-height: 1.7;
+  font-size: 1.1875rem;
+  line-height: 1.65;
   color: var(--fg-muted);
+  margin-bottom: 2.25rem;
 }
 
+/* Space, not rules, separates sections; an authored `---` still draws one. */
 .docs-prose :where(h2):not(.not-prose *) {
-  margin-top: 3rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--line);
+  margin-top: 3.25rem;
   font-size: 1.5rem;
   font-weight: 600;
 }
@@ -284,7 +283,11 @@ body {
 
 /* Section rules: h2 already draws a divider, so drop an authored `---` right before one. */
 .docs-prose hr:has(+ h2) {
-  display: none;
+  margin-bottom: 0;
+}
+
+.docs-prose hr + :where(h2) {
+  margin-top: 2.5rem;
 }
 
 .docs-prose hr {
@@ -427,4 +430,169 @@ body {
 /* Code variant tabs in MDX (CodeGroup): panels hold a normal code figure without its outer margin. */
 .code-group [role="tabpanel"] > .not-prose {
   margin: 0;
+}
+
+/* ---------- Changelog release notes (GitHub markdown, see routes/changelog.tsx) ---------- */
+
+/* Notes sit under a release title, so every heading level is scaled down below it. */
+.changelog-notes {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--fg-soft);
+  overflow-wrap: anywhere;
+}
+
+.changelog-notes > * + * {
+  margin-top: 0.75rem;
+}
+
+.changelog-notes > p:first-child {
+  color: var(--fg);
+}
+
+.changelog-notes :where(h1, h2, h3, h4, h5, h6) {
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.changelog-notes > :where(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+.changelog-notes :where(h1, h2, h3, h4, h5, h6) + * {
+  margin-top: 0.375rem;
+}
+
+/* "Added", "Bug fixes", … as a coloured label (`data-kind` is set in changelog.server.ts). */
+.changelog-notes [data-kind] {
+  --kind: var(--fg-muted);
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1.75rem;
+  border-radius: 9999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kind);
+  background: color-mix(in srgb, var(--kind) 12%, transparent);
+}
+
+.changelog-notes [data-kind]::before {
+  content: "";
+  height: 0.4rem;
+  width: 0.4rem;
+  border-radius: 9999px;
+  background: currentColor;
+}
+
+.changelog-notes [data-kind] + * {
+  margin-top: 0.75rem;
+}
+
+.changelog-notes [data-kind="added"] { --kind: #047857; }
+.changelog-notes [data-kind="changed"] { --kind: #0369a1; }
+.changelog-notes [data-kind="fixed"] { --kind: #b45309; }
+.changelog-notes [data-kind="removed"] { --kind: #be123c; }
+.changelog-notes [data-kind="security"] { --kind: #6d28d9; }
+.changelog-notes [data-kind="note"] { --kind: var(--fg-subtle); }
+.dark .changelog-notes [data-kind="added"] { --kind: #6ee7b7; }
+.dark .changelog-notes [data-kind="changed"] { --kind: #7dd3fc; }
+.dark .changelog-notes [data-kind="fixed"] { --kind: #fcd34d; }
+.dark .changelog-notes [data-kind="removed"] { --kind: #fda4af; }
+.dark .changelog-notes [data-kind="security"] { --kind: #c4b5fd; }
+
+.changelog-notes :where(ul, ol) {
+  padding-left: 1.25rem;
+}
+
+.changelog-notes ul {
+  list-style: disc;
+}
+
+.changelog-notes ol {
+  list-style: decimal;
+}
+
+.changelog-notes li + li,
+.changelog-notes li > :where(ul, ol) {
+  margin-top: 0.3rem;
+}
+
+.changelog-notes li::marker {
+  color: var(--fg-faint);
+}
+
+.changelog-notes strong {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.changelog-notes a {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.changelog-notes a:hover {
+  color: var(--accent-hover);
+}
+
+.changelog-notes code {
+  border-radius: 0.3rem;
+  background: var(--subtle);
+  padding: 0.1em 0.35em;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.changelog-notes pre {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--code-bg);
+  padding: 0.75rem 1rem;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.changelog-notes pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+.changelog-notes blockquote {
+  border-left: 2px solid var(--line-strong);
+  padding-left: 0.875rem;
+  color: var(--fg-muted);
+}
+
+.changelog-notes hr {
+  display: none;
+}
+
+.changelog-notes img {
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+
+.changelog-notes table {
+  display: block;
+  overflow-x: auto;
+  font-size: 0.85rem;
+}
+
+.changelog-notes :where(th, td) {
+  border-bottom: 1px solid var(--line);
+  padding: 0.35rem 0.75rem 0.35rem 0;
+  text-align: left;
 }

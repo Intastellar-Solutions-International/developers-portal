@@ -18,88 +18,57 @@ export function StatusLatencyTrend({ points, label, copy }: Props) {
   );
 
   if (withLatency.length < 2) {
-    return (
-      <p className="mt-2 text-xs text-fg-subtle">
-        {copy.latencyNeedsTwoRuns}
-      </p>
-    );
+    return <p className="mt-3 text-xs text-fg-subtle">{copy.latencyNeedsTwoRuns}</p>;
   }
 
   const values = withLatency.map((p) => p.latencyMs);
   const min = Math.min(...values);
   const max = Math.max(...values);
+  const latest = values[values.length - 1]!;
   const span = Math.max(max - min, 1);
   const w = 720;
-  const h = 44;
-  const pad = 4;
+  const h = 40;
+  const pad = 2;
   const innerW = w - pad * 2;
   const innerH = h - pad * 2;
   const n = withLatency.length;
-  const pts = withLatency.map((p, i) => {
-    const x = pad + (n === 1 ? innerW / 2 : (innerW * i) / (n - 1));
-    const y =
-      pad + innerH - ((p.latencyMs - min) / span) * innerH || pad + innerH / 2;
-    return { x, y, p };
+  const xy = values.map((v, i) => {
+    const x = pad + (innerW * i) / (n - 1);
+    const y = pad + innerH - ((v - min) / span) * innerH;
+    return `${x.toFixed(1)} ${y.toFixed(1)}`;
   });
-  const d = pts.map((o, i) => `${i === 0 ? "M" : "L"}${o.x.toFixed(1)} ${o.y.toFixed(1)}`).join(" ");
+  const line = `M${xy.join(" L")}`;
+  const area = `${line} L${(w - pad).toFixed(1)} ${h - pad} L${pad} ${h - pad} Z`;
 
   return (
-    <div className="mt-3">
-      <p className="mb-1 text-[0.65rem] font-medium uppercase tracking-wide text-fg-faint">
-        {interpolate(copy.latencyResponseTime, { label })}
-      </p>
-      <div className="flex w-full flex-wrap items-end gap-3">
-        <svg
-          className="h-11 w-full flex-1 text-accent"
-          width={w}
-          height={h}
-          viewBox={`0 0 ${w} ${h}`}
-          role="img"
-          aria-label={interpolate(copy.latencyAriaTrend, {
-            label,
-            min,
-            max,
-            n,
-          })}
-        >
-          <line
-            x1={pad}
-            y1={h - pad}
-            x2={w - pad}
-            y2={h - pad}
-            className="stroke-line"
-            strokeWidth={1}
-          />
-          <path
-            d={d}
-            fill="none"
-            className="stroke-current"
-            strokeWidth={1.75}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-        <div className="text-[0.7rem] leading-tight text-fg-subtle">
-          <div>
-            <span className="text-fg-faint">
-              {copy.latencyMin}{" "}
-            </span>
-            {min} ms
-          </div>
-          <div>
-            <span className="text-fg-faint">
-              {copy.latencyMax}{" "}
-            </span>
-            {max} ms
-          </div>
-          <div>
-            <span className="text-fg-faint">
-              {copy.latencyLatest}{" "}
-            </span>
-            {withLatency[withLatency.length - 1]!.latencyMs} ms
-          </div>
-        </div>
+    <div className="mt-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 text-[11px] tabular-nums">
+        <span className="font-medium text-fg-subtle">{copy.latencyHeading}</span>
+        <span className="text-fg-faint">
+          {copy.latencyMin} <span className="text-fg-muted">{min} ms</span>
+          <span className="mx-1.5">·</span>
+          {copy.latencyMax} <span className="text-fg-muted">{max} ms</span>
+          <span className="mx-1.5">·</span>
+          {copy.latencyLatest} <span className="font-medium text-fg-soft">{latest} ms</span>
+        </span>
       </div>
+      <svg
+        className="mt-1 h-10 w-full text-accent"
+        viewBox={`0 0 ${w} ${h}`}
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={interpolate(copy.latencyAriaTrend, { label, min, max, n })}
+      >
+        <path d={area} className="fill-current opacity-[0.12]" />
+        <path
+          d={line}
+          fill="none"
+          className="stroke-current"
+          strokeWidth={1.25}
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
     </div>
   );
 }

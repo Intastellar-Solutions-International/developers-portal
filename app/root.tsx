@@ -100,7 +100,7 @@ const intaConsentBootScript =
         "subscription",
       ],
       partnerDomain: [
-        "intastellarsolutions.com",
+        "intastellar.eu",
         "intastellarconsents.com",
         "inta.dev",
         "intastellaraccounts.com",

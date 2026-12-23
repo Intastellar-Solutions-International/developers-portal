@@ -22,7 +22,9 @@ import { DocPrevNext } from "~/components/doc-prev-next";
 import { DocsBreadcrumbs } from "~/components/docs-breadcrumbs";
 import { CookieBannerTryoutDocBody } from "~/components/cookie-banner-tryout-doc-body";
 import { RelatedLinks } from "~/components/related-links";
+import { ClockIcon } from "~/components/ui/icons";
 import { useDocBookmarkSaveToast } from "~/hooks/use-doc-bookmark-save-toast";
+import { useI18n } from "~/providers/i18n-provider";
 import {
   clearDocPendingBookmark,
   readDocPendingBookmark,
@@ -255,6 +257,7 @@ export default function ProductDocPage() {
   const root = useRouteLoaderData("root") as RootLoaderData | undefined;
 
   const { pathname } = useLocation();
+  const { t } = useI18n();
 
   useEffect(() => {
     if (doc == null) return;
@@ -295,6 +298,8 @@ export default function ProductDocPage() {
   if (doc == null) {
     return null;
   }
+  /** The loader's return type is a union with `data()`; read this one field without widening the rest. */
+  const readingMinutes = (doc as { readingMinutes?: number }).readingMinutes;
   const docPathNorm = (doc.docPath ?? "").replace(/^\/+|\/+$/g, "");
   const productSlug = doc.productSlug ?? "";
   const loaderTryout =
@@ -313,6 +318,13 @@ export default function ProductDocPage() {
       <DocsBreadcrumbs
         items={doc.breadcrumbs}
         toolbar={
+          <div className="flex items-center gap-3">
+          {readingMinutes ? (
+            <span className="hidden items-center gap-1.5 text-[13px] text-fg-subtle sm:inline-flex">
+              <ClockIcon className="size-3.5 text-fg-faint" />
+              {t("docs.readingTime", { count: readingMinutes })}
+            </span>
+          ) : null}
           <DocSaveBookmarkHeader
             variant={doc.docProfileSaveVariant}
             message={doc.docProfileSaveMessage}
@@ -329,6 +341,7 @@ export default function ProductDocPage() {
             signInPopupLoading={inta.isLoading}
             githubOAuthAvailable={root?.githubOAuthConfigured === true}
           />
+          </div>
         }
       />
       <CookieBannerTryoutDocBody
@@ -338,10 +351,6 @@ export default function ProductDocPage() {
         code={doc.code}
         previewOrigin={doc.previewOrigin}
         previewHostname={doc.previewHostname}
-      />
-      <DocMeta
-        lastUpdated={doc.lastUpdated}
-        lastUpdatedSource={doc.lastUpdatedSource}
       />
       <RelatedLinks items={doc.related ?? []} />
       {doc.docProfileSaveVariant === "bookmark" ? (
@@ -356,6 +365,10 @@ export default function ProductDocPage() {
         />
       ) : null}
       <DocPrevNext prev={doc.prev} next={doc.next} />
+      <DocMeta
+        lastUpdated={doc.lastUpdated}
+        lastUpdatedSource={doc.lastUpdatedSource}
+      />
     </article>
   );
 }

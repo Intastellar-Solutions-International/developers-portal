@@ -378,7 +378,10 @@ export async function getStatusTimelines(
     const at = row.checkedAt;
     for (const id of targetIds) {
       const hit = row.results.find((r) => r.id === id);
-      const probeOk = hit?.ok ?? false;
+      // A run that didn't check this target (another runner, or one from before the target was
+      // added) says nothing about it; counting it as down halved new targets' uptime.
+      if (!hit) continue;
+      const probeOk = hit.ok;
       out[id].push({
         ok: probeOk,
         segmentKind: resolveTimelineSegmentKind(

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import { DOCS_HELP_URL, DOCS_ISSUES_URL } from "~/components/doc-meta";
+import { ArrowRightIcon, ChevronDownIcon } from "~/components/ui/icons";
 import { useDocHeadings } from "~/hooks/use-doc-headings";
 import { useI18n } from "~/providers/i18n-provider";
 
@@ -63,9 +65,7 @@ export function DocTableOfContentsMobile() {
         onClick={() => setOpen((o) => !o)}
       >
         {t("docs.onThisPage")}
-        <span className="text-fg-subtle" aria-hidden>
-          {open ? "▾" : "▸"}
-        </span>
+        <ChevronDownIcon className={`size-4 text-fg-subtle transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open ? (
         <ul className="mt-2 space-y-0.5 rounded-lg border border-line bg-surface p-2">
@@ -131,8 +131,6 @@ export function DocTableOfContents() {
     };
   }, [headings]);
 
-  if (headings.length === 0) return null;
-
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -142,34 +140,60 @@ export function DocTableOfContents() {
   };
 
   return (
-    <aside className="hidden w-44 shrink-0 lg:block xl:w-54">
-      <nav className="sticky top-24 space-y-3" aria-label={t("docs.onThisPage")}>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">
-          {t("docs.onThisPage")}
-        </p>
-        <ul className="space-y-0.5 border-l border-line">
-          {headings.map((h) => (
-            <li key={h.id}>
-              <a
-                href={`#${h.id}`}
-                className={[
-                  "block border-l-2 py-1.5 text-sm leading-snug transition-colors -ml-px",
-                  h.depth === 3 ? "pl-5" : "pl-3",
-                  activeId === h.id
-                    ? "border-brand font-medium text-fg"
-                    : "border-transparent text-fg-subtle hover:border-line-strong hover:text-fg",
-                ].join(" ")}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollTo(h.id);
-                }}
-              >
-                {h.text}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+    <aside className="hidden w-48 shrink-0 lg:block xl:w-56">
+      <div className="sticky top-24 flex max-h-[calc(100dvh-7rem)] flex-col gap-6">
+        {headings.length > 0 ? (
+        <nav className="min-h-0 space-y-3 overflow-y-auto [scrollbar-width:thin]" aria-label={t("docs.onThisPage")}>
+          <p className="text-[13px] font-semibold text-fg">{t("docs.onThisPage")}</p>
+          <ul className="border-l border-line">
+            {headings.map((h) => (
+              <li key={h.id}>
+                <a
+                  href={`#${h.id}`}
+                  className={[
+                    "-ml-px block border-l-2 py-1.5 text-[13px] leading-snug transition-colors",
+                    h.depth === 3 ? "pl-6" : "pl-3.5",
+                    activeId === h.id
+                      ? "border-brand font-medium text-fg"
+                      : "border-transparent text-fg-subtle hover:border-line-strong hover:text-fg",
+                  ].join(" ")}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo(h.id);
+                  }}
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            onClick={() => {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              history.replaceState(null, "", window.location.pathname + window.location.search);
+            }}
+            className="pl-3.5 text-[13px] text-fg-subtle transition-colors hover:text-accent"
+          >
+            ↑ {t("docs.backToTop")}
+          </button>
+        </nav>
+        ) : null}
+        <div className="shrink-0 rounded-lg border border-line bg-surface-muted p-4">
+          <p className="text-[13px] font-semibold text-fg">{t("docs.helpCardTitle")}</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-fg-subtle">{t("docs.helpCardBody")}</p>
+          <div className="mt-3 flex flex-col gap-1.5 text-[13px]">
+            <a href={DOCS_HELP_URL} target="_blank" rel="noreferrer noopener" className="group inline-flex items-center gap-1.5 font-medium text-accent hover:text-accent-hover">
+              {t("docs.helpCenterLabel")}
+              <ArrowRightIcon className="size-3 transition-transform group-hover:translate-x-0.5" />
+            </a>
+            <a href={DOCS_ISSUES_URL} target="_blank" rel="noreferrer noopener" className="group inline-flex items-center gap-1.5 font-medium text-accent hover:text-accent-hover">
+              {t("docs.faqHelpGithub")}
+              <ArrowRightIcon className="size-3 transition-transform group-hover:translate-x-0.5" />
+            </a>
+          </div>
+        </div>
+      </div>
     </aside>
   );
 }

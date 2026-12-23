@@ -12,7 +12,10 @@ import {
 import { StatusSubscribeSection } from "~/components/status-subscribe-section";
 import { StatusUptimeBadgeModal } from "~/components/status-uptime-badge-modal";
 import { StatusLatencyTrend } from "~/components/status-latency-trend";
-import { StatusMonitorTimeline } from "~/components/status-monitor-timeline";
+import {
+  StatusMonitorTimeline,
+  monitorUptimePercent,
+} from "~/components/status-monitor-timeline";
 import { resolveLocaleFromRequest } from "~/lib/i18n/resolve-locale.server";
 import { interpolate, translatePath } from "~/lib/i18n/messages";
 import {
@@ -129,6 +132,10 @@ function StatusPageRegionalLatency({
   );
 }
 
+function formatPercent(p: number): string {
+  return p % 1 === 0 || p >= 99.95 ? `${Math.round(p)}%` : `${p.toFixed(1)}%`;
+}
+
 /** Lives in this route module so SSR and the client share one HMR graph (avoids stale `status-monitor-*` chunks). */
 function StatusMonitorRow({
   r,
@@ -155,54 +162,80 @@ function StatusMonitorRow({
       ? { primary: copy.latencyDefaultRegionLabel }
       : {}),
   };
+  /** One probe location only repeats the latency shown beside the status. */
+  const showRegions = Object.keys(regionalMap).length > 1;
+  const uptime = source === "mongodb" ? monitorUptimePercent(points) : null;
 
   return (
-    <li className="py-4">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0 flex-1">
-          <p className="font-medium text-fg">
-            {r.name}
-          </p>
-          <p className="mt-0.5 break-all text-xs text-fg-subtle">
-            {r.url}
-          </p>
-          {r.error ? (
-            <p className="mt-1 text-sm text-red-600 dark:text-red-400">
-              {r.error}
+    <li className="px-5 py-5 sm:px-6">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span
+            aria-hidden="true"
+            className={`mt-[7px] size-2.5 shrink-0 rounded-full ring-4 ${
+              r.ok ? "bg-emerald-500 ring-emerald-500/15" : "bg-red-500 ring-red-500/20"
+            }`}
+          />
+          <div className="min-w-0">
+            <h3 className="font-medium text-fg">{r.name}</h3>
+            <p className="mt-0.5 truncate text-xs text-fg-subtle" title={r.url}>
+              {r.url.replace(/^https?:\/\//, "")}
+            </p>
+          </div>
+        </div>
+        <div className="shrink-0 text-right">
+          {uptime != null ? (
+            <p
+              className={`text-sm font-semibold tabular-nums ${uptimePercentHeadlineClass[uptimePercentTier(uptime)]}`}
+            >
+              {formatPercent(uptime)}{" "}
+              <span className="font-normal text-fg-subtle">{copy.uptimeWord}</span>
             </p>
           ) : null}
-          <StatusMonitorTimeline
-            points={points}
-            liveSingleCheck={source === "live"}
-            copy={copy}
-          />
-          <StatusLatencyTrend points={points} label={r.name} copy={copy} />
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end sm:pt-0.5">
-          <span
-            className={
-              r.ok
-                ? "text-sm font-medium text-emerald-600 dark:text-emerald-400"
-                : "text-sm font-medium text-red-600 dark:text-red-400"
-            }
-          >
-            {r.statusCode != null
-              ? interpolate(copy.httpStatus, { code: r.statusCode })
-              : copy.noResponse}
-          </span>
-          <span className="text-xs text-fg-subtle">
+          <p className="mt-0.5 text-xs tabular-nums text-fg-subtle">
+            <span className={r.ok ? "" : "font-medium text-red-600 dark:text-red-400"}>
+              {r.statusCode != null
+                ? interpolate(copy.httpStatus, { code: r.statusCode })
+                : copy.noResponse}
+            </span>
+            <span className="mx-1.5 text-fg-faint">·</span>
             {r.latencyMs} ms
-          </span>
-          <StatusPageRegionalLatency
-            regions={regionalMap}
-            regionLabels={rowRegionLabels}
-            copy={copy}
-            className="w-full shrink-0 basis-full sm:max-w-xs"
-            alignEnd
-          />
+          </p>
         </div>
       </div>
+      {r.error ? (
+        <p className="mt-2 rounded-md bg-red-500/10 px-3 py-1.5 text-sm text-red-700 dark:text-red-300">
+          {r.error}
+        </p>
+      ) : null}
+      <StatusMonitorTimeline
+        points={points}
+        liveSingleCheck={source === "live"}
+        copy={copy}
+      />
+      <StatusLatencyTrend points={points} label={r.name} copy={copy} />
+      {showRegions ? (
+        <StatusPageRegionalLatency
+          regions={regionalMap}
+          regionLabels={rowRegionLabels}
+          copy={copy}
+          className="mt-3"
+        />
+      ) : null}
     </li>
+  );
+}
+
+/** Check mark or exclamation in the summary circle. */
+function StatusGlyph({ ok }: { ok: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
+      {ok ? (
+        <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+      ) : (
+        <path d="M12 7v6m0 4h.01" strokeLinecap="round" />
+      )}
+    </svg>
   );
 }
 
@@ -405,30 +438,33 @@ export default function StatusPage() {
                 ? copy.notifyFlashUnsubInvalid
                 : null;
 
-  const hasManualNotices = manualIncidents.length > 0;
+  const ok = snapshot?.overallOk ?? true;
+  const tone = ok
+    ? {
+        card: "border-emerald-500/25 bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08]",
+        circle: "bg-emerald-500 text-white shadow-[0_0_0_6px_rgb(16_185_129/0.15)]",
+        divider: "border-emerald-500/20",
+      }
+    : {
+        card: "border-red-500/30 bg-red-500/[0.06] dark:bg-red-500/[0.08]",
+        circle: "bg-red-500 text-white shadow-[0_0_0_6px_rgb(239_68_68/0.18)]",
+        divider: "border-red-500/20",
+      };
+  const quietButton =
+    "inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-sm font-medium text-fg-soft shadow-xs transition-colors hover:bg-subtle hover:text-fg";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 lg:max-w-6xl">
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
       <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
         {copy.heading}
       </h1>
-      <p className="mt-2 text-sm text-fg-muted">
-        {copy.introBeforeLink}{" "}
-        <a
-          href="/api/status.json"
-          className="text-accent hover:text-accent-hover"
-        >
-          /api/status.json
-        </a>
-        {copy.introAfterLink}
-      </p>
 
       {notifyFlashMessage ? (
         <p
           className={
             notifyFlash === "verified" || notifyFlash === "unsubscribed"
-              ? "mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-100"
-              : "mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-100"
+              ? "mt-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-100"
+              : "mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-100"
           }
           role="status"
         >
@@ -436,147 +472,133 @@ export default function StatusPage() {
         </p>
       ) : null}
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-2 lg:gap-8 *:min-w-0 [&>section]:mt-0">
-        <StatusTrustSection copy={copy} />
-        <StatusSubscribeSection
-          copy={copy}
-          feedUrl={feedUrl}
-          subscribeEmailAvailable={subscribeEmailAvailable}
-        />
-        <StatusMaintenanceSection copy={copy} windows={maintenance} />
-        <StatusDeploySection copy={copy} deploy={deploy} />
-      </div>
+      {source === "live" ? (
+        <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-100">
+          {copy.devLiveProbeBefore} <strong>{copy.devLiveProbeStrong}</strong>{" "}
+          {copy.devLiveProbeAfter}
+        </p>
+      ) : null}
 
-      <div className="mt-8 grid gap-6 lg:gap-8">
-        <div className="min-w-0 space-y-4">
-          {uptime?.variant === "stored" ? (
-            <div
-              className="rounded-xl border border-line bg-surface-muted/90 px-5 py-4"
-              aria-label={copy.ariaUptimeStored}
-            >
-              <p
-                className={`text-4xl font-semibold tabular-nums tracking-tight ${uptimePercentHeadlineClass[uptimePercentTier(uptime.percent)]}`}
-              >
-                {uptime.percent % 1 === 0
-                  ? `${uptime.percent.toFixed(0)}%`
-                  : `${uptime.percent.toFixed(1)}%`}{" "}
-                <span className="text-lg font-medium text-fg-subtle">
-                  {copy.uptimeWord}
-                </span>
-              </p>
-              <p className="mt-2 text-xs leading-relaxed text-fg-subtle">
-                {copy.uptimeStoredRunsBefore}{" "}
-                <strong className="font-medium text-fg-soft">
-                  {uptime.totalRuns}
-                </strong>{" "}
-                {copy.uptimeStoredRunsMid}{" "}
-                <strong className="font-medium text-fg-soft">
-                  {uptime.passedRuns}
-                </strong>{" "}
-                {copy.uptimeStoredRunsAfter}
-              </p>
-              <div className="mt-4">
-                <button
-                  type="button"
-                  onClick={() => setEmbedModalOpen(true)}
-                  className="rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-sm font-medium text-fg-soft shadow-sm hover:bg-subtle"
+      {!snapshot && source === "none" ? (
+        <p className="mt-6 rounded-lg border border-line bg-surface-muted px-4 py-3 text-sm text-fg-soft">
+          {mongoConfigured ? copy.noSnapshotCron : copy.noSnapshotMongo}
+        </p>
+      ) : null}
+
+      {/* Summary: the one thing most visitors came for. */}
+      {snapshot ? (
+        <section className={`mt-8 overflow-hidden rounded-2xl border ${tone.card}`} aria-live="polite">
+          <div className="flex flex-col gap-6 px-6 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <div className="flex items-center gap-4">
+              <span className={`grid size-12 shrink-0 place-items-center rounded-full ${tone.circle}`}>
+                <StatusGlyph ok={ok} />
+              </span>
+              <div>
+                <h2 className="text-xl font-semibold tracking-tight text-fg sm:text-2xl">
+                  {ok ? copy.allChecksPassing : copy.someChecksFailing}
+                </h2>
+                {/* The label already ends in "UTC". */}
+                <p className="mt-0.5 text-sm text-fg-muted">
+                  {copy.updated} {checkedAtLabel}
+                </p>
+              </div>
+            </div>
+            {uptime?.variant === "stored" ? (
+              <div className="sm:text-right" aria-label={copy.ariaUptimeStored}>
+                <p
+                  className={`text-3xl font-semibold tabular-nums tracking-tight ${uptimePercentHeadlineClass[uptimePercentTier(uptime.percent)]}`}
                 >
+                  {formatPercent(uptime.percent)}{" "}
+                  <span className="text-base font-medium text-fg-subtle">{copy.uptimeWord}</span>
+                </p>
+                <p className="mt-0.5 text-xs tabular-nums text-fg-subtle">
+                  {interpolate(copy.uptimeRunsShort, {
+                    passed: uptime.passedRuns,
+                    total: uptime.totalRuns,
+                  })}
+                </p>
+              </div>
+            ) : uptime?.variant === "dev" ? (
+              <div className="sm:text-right" aria-label={copy.ariaUptimeDev}>
+                <p
+                  className={`text-3xl font-semibold tabular-nums tracking-tight ${uptimePercentHeadlineClass[uptimePercentTier(uptime.percent)]}`}
+                >
+                  {uptime.percent}%{" "}
+                  <span className="text-base font-medium text-fg-subtle">{copy.onThisPageLoad}</span>
+                </p>
+                <p className="mt-0.5 max-w-xs text-xs text-fg-subtle">{copy.devUptimeNote}</p>
+              </div>
+            ) : source === "mongodb" ? (
+              <p className="max-w-xs text-xs text-fg-subtle sm:text-right">{copy.uptimePending}</p>
+            ) : null}
+          </div>
+          <div
+            className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t px-6 py-3 sm:px-8 ${tone.divider}`}
+          >
+            <p className="text-xs text-fg-muted">
+              {copy.introBeforeLink}{" "}
+              <a href="/api/status.json" className="font-mono text-accent hover:text-accent-hover">
+                /api/status.json
+              </a>
+              {copy.introAfterLink}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <a href="#status-subscribe-heading" className={quietButton}>
+                {copy.subscribeSectionHeading}
+              </a>
+              {uptime?.variant === "stored" ? (
+                <button type="button" onClick={() => setEmbedModalOpen(true)} className={quietButton}>
                   {copy.embedBadgeButton}
                 </button>
-              </div>
+              ) : null}
             </div>
-          ) : uptime?.variant === "dev" ? (
-            <div
-              className="rounded-xl border border-amber-200/80 bg-amber-50/60 px-5 py-4 dark:border-amber-900/40 dark:bg-amber-950/30"
-              aria-label={copy.ariaUptimeDev}
-            >
-              <p
-                className={`text-3xl font-semibold tabular-nums tracking-tight ${uptimePercentHeadlineClass[uptimePercentTier(uptime.percent)]}`}
-              >
-                {uptime.percent}%{" "}
-                <span className="text-base font-medium text-amber-900/80 dark:text-amber-200/80">
-                  {copy.onThisPageLoad}
-                </span>
-              </p>
-              <p className="mt-2 text-xs text-amber-900/90 dark:text-amber-100/70">
-                {copy.devUptimeNote}
-              </p>
-            </div>
-          ) : snapshot && source === "mongodb" ? (
-            <p className="rounded-lg border border-line bg-surface-muted px-4 py-3 text-sm text-fg-muted">
-              {copy.uptimePending}
-            </p>
-          ) : null}
-        </div>
+          </div>
+        </section>
+      ) : null}
 
-        <div className="min-w-0 space-y-4">
-          {source === "live" ? (
-            <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-100">
-              {copy.devLiveProbeBefore}{" "}
-              <strong>{copy.devLiveProbeStrong}</strong>{" "}
-              {copy.devLiveProbeAfter}
-            </p>
+      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
+        <div className="min-w-0">
+          {snapshot ? (
+            <section aria-labelledby="status-services-heading">
+              <h2 id="status-services-heading" className="text-lg font-semibold tracking-tight text-fg">
+                {copy.servicesHeading}
+              </h2>
+              <ul className="mt-4 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+                {snapshot.results.map((r) => (
+                  <StatusMonitorRow
+                    key={r.id}
+                    r={r}
+                    points={timelines[r.id] ?? []}
+                    source={source}
+                    copy={copy}
+                    probeEnvRegionId={probeEnvRegionId}
+                    probeRegionLabels={probeRegionLabels}
+                  />
+                ))}
+              </ul>
+              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-fg-subtle" aria-hidden="true">
+                <li className="flex items-center gap-1.5">
+                  <span className="size-2 rounded-[2px] bg-red-600 dark:bg-red-500" />
+                  {copy.timelineIssueLabelDown}
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <span className="size-2 rounded-[2px] bg-amber-400" />
+                  {copy.timelineIssueLabelNotice}
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <span className="size-2 rounded-[2px] bg-sky-500" />
+                  {copy.timelineIssueLabelMaintenance}
+                </li>
+              </ul>
+            </section>
           ) : null}
 
-          {!snapshot && source === "none" ? (
-            <p className="rounded-lg border border-line bg-surface-muted px-4 py-3 text-sm text-fg-soft">
-              {mongoConfigured ? copy.noSnapshotCron : copy.noSnapshotMongo}
-            </p>
-          ) : null}
+          <div className="[&>section]:mt-12">
+            <StatusManualIncidents incidents={manualIncidents} copy={copy} />
+          </div>
 
           {snapshot ? (
-            <div className="flex flex-wrap items-center gap-3 lg:pt-1">
-              <span
-                className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium ${
-                  snapshot.overallOk
-                    ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200"
-                    : "bg-red-100 text-red-900 dark:bg-red-950/60 dark:text-red-200"
-                }`}
-              >
-                <span
-                  className={`size-2 rounded-full ${
-                    snapshot.overallOk ? "bg-emerald-500" : "bg-red-500"
-                  }`}
-                  aria-hidden
-                />
-                {snapshot.overallOk
-                  ? copy.allChecksPassing
-                  : copy.someChecksFailing}
-              </span>
-              <span className="text-sm text-fg-subtle">
-                {copy.updated} {checkedAtLabel}
-                {source === "mongodb" ? copy.storedUtc : copy.utcOnly}
-              </span>
-            </div>
-          ) : null}
-        </div>
-      </div>
-
-      {snapshot ? (
-        <>
-          <ul className="mt-8 divide-y divide-line">
-            {snapshot.results.map((r) => (
-              <StatusMonitorRow
-                key={r.id}
-                r={r}
-                points={timelines[r.id] ?? []}
-                source={source}
-                copy={copy}
-                probeEnvRegionId={probeEnvRegionId}
-                probeRegionLabels={probeRegionLabels}
-              />
-            ))}
-          </ul>
-
-          <div className="mt-8 grid gap-8 lg:grid-cols-2 lg:items-start *:min-w-0">
-            {hasManualNotices ? (
-              <div className="[&>section]:mt-0">
-                <StatusManualIncidents incidents={manualIncidents} copy={copy} />
-              </div>
-            ) : null}
-            <div
-              className={`[&>section]:mt-0${!hasManualNotices ? " lg:col-span-2" : ""}`}
-            >
+            <div className="[&>section]:mt-12">
               <StatusIncidentLog
                 incidentLogHasEntries={incidentLogHasEntries}
                 incidentsByTarget={incidentsByTarget}
@@ -585,11 +607,20 @@ export default function StatusPage() {
                 copy={copy}
               />
             </div>
-          </div>
-        </>
-      ) : (
-        <StatusManualIncidents incidents={manualIncidents} copy={copy} />
-      )}
+          ) : null}
+        </div>
+
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-20 lg:self-start [&>section]:mt-0">
+          <StatusSubscribeSection
+            copy={copy}
+            feedUrl={feedUrl}
+            subscribeEmailAvailable={subscribeEmailAvailable}
+          />
+          <StatusMaintenanceSection copy={copy} windows={maintenance} />
+          <StatusDeploySection copy={copy} deploy={deploy} />
+          <StatusTrustSection copy={copy} />
+        </aside>
+      </div>
 
       <StatusUptimeBadgeModal
         open={embedModalOpen}
@@ -598,46 +629,29 @@ export default function StatusPage() {
         locale={locale}
       />
 
-      <footer
-        className="mt-12 border-t border-line pt-6"
-        role="note"
-        aria-label={copy.footnoteAria}
-      >
-        <p
-          id="status-page-footnote-label"
-          className="text-[0.65rem] font-semibold uppercase tracking-wider text-fg-faint"
-        >
+      {/* For people who run inta.dev, not for visitors checking status: folded away. */}
+      <details className="group mt-14 border-t border-line pt-6" aria-label={copy.footnoteAria}>
+        <summary className="flex cursor-pointer list-none items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-wider text-fg-faint hover:text-fg-subtle">
+          <span aria-hidden="true" className="transition-transform group-open:rotate-90">›</span>
           {copy.footnoteTitle}
-        </p>
-        <div
-          className="mt-2 text-xs leading-relaxed text-fg-subtle"
-          aria-labelledby="status-page-footnote-label"
-        >
+        </summary>
+        <div className="mt-3 max-w-3xl text-xs leading-relaxed text-fg-subtle">
           <p>
             {copy.footnoteP1Before}{" "}
-            <strong className="font-medium text-fg-muted">
-              {copy.footnoteP1Strong}
-            </strong>{" "}
+            <strong className="font-medium text-fg-muted">{copy.footnoteP1Strong}</strong>{" "}
             {copy.footnoteP1After}
           </p>
           <p className="mt-2">
             {copy.footnoteP2a}{" "}
-            <code className="rounded bg-subtle px-1 font-mono text-[0.7rem]">
-              STATUS_CHECK_TARGETS_JSON
-            </code>{" "}
+            <code className="rounded bg-subtle px-1 font-mono text-[0.7rem]">STATUS_CHECK_TARGETS_JSON</code>{" "}
             {copy.footnoteP2b}{" "}
-            <code className="rounded bg-subtle px-1 font-mono text-[0.7rem]">
-              STATUS_CHECK_EXTRA_JSON
-            </code>{" "}
-            {copy.footnoteP2c}{" "}
-            {copy.footnoteP2d}{" "}
-            <code className="rounded bg-subtle px-1 font-mono text-[0.7rem]">
-              latencyMs
-            </code>
+            <code className="rounded bg-subtle px-1 font-mono text-[0.7rem]">STATUS_CHECK_EXTRA_JSON</code>{" "}
+            {copy.footnoteP2c} {copy.footnoteP2d}{" "}
+            <code className="rounded bg-subtle px-1 font-mono text-[0.7rem]">latencyMs</code>
             {copy.footnoteP2e}
           </p>
         </div>
-      </footer>
+      </details>
     </div>
   );
 }

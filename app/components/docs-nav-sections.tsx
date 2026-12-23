@@ -13,6 +13,7 @@ const PRODUCT_NAME_KEYS: Record<string, string> = {
   "cookie-banner": "nav.intastellarConsents",
   analytics: "nav.intastellarAnalytics",
   "accounts-sign-in": "nav.intastellarAccounts",
+  shield: "nav.intastellarShield",
   api: "nav.apiReference",
 };
 
@@ -23,16 +24,20 @@ function formatProductTitle(slug: string) {
     .join(" ");
 }
 
+/** A rail per section, like the "On this page" list: the current page gets a brand-coloured bar. */
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   [
-    "block rounded-md px-2 py-1.5 text-sm transition-colors",
+    "-ml-px block border-l-2 py-1.5 pl-3.5 pr-2 text-sm leading-snug transition-colors",
     isActive
-      ? "bg-accent-soft font-medium text-accent"
-      : "text-fg-muted hover:bg-subtle hover:text-fg",
+      ? "border-brand font-medium text-fg"
+      : "border-transparent text-fg-muted hover:border-line-strong hover:text-fg",
   ].join(" ");
 
 const externalLinkClass =
-  "block rounded-md px-2 py-1.5 text-sm text-fg-muted transition-colors hover:bg-subtle hover:text-fg";
+  "-ml-px block border-l-2 border-transparent py-1.5 pl-3.5 pr-2 text-sm leading-snug text-fg-muted transition-colors hover:border-line-strong hover:text-fg";
+
+const sectionHeadingClass = "mb-2 text-[13px] font-semibold text-fg";
+const railClass = "border-l border-line";
 
 export function DocsNavSections({
   product,
@@ -41,6 +46,7 @@ export function DocsNavSections({
   sections,
   extraSections,
   onNavigate,
+  showProductTitle = true,
 }: {
   product: string;
   /** From the product's index.mdx front matter */
@@ -50,20 +56,22 @@ export function DocsNavSections({
   sections: SidebarSection[];
   extraSections?: ExtraNavSection[];
   onNavigate?: () => void;
+  /** Off where a product switcher already names the product. */
+  showProductTitle?: boolean;
 }) {
   const { t } = useI18n();
   return (
     <>
-      <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">
-        {PRODUCT_NAME_KEYS[product] ? t(PRODUCT_NAME_KEYS[product]) : productTitle ?? formatProductTitle(product)}
-      </p>
-      <div className="space-y-6">
+      {showProductTitle ? (
+        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">
+          {PRODUCT_NAME_KEYS[product] ? t(PRODUCT_NAME_KEYS[product]) : productTitle ?? formatProductTitle(product)}
+        </p>
+      ) : null}
+      <div className="space-y-7">
         {sections.map((section) => (
           <div key={section.heading}>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">
-              {section.heading}
-            </p>
-            <ul className="space-y-0.5">
+            <p className={sectionHeadingClass}>{section.heading}</p>
+            <ul className={railClass}>
               {section.items.map((item) => (
                 <li key={item.href}>
                   <NavLink
@@ -81,10 +89,8 @@ export function DocsNavSections({
         ))}
         {extraSections?.map((section) => (
           <div key={section.heading}>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg">
-              {section.heading}
-            </p>
-            <ul className="space-y-0.5">
+            <p className={sectionHeadingClass}>{section.heading}</p>
+            <ul className={railClass}>
               {section.items.map((item) => (
                 <li key={item.href}>
                   {item.external ? (

@@ -46,6 +46,8 @@ export type DocLoaderData = {
   /** ISO 8601 */
   lastUpdated: string;
   lastUpdatedSource: "frontmatter" | "file";
+  /** Estimated minutes to read the prose (code blocks and JSX tags excluded). */
+  readingMinutes: number;
   related: RelatedLink[];
   /** Absolute URL for og:image when set in frontmatter */
   ogImage?: string;
@@ -338,9 +340,10 @@ export async function loadDoc(
   const filePath = await resolveDocFile(product, splat, locale);
   if (!filePath) return null;
 
-  const [bundle, stat] = await Promise.all([
+  const [bundle, stat, raw] = await Promise.all([
     bundleDocMdx(filePath),
     fs.stat(filePath),
+    fs.readFile(filePath, "utf8"),
   ]);
 
   const fm = bundle.frontmatter as DocFrontmatter;
@@ -361,9 +364,19 @@ export async function loadDoc(
     code: bundle.code,
     lastUpdated,
     lastUpdatedSource,
+    readingMinutes: estimateReadingMinutes(raw),
     related,
     ...(ogImage ? { ogImage } : {}),
   };
+}
+
+function estimateReadingMinutes(raw: string): number {
+  const prose = matter(raw)
+    .content.replace(/```[\s\S]*?```/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\]\([^)]*\)/g, "]");
+  const words = prose.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+  return Math.max(1, Math.round(words / 220));
 }
 
 async function readFrontmatterTitle(

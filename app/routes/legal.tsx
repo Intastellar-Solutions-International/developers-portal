@@ -25,12 +25,12 @@ export default function LegalLayout(_: Route.ComponentProps) {
         Policies for the inta.dev developer portal. Company-wide agreements and
         processor terms are published on{" "}
         <a
-          href="https://www.intastellarsolutions.com"
+          href="https://intastellar.eu"
           className="text-accent hover:text-accent-hover"
           target="_blank"
           rel="noreferrer noopener"
         >
-          intastellarsolutions.com
+          intastellar.eu
         </a>
         .
       </p>

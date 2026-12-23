@@ -130,6 +130,16 @@ export type StatusPageCopy = {
   latencyMax: string;
   latencyLatest: string;
   latencyByRegionCaption: string;
+  /** Caption above each monitor's response-time sparkline. */
+  latencyHeading: string;
+  servicesHeading: string;
+  /** Interpolation: {{passed}}, {{total}} (component); {{window}} (loader). */
+  uptimeRunsShort: string;
+  /** Bar tooltips on the bucketed timeline. Interpolation: {{from}}, {{to}}, {{total}}, {{failed}}. */
+  timelineBucketOk: string;
+  timelineBucketIssues: string;
+  timelineBucketEmpty: string;
+  timelineNow: string;
   /** Label for the synthetic `primary` region when only one cron runs and `STATUS_PROBE_REGION` is unset. */
   latencyDefaultRegionLabel: string;
   embedModalTitle: string;
@@ -271,6 +281,13 @@ export function buildStatusPageCopyTemplates(locale: Locale): StatusPageCopy {
     latencyMax: tp("status.latencyMax"),
     latencyLatest: tp("status.latencyLatest"),
     latencyByRegionCaption: tp("status.latencyByRegionCaption"),
+    latencyHeading: tp("status.latencyHeading"),
+    servicesHeading: tp("status.servicesHeading"),
+    uptimeRunsShort: tp("status.uptimeRunsShort"),
+    timelineBucketOk: tp("status.timelineBucketOk"),
+    timelineBucketIssues: tp("status.timelineBucketIssues"),
+    timelineBucketEmpty: tp("status.timelineBucketEmpty"),
+    timelineNow: tp("status.timelineNow"),
     latencyDefaultRegionLabel: tp("status.latencyDefaultRegionLabel"),
     embedModalTitle: tp("status.embedModalTitle"),
     embedModalClose: tp("status.embedModalClose"),
@@ -371,6 +388,7 @@ export function finalizeStatusPageCopy(
     timelineRecentChecks: interpolate(base.timelineRecentChecks, {
       window: timelineWindow,
     }),
+    uptimeRunsShort: interpolate(base.uptimeRunsShort, { window: windowForUptime }),
   };
 }
 
@@ -408,6 +426,8 @@ export function resolveStatusPageCopy(
     typeof fromLoader.timelineIssueListIntro === "string" &&
     typeof fromLoader.latencyByRegionCaption === "string" &&
     typeof fromLoader.latencyDefaultRegionLabel === "string" &&
+    typeof fromLoader.servicesHeading === "string" &&
+    typeof fromLoader.timelineBucketOk === "string" &&
     typeof fromLoader.statusHistoryWindowHours === "number" &&
     typeof fromLoader.statusHistoryMaxRowsCap === "number"
   ) {

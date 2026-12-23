@@ -8,6 +8,7 @@ import {
 import { DocsMobileNav } from "~/components/docs-mobile-nav";
 import { DocsSidebar } from "~/components/docs-sidebar";
 import { DocsVersionSwitcher } from "~/components/docs-version-switcher";
+import { DOCS_PRODUCT_MARK } from "~/components/docs-product-switcher";
 import type { ExtraNavSection } from "~/components/docs-nav-sections";
 import {
   getSidebar,
@@ -30,11 +31,17 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const version = resolveSidebarVersion(product, pathname);
   const sidebar = await getSidebar(product, version, locale);
   const productRootHref = docHref(locale, product, version);
-  return { product, productTitle: productSummary.title, sidebar, productRootHref };
+  const productOptions = products.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    href: docHref(locale, p.slug, getDefaultVersionSlug(p.slug)),
+    mark: DOCS_PRODUCT_MARK[p.slug],
+  }));
+  return { product, productTitle: productSummary.title, sidebar, productRootHref, productOptions };
 }
 
 export default function DocsProductLayout() {
-  const { product, productTitle, sidebar, productRootHref } = useLoaderData<typeof loader>();
+  const { product, productTitle, sidebar, productRootHref, productOptions } = useLoaderData<typeof loader>();
   const { t, locale } = useI18n();
 
   const extraSections: ExtraNavSection[] | undefined =
@@ -57,11 +64,12 @@ export default function DocsProductLayout() {
         ];
 
   return (
-    <div className="flex flex-col gap-8 lg:flex-row lg:gap-8 xl:gap-10">
+    <div className="flex flex-col gap-8 lg:flex-row lg:gap-10 xl:gap-12">
       <DocsSidebar
         product={product}
         productTitle={productTitle}
         productRootHref={productRootHref}
+        products={productOptions}
         sections={sidebar}
         extraSections={extraSections}
       />
@@ -71,6 +79,7 @@ export default function DocsProductLayout() {
             product={product}
             productTitle={productTitle}
             productRootHref={productRootHref}
+            products={productOptions}
             sections={sidebar}
             extraSections={extraSections}
             end={<DocsVersionSwitcher product={product} />}
