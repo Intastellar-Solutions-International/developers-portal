@@ -332,6 +332,38 @@ async function resolveDocFile(
   return tryResolveFrom(englishProductRoot(product));
 }
 
+/** What a share image needs: front matter only, no MDX compile. */
+export type DocCard = {
+  title: string;
+  description?: string;
+  /** Localized sidebar section, e.g. "JavaScript" or "Guides" */
+  section: string;
+  productTitle: string;
+};
+
+export async function loadDocCard(
+  product: string,
+  docPath: string | undefined,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<DocCard | null> {
+  const filePath = await resolveDocFile(product, docPath, locale);
+  if (!filePath) return null;
+  const { data } = matter(await fs.readFile(filePath, "utf8"));
+  const fm = data as Partial<DocFrontmatter>;
+  if (!fm.title) return null;
+  if (fm.draft === true && process.env.NODE_ENV === "production") return null;
+
+  // Section from the English tree, where the sidebar groups pages.
+  const rel = docPath ? `${docPath.replace(/^\/+|\/+$/g, "")}.mdx` : "index.mdx";
+  const products = await listProducts(locale);
+  return {
+    title: fm.title,
+    description: fm.description,
+    section: sidebarSectionHeading(sidebarSectionId(rel.split("/").join(path.sep)), locale),
+    productTitle: products.find((p) => p.slug === product)?.title ?? product,
+  };
+}
+
 export async function loadDoc(
   product: string,
   splat: string | undefined,

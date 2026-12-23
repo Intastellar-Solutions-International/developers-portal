@@ -159,6 +159,34 @@ function buildDocBreadcrumbListLd(
   };
 }
 
+/**
+ * Generated share image for a docs URL (see `routes/og.$.tsx`). `version` (e.g. the
+ * page's last-updated date) goes in the query so a content change gets a fresh URL
+ * past social-platform and CDN caches.
+ */
+export function docOgImageUrl(pathname: string, version?: string): string {
+  const clean = pathname.replace(/\/+$/, "") || "/docs";
+  const v = version ? `?v=${encodeURIComponent(version.slice(0, 10))}` : "";
+  return absoluteUrl(`/og${clean}.png${v}`);
+}
+
+function ogImageTags(ogImage: string | undefined, alt: string, generated: boolean): MetaDescriptor[] {
+  if (!ogImage) return [];
+  return [
+    { property: "og:image", content: ogImage },
+    ...(generated
+      ? [
+          { property: "og:image:type", content: "image/png" },
+          { property: "og:image:width", content: "1200" },
+          { property: "og:image:height", content: "630" },
+        ]
+      : []),
+    { property: "og:image:alt", content: alt },
+    { name: "twitter:image", content: ogImage },
+    { name: "twitter:image:alt", content: alt },
+  ];
+}
+
 export function buildDocPageMeta(opts: {
   title: string;
   description?: string;
@@ -176,10 +204,11 @@ export function buildDocPageMeta(opts: {
     description,
     pathname,
     modifiedTime,
-    ogImage,
     locale = DEFAULT_LOCALE,
     breadcrumbs,
   } = opts;
+  const ogGenerated = !opts.ogImage;
+  const ogImage = opts.ogImage ?? docOgImageUrl(pathname, modifiedTime);
   const pageTitle = `${title} · ${SITE_NAME}`;
   const url = absoluteUrl(pathname);
   const desc =
@@ -232,12 +261,7 @@ export function buildDocPageMeta(opts: {
     { property: "og:url", content: url },
     { property: "og:type", content: "article" },
     { property: "og:site_name", content: SITE_NAME },
-    ...(ogImage
-      ? [
-          { property: "og:image", content: ogImage },
-          { name: "twitter:image", content: ogImage },
-        ]
-      : []),
+    ...ogImageTags(ogImage, title, ogGenerated),
     { name: "twitter:card", content: twitterCard },
     { name: "twitter:title", content: pageTitle },
     { name: "twitter:description", content: desc },
@@ -255,7 +279,8 @@ export function buildDocsHubMeta(
     opts?.description ??
     translatePath(locale, "docs.hubMetaDescription");
   const url = absoluteUrl(pathname);
-  const ogImage = opts?.ogImage;
+  const ogGenerated = !opts?.ogImage;
+  const ogImage = opts?.ogImage ?? docOgImageUrl(pathname);
   const twitterCard = ogImage ? "summary_large_image" : "summary";
 
   const jsonLd = {
@@ -276,12 +301,7 @@ export function buildDocsHubMeta(
     { property: "og:url", content: url },
     { property: "og:type", content: "website" },
     { property: "og:site_name", content: SITE_NAME },
-    ...(ogImage
-      ? [
-          { property: "og:image", content: ogImage },
-          { name: "twitter:image", content: ogImage },
-        ]
-      : []),
+    ...ogImageTags(ogImage, translatePath(locale, "docs.hubHeading"), ogGenerated),
     { name: "twitter:card", content: twitterCard },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: desc },

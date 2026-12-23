@@ -317,7 +317,9 @@ function Timeline({ items }: { items: TimelineEntry[] }) {
         const heading = e.source === "commits" ? null : title || `v${version}`;
         return (
           <TimelineItem
-            key={`${product}-${e.url}`}
+            // Not the URL alone: every WordPress.org entry links to the same plugin page, and
+            // duplicate keys leave the previous tab's entries behind when switching sources.
+            key={`${product}|${e.source}|${e.tag}|${e.url}|${e.date ?? ""}`}
             date={e.date}
             version={title ? version : null}
             url={e.url}

@@ -359,32 +359,76 @@ export type RenderedGithubChangelog = Omit<GithubChangelogResult, "entries"> & {
 const WORDPRESS_API = "https://api.wordpress.org/plugins/info/1.2/";
 const WORDPRESS_SVN = "https://plugins.svn.wordpress.org";
 
+/** WebDAV request against the plugin's SVN `tags/` folder. */
+async function svnTagsRequest(slug: string, method: "PROPFIND" | "REPORT", body: string, depth?: string) {
+  const res = await fetch(`${WORDPRESS_SVN}/${encodeURIComponent(slug)}/tags/`, {
+    method,
+    headers: { "Content-Type": "text/xml", ...(depth ? { Depth: depth } : {}) },
+    body: `<?xml version="1.0" encoding="utf-8"?>${body}`,
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+  return res.ok ? res.text() : null;
+}
+
 /**
- * When each version was tagged, from the plugin's SVN `tags/` folder (one WebDAV request). The
- * WordPress.org API has no per-version dates.
+ * When each version was tagged: the revision that *added* `tags/<version>/`, from the SVN log
+ * of the `tags/` folder. The WordPress.org API has no per-version dates, and a tag folder's
+ * last-modified time is no substitute: one later commit that patches files across old tags
+ * (as r3590399 did) would re-date them all.
+ *
+ * A tag created after a higher version's tag was backfilled, so its date says nothing about
+ * when that version shipped; those versions get no date rather than a wrong one.
  */
 async function fetchWordpressTagDates(slug: string): Promise<Map<string, string>> {
   const dates = new Map<string, string>();
   try {
-    const res = await fetch(`${WORDPRESS_SVN}/${encodeURIComponent(slug)}/tags/`, {
-      method: "PROPFIND",
-      headers: { Depth: "1", "Content-Type": "text/xml" },
-      body: '<?xml version="1.0"?><propfind xmlns="DAV:"><prop><getlastmodified/></prop></propfind>',
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    });
-    if (!res.ok) return dates;
-    const xml = await res.text();
-    for (const [, href, modified] of xml.matchAll(
-      /<[\w:]*href>([^<]+)<\/[\w:]*href>[\s\S]*?<[\w:]*getlastmodified>([^<]+)</g,
-    )) {
-      const version = decodeURIComponent(href).match(/\/tags\/([^/]+)\/?$/)?.[1];
-      const date = new Date(modified);
-      if (version && !Number.isNaN(date.getTime())) dates.set(version, date.toISOString());
+    // The log report needs a start revision: the folder's latest, from a one-item PROPFIND.
+    const head = await svnTagsRequest(
+      slug,
+      "PROPFIND",
+      '<propfind xmlns="DAV:"><prop><version-name/></prop></propfind>',
+      "0",
+    );
+    const headRev = head?.match(/<[\w:]*version-name>(\d+)</)?.[1];
+    if (!headRev) return dates;
+
+    const log = await svnTagsRequest(
+      slug,
+      "REPORT",
+      `<S:log-report xmlns:S="svn:"><S:start-revision>${headRev}</S:start-revision><S:end-revision>0</S:end-revision><S:discover-changed-paths/><S:revprop>svn:date</S:revprop><S:path></S:path></S:log-report>`,
+    );
+    if (!log) return dates;
+
+    const tagPath = new RegExp(`^/${slug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/tags/([^/]+)/?$`);
+    // Newest first; keep overwriting so a re-created tag ends on its first creation.
+    for (const [, item] of log.matchAll(/<S:log-item>([\s\S]*?)<\/S:log-item>/g)) {
+      const date = item.match(/<S:date>([^<]+)</)?.[1];
+      if (!date) continue;
+      for (const [, path] of item.matchAll(/<S:(?:added|replaced)-path[^>]*>([^<]+)</g)) {
+        const version = tagPath.exec(path.trim())?.[1];
+        if (version) dates.set(decodeURIComponent(version), new Date(date).toISOString());
+      }
+    }
+
+    // Drop backfilled tags: walking versions high to low, a date later than one already seen.
+    // An hour's grace keeps tags made in one sitting, slightly out of order.
+    const BACKFILL_GRACE_MS = 60 * 60 * 1000;
+    const byVersionDesc = [...dates.keys()].sort(compareSemverDesc);
+    let earliest = Infinity;
+    for (const v of byVersionDesc) {
+      const t = Date.parse(dates.get(v)!);
+      if (t > earliest + BACKFILL_GRACE_MS) dates.delete(v);
+      else earliest = Math.min(earliest, t);
     }
   } catch {
     // Dates are a nicety: entries without one still list, in changelog order.
   }
   return dates;
+}
+
+/** Tag date for a readme version; "2.0.0" also finds a tag named "2.0". */
+function tagDate(dates: Map<string, string>, version: string): string | undefined {
+  return dates.get(version) ?? dates.get(version.replace(/(\.0)+$/, "")) ?? dates.get(`${version}.0`);
 }
 
 /** Release notes of a WordPress.org plugin, one entry per version heading, newest first. */
@@ -414,7 +458,7 @@ export async function fetchWordpressChangelog(slug: string): Promise<RenderedGit
         tag: version,
         title: version,
         body: "",
-        date: dates.get(version) ?? (headingDate ? `${headingDate}T00:00:00Z` : null),
+        date: tagDate(dates, version) ?? (headingDate ? `${headingDate}T00:00:00Z` : null),
         url: `https://wordpress.org/plugins/${slug}/#developers`,
         prerelease: false,
         source: "wordpress",
