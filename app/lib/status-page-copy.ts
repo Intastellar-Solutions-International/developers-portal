@@ -189,6 +189,15 @@ export type StatusPageCopy = {
   manualSeverityIdentified: string;
   manualSeverityMonitoring: string;
   manualSeverityResolved: string;
+  manualImpactMinor: string;
+  manualImpactMajor: string;
+  manualImpactCritical: string;
+  manualReportHeading: string;
+  manualReportSummary: string;
+  manualReportRootCause: string;
+  manualReportResolution: string;
+  manualReportPrevention: string;
+  manualReportPublished: string;
   /** Interpolation: {{atLabel}}, {{email}} */
   manualUpdateMeta: string;
   manualUpdatesHeading: string;
@@ -334,6 +343,15 @@ export function buildStatusPageCopyTemplates(locale: Locale): StatusPageCopy {
     manualSeverityIdentified: tp("status.manualSeverityIdentified"),
     manualSeverityMonitoring: tp("status.manualSeverityMonitoring"),
     manualSeverityResolved: tp("status.manualSeverityResolved"),
+    manualImpactMinor: tp("status.manualImpactMinor"),
+    manualImpactMajor: tp("status.manualImpactMajor"),
+    manualImpactCritical: tp("status.manualImpactCritical"),
+    manualReportHeading: tp("status.manualReportHeading"),
+    manualReportSummary: tp("status.manualReportSummary"),
+    manualReportRootCause: tp("status.manualReportRootCause"),
+    manualReportResolution: tp("status.manualReportResolution"),
+    manualReportPrevention: tp("status.manualReportPrevention"),
+    manualReportPublished: tp("status.manualReportPublished"),
     manualUpdateMeta: tp("status.manualUpdateMeta"),
     manualUpdatesHeading: tp("status.manualUpdatesHeading"),
     affectedMonitorsLabel: tp("status.affectedMonitorsLabel"),

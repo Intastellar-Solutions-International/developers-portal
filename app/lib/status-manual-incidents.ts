@@ -9,6 +9,22 @@ export const MANUAL_INCIDENT_SEVERITIES = [
 
 export type ManualIncidentSeverity = (typeof MANUAL_INCIDENT_SEVERITIES)[number];
 
+/**
+ * How bad an incident is, separate from its status (where we are in handling it). Optional:
+ * notices from before impact levels existed have none.
+ */
+export const MANUAL_INCIDENT_IMPACTS = ["minor", "major", "critical"] as const;
+
+export type ManualIncidentImpact = (typeof MANUAL_INCIDENT_IMPACTS)[number];
+
+export function isManualIncidentImpact(v: unknown): v is ManualIncidentImpact {
+  return typeof v === "string" && (MANUAL_INCIDENT_IMPACTS as readonly string[]).includes(v);
+}
+
+/** Field limits shared by the ops form and the server. */
+export const MANUAL_INCIDENT_TITLE_MAX = 200;
+export const MANUAL_INCIDENT_BODY_MAX = 20000;
+
 /** Email payload after a persisted operator-notice update (server → notify dispatch). */
 export type ManualIncidentUpdateNotifyPayload = {
   title: string;
@@ -29,6 +45,18 @@ export type ManualIncidentUpdatePublic = {
   message: string;
 };
 
+/** Sections of a post-incident report, in display order. */
+export const INCIDENT_REPORT_FIELDS = ["summary", "rootCause", "resolution", "prevention"] as const;
+export type IncidentReportField = (typeof INCIDENT_REPORT_FIELDS)[number];
+export const INCIDENT_REPORT_FIELD_MAX = 10000;
+export type IncidentReportText = Record<IncidentReportField, string>;
+
+/** Only published reports reach the public page. */
+export type IncidentReportPublic = IncidentReportText & {
+  publishedAt: string;
+  publishedAtLabel: string;
+};
+
 export type ManualIncidentPublic = {
   id: string;
   title: string;
@@ -36,6 +64,7 @@ export type ManualIncidentPublic = {
   severity: ManualIncidentSeverity;
   createdAt: string;
   createdAtLabel: string;
+  impact?: ManualIncidentImpact;
   resolvedAt: string | null;
   resolvedAtLabel: string | null;
   /** Monitor IDs from status targets (may be empty). */
@@ -44,4 +73,6 @@ export type ManualIncidentPublic = {
   affectedLabels: string[];
   /** Newest-first timeline of status changes / notes from operators. */
   updates: ManualIncidentUpdatePublic[];
+  /** Published post-incident report, if any. */
+  report?: IncidentReportPublic;
 };

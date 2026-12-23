@@ -1,4 +1,5 @@
 import type { Route } from "./+types/api.status.uptime-badge";
+import { refreshStatusTargets } from "~/lib/status-targets.server";
 import { BRAND } from "~/lib/brand";
 import { localeToHtmlLang } from "~/lib/i18n/locale";
 import { withLocalePrefix } from "~/lib/i18n/localized-path";
@@ -61,6 +62,7 @@ const BADGE_DARK_CSS = `
  * Theme: `?theme=light` | `?theme=dark` | omit / `?theme=auto` — follow `prefers-color-scheme`.
  */
 export async function loader({ request }: Route.LoaderArgs) {
+  await refreshStatusTargets();
   const locale = resolveLocaleForApiRequest(request);
   const theme = parseBadgeTheme(request);
   const statusPath = withLocalePrefix("/status", locale);

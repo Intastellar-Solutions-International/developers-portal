@@ -1,4 +1,4 @@
-import type { ManualIncidentPublic } from "~/lib/status-manual-incidents";
+import { INCIDENT_REPORT_FIELDS, type IncidentReportField, type IncidentReportPublic, type ManualIncidentImpact, type ManualIncidentPublic } from "~/lib/status-manual-incidents";
 import type { StatusPageCopy } from "~/lib/status-page-copy";
 import { interpolate } from "~/lib/i18n/messages";
 
@@ -37,12 +37,52 @@ function severityLabel(
   }
 }
 
+const IMPACT_CLASS: Record<ManualIncidentImpact, string> = {
+  minor: "border-line-strong text-fg-muted",
+  major: "border-orange-300 text-orange-800 dark:border-orange-800 dark:text-orange-200",
+  critical: "border-red-300 text-red-700 dark:border-red-800 dark:text-red-300",
+};
+
+function impactLabel(copy: StatusPageCopy, i: ManualIncidentImpact): string {
+  return i === "critical" ? copy.manualImpactCritical : i === "major" ? copy.manualImpactMajor : copy.manualImpactMinor;
+}
+
+function reportFieldLabel(copy: StatusPageCopy, f: IncidentReportField): string {
+  return {
+    summary: copy.manualReportSummary,
+    rootCause: copy.manualReportRootCause,
+    resolution: copy.manualReportResolution,
+    prevention: copy.manualReportPrevention,
+  }[f];
+}
+
+export function IncidentReport({ report, copy, open }: { report: IncidentReportPublic; copy: StatusPageCopy; open?: boolean }) {
+  return (
+    <details className="group mt-3 rounded-lg border border-line bg-surface-muted" open={open}>
+      <summary className="flex cursor-pointer select-none flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-3 py-2 text-sm font-medium text-fg">
+        {copy.manualReportHeading}
+        <span className="text-xs font-normal text-fg-subtle">{interpolate(copy.manualReportPublished, { atLabel: report.publishedAtLabel })}</span>
+      </summary>
+      <div className="space-y-3 border-t border-line px-3 py-3">
+        {INCIDENT_REPORT_FIELDS.filter((f) => report[f].trim()).map((f) => (
+          <div key={f}>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">{reportFieldLabel(copy, f)}</h3>
+            <p className="mt-1 whitespace-pre-wrap text-sm text-fg-muted">{report[f]}</p>
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
+
 type Props = {
   incidents: ManualIncidentPublic[];
   copy: StatusPageCopy;
+  /** Expand reports (ops preview). */
+  reportsOpen?: boolean;
 };
 
-export function StatusManualIncidents({ incidents, copy }: Props) {
+export function StatusManualIncidents({ incidents, copy, reportsOpen }: Props) {
   if (incidents.length === 0) return null;
 
   return (
@@ -95,6 +135,7 @@ export function StatusManualIncidents({ incidents, copy }: Props) {
                     </ul>
                   </div>
                 ) : null}
+                {ev.report ? <IncidentReport report={ev.report} copy={copy} open={reportsOpen} /> : null}
                 {ev.affectedLabels.length > 0 ? (
                   <p className="mt-2 text-xs text-fg-subtle">
                     <span className="font-medium text-fg-muted">
@@ -116,11 +157,18 @@ export function StatusManualIncidents({ incidents, copy }: Props) {
                   ) : null}
                 </p>
               </div>
-              <span
-                className={`inline-flex shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide ${severityClass(ev.severity)}`}
-              >
-                {severityLabel(copy, ev.severity)}
-              </span>
+              <div className="flex shrink-0 flex-wrap gap-1.5 sm:flex-col sm:items-end">
+                <span
+                  className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide ${severityClass(ev.severity)}`}
+                >
+                  {severityLabel(copy, ev.severity)}
+                </span>
+                {ev.impact ? (
+                  <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${IMPACT_CLASS[ev.impact]}`}>
+                    {impactLabel(copy, ev.impact)}
+                  </span>
+                ) : null}
+              </div>
             </div>
           </li>
         ))}

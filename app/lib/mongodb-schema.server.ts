@@ -17,6 +17,8 @@ export const STATUS_HOURLY_COLLECTION = "platform_status_hourly";
 
 /** Scheduled maintenance windows managed from `/internal/status-ops` (merged with env). */
 export const STATUS_MAINTENANCE_DB_COLLECTION = "status_maintenance_windows";
+/** Monitors added from `/internal/status-ops` (merged with the code defaults). */
+export const STATUS_MONITORS_COLLECTION = "status_monitors";
 
 /** Manual incident reports filed by operators (shown on /status). */
 export const STATUS_MANUAL_INCIDENTS_COLLECTION = "status_manual_incidents";
@@ -187,6 +189,13 @@ async function ensureStatusMaintenanceDbCollection(db: Db): Promise<void> {
   );
 }
 
+async function ensureStatusMonitorsCollection(db: Db): Promise<void> {
+  if (!(await collectionExists(db, STATUS_MONITORS_COLLECTION))) {
+    await db.createCollection(STATUS_MONITORS_COLLECTION);
+  }
+  await db.collection(STATUS_MONITORS_COLLECTION).createIndex({ id: 1 }, { unique: true, name: "monitor_id_unique" });
+}
+
 async function ensureStatusManualIncidentsCollection(db: Db): Promise<void> {
   if (!(await collectionExists(db, STATUS_MANUAL_INCIDENTS_COLLECTION))) {
     await db.createCollection(STATUS_MANUAL_INCIDENTS_COLLECTION);
@@ -225,6 +234,7 @@ export async function ensureMongoDbSchema(db: Db): Promise<void> {
         await ensureStatusHistoryCollection(db);
         await ensureStatusHourlyCollection(db);
         await ensureStatusMaintenanceDbCollection(db);
+        await ensureStatusMonitorsCollection(db);
         await ensureStatusManualIncidentsCollection(db);
         await ensureStatusNotifySubscriptionsCollection(db);
       } catch (err) {

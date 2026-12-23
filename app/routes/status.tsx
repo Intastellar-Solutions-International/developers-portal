@@ -60,7 +60,7 @@ import {
   getConfiguredProbeRegionLabels,
   probeRegionFromEnv,
 } from "~/lib/status-probe-regions.server";
-import { getStatusTargets } from "~/lib/status-targets.server";
+import { getStatusTargets, refreshStatusTargets } from "~/lib/status-targets.server";
 
 const NOTIFY_FLASH = new Set([
   "verified",
@@ -240,6 +240,7 @@ function StatusGlyph({ ok }: { ok: boolean }) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
+  await refreshStatusTargets();
   const locale = resolveLocaleFromRequest(request);
   const reqUrl = new URL(request.url);
   const notifyParam = reqUrl.searchParams.get("notify") ?? "";
