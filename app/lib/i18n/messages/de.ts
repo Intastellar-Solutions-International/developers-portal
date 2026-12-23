@@ -41,6 +41,8 @@ export const de: MessageTree = {
     errorBody: "Meist liegt das an einer kurzen Netzwerkstörung oder an einem Update, das gerade live gegangen ist. Neu laden behebt das in der Regel.",
     updatingTitle: "Aktualisierung auf die neueste Version …",
     updatingBody: "Die Website wurde gerade aktualisiert. Die Seite wird neu geladen.",
+    retryingTitle: "Seite wird geladen …",
+    retryingBody: "Neuer Versuch mit vollständigem Laden der Seite.",
     reload: "Seite neu laden",
     home: "Startseite",
     docs: "Dokumentation",

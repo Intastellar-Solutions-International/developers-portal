@@ -41,6 +41,8 @@ export const da: MessageTree = {
     errorBody: "Som regel skyldes det et kortvarigt netværksproblem eller en opdatering af sitet, der lige er gået live. En genindlæsning løser det normalt.",
     updatingTitle: "Opdaterer til den nyeste version…",
     updatingBody: "Sitet er netop blevet opdateret. Siden genindlæses.",
+    retryingTitle: "Indlæser siden…",
+    retryingBody: "Prøver igen med en fuld indlæsning af siden.",
     reload: "Genindlæs siden",
     home: "Forside",
     docs: "Dokumentation",

@@ -41,6 +41,8 @@ export const fr: MessageTree = {
     errorBody: "Il s’agit généralement d’un bref problème réseau ou d’une mise à jour du site qui vient d’être publiée. Recharger la page règle en principe le problème.",
     updatingTitle: "Mise à jour vers la dernière version…",
     updatingBody: "Le site vient d’être mis à jour. Rechargement de la page.",
+    retryingTitle: "Chargement de la page…",
+    retryingBody: "Nouvel essai avec un chargement complet de la page.",
     reload: "Recharger la page",
     home: "Accueil",
     docs: "Documentation",

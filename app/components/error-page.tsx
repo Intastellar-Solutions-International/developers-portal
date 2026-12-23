@@ -5,8 +5,6 @@ import { ArrowRightIcon, SearchIcon } from "~/components/ui/icons";
 import { requestOpenSearch } from "~/lib/search-overlay-context";
 import { useI18n, useLocalizedHref } from "~/providers/i18n-provider";
 
-const RELOAD_KEY = "inta:chunk-reload-at";
-
 /**
  * A route module or asset from an older build that no longer exists on the server — what a
  * client still running the previous deploy hits when it navigates after a new deploy.
@@ -18,24 +16,40 @@ export function isStaleBuildError(error: unknown): boolean {
   );
 }
 
-/** Reload once to pick up the new build; a second failure within a minute shows the error page. */
-function useStaleBuildReload(stale: boolean) {
-  const [reloading, setReloading] = useState(stale);
+/**
+ * A request that never got a response (Chrome, Firefox, Safari and Node wordings). During client
+ * navigation this is usually a content blocker: EasyList Cookie's `/cookie-banner/*` rule blocks
+ * the `.data` request for every /docs/cookie-banner/… page, while full page loads are allowed.
+ */
+export function isNetworkFetchError(error: unknown): boolean {
+  return (
+    error instanceof TypeError &&
+    /^(Failed to fetch|NetworkError when attempting to fetch resource\.?|Load failed|fetch failed)$/i.test(error.message.trim())
+  );
+}
+
+/**
+ * Load the current URL as a full page once. Guarded per URL for a minute, so a page that fails
+ * as a document too shows the error page instead of reloading in a loop.
+ */
+function useFullPageRetry(recoverable: boolean) {
+  const [retrying, setRetrying] = useState(recoverable);
   useEffect(() => {
-    if (!stale) return;
+    if (!recoverable) return;
+    const key = `inta:full-load-retry:${window.location.pathname}${window.location.search}`;
     try {
-      const last = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0);
+      const last = Number(sessionStorage.getItem(key) ?? 0);
       if (Date.now() - last < 60_000) {
-        setReloading(false);
+        setRetrying(false);
         return;
       }
-      sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+      sessionStorage.setItem(key, String(Date.now()));
     } catch {
-      /* storage blocked: still try one reload */
+      /* storage blocked: still try once */
     }
     window.location.reload();
-  }, [stale]);
-  return reloading;
+  }, [recoverable]);
+  return retrying;
 }
 
 function Shell({
@@ -101,7 +115,8 @@ export function NotFoundView() {
 export function ErrorPage({ error }: { error: unknown }) {
   const { t } = useI18n();
   const stale = isStaleBuildError(error);
-  const reloading = useStaleBuildReload(stale);
+  const network = isNetworkFetchError(error);
+  const reloading = useFullPageRetry(stale || network);
 
   useEffect(() => {
     // Keep the real error in the console so a report ("it showed this page") can be traced.
@@ -114,7 +129,11 @@ export function ErrorPage({ error }: { error: unknown }) {
 
   if (reloading) {
     return (
-      <Shell eyebrow="inta.dev" title={t("errorPage.updatingTitle")} body={t("errorPage.updatingBody")}>
+      <Shell
+        eyebrow="inta.dev"
+        title={stale ? t("errorPage.updatingTitle") : t("errorPage.retryingTitle")}
+        body={stale ? t("errorPage.updatingBody") : t("errorPage.retryingBody")}
+      >
         <span className="mt-8 block size-5 animate-spin rounded-full border-2 border-line border-t-accent" aria-hidden />
       </Shell>
     );

@@ -41,6 +41,8 @@ export const ptBr: MessageTree = {
     errorBody: "Normalmente é uma falha breve de rede ou uma atualização do site que acabou de ser publicada. Recarregar costuma resolver.",
     updatingTitle: "Atualizando para a versão mais recente…",
     updatingBody: "O site acabou de ser atualizado. Recarregando a página.",
+    retryingTitle: "Carregando a página…",
+    retryingBody: "Tentando novamente com o carregamento completo da página.",
     reload: "Recarregar página",
     home: "Início",
     docs: "Documentação",
