@@ -215,7 +215,7 @@ export default function AccountLogin() {
               >
                 <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white shadow-xs">
                   <img
-                    src="https://www.intastellarsolutions.com/assets/logos/intastellar-new-planet.svg"
+                    src="/brand/logos/intastellar-new-planet.svg"
                     alt={t("account.loginIntastellarLogoAlt")}
                     width={18}
                     height={18}

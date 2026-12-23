@@ -173,7 +173,7 @@ export function DocSaveBookmarkHeader({
                   className="rounded-lg border border-line flex items-center gap-2 cursor-pointer px-5 py-2.5 text-sm font-semibold text-fg shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 hover:border-line-strong hover:bg-surface-muted"
                 >
                   <img
-                    src="https://www.intastellarsolutions.com/assets/logos/intastellar-new-planet.svg"
+                    src="/brand/logos/intastellar-new-planet.svg"
                     alt={t("account.loginIntastellarLogoAlt")}
                     width={30}
                     height={30}

@@ -16,8 +16,7 @@ import { absoluteUrl, siteOrigin } from "~/lib/site";
 
 const SITE_NAME = "inta.dev";
 
-const INTASTELLAR_ORG_LOGO =
-  "https://www.intastellarsolutions.com/assets/logos/intastellar-new-planet.svg";
+const INTASTELLAR_ORG_LOGO = absoluteUrl("/brand/logos/intastellar-new-planet.svg");
 
 /** JSON-LD publisher for inta.dev site graph and doc articles (Intastellar Solutions International). */
 const INTASTELLAR_PUBLISHER_ORG = {
