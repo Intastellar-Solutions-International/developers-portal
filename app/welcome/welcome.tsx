@@ -46,7 +46,7 @@ const CHANGELOG_PLATFORM: Record<LatestChangelogEntry["product"], string> = {
 
 function changelogEntryPath(e: LatestChangelogEntry): string {
   const sp = new URLSearchParams({ platform: CHANGELOG_PLATFORM[e.product] });
-  if (e.consentsSource) sp.set("source", e.consentsSource);
+  if (e.source) sp.set("source", e.source);
   return `/changelog?${sp.toString()}`;
 }
 

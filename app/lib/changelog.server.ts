@@ -27,8 +27,12 @@ export type ChangelogEntry = {
   date: string | null;
   url: string;
   prerelease: boolean;
-  source: "release" | "tag" | "commits";
+  source: "release" | "tag" | "commits" | "wordpress";
+  /** Only on `commits` entries: that day's commits, newest first. */
+  commits?: ChangelogCommit[];
 };
+
+export type ChangelogCommit = { subject: string; sha: string; url: string };
 
 /** npm publish history for @scope/pkg. */
 export type NpmChangelogEntry = {
@@ -207,7 +211,6 @@ export async function fetchGithubCommitChangelog(
       days.set(day, list);
     }
 
-    const escapeMd = (t: string) => t.replace(/([\\`*_[\]<>])/g, "\\$1");
     const entries: ChangelogEntry[] = [...days.entries()]
       .sort(([a], [b]) => b.localeCompare(a))
       .slice(0, COMMIT_DAYS)
@@ -217,9 +220,8 @@ export async function fetchGithubCommitChangelog(
         return {
           tag: `commits-${day}`,
           title: commits.map((c) => c.subject).join(" · "),
-          body: commits
-            .map((c) => `- ${escapeMd(c.subject)} ([\`${c.sha.slice(0, 7)}\`](${c.url}))`)
-            .join("\n"),
+          body: "",
+          commits: commits.map(({ subject, sha, url }) => ({ subject, sha: sha.slice(0, 7), url })),
           // Newest commit of the day, so entries sort and display like releases.
           date: commits[0].date,
           url: `https://github.com/${repo}/commits?since=${day}T00:00:00Z&until=${next.toISOString().slice(0, 10)}T00:00:00Z`,
@@ -311,10 +313,121 @@ const DEFAULT_CONSENTS_SHOPIFY_REPO = "felixaschultz/Intastellar-consents-shopif
 const DEFAULT_SIGNIN_REPO = "Intastellar-Solutions-International/intastellar-signin";
 const DEFAULT_SIGNIN_NPM_PACKAGE = "@intastellar/signin-sdk-react";
 
-export type RenderedChangelogEntry = ChangelogEntry & { renderedBody: string };
+export type RenderedChangelogEntry = ChangelogEntry & {
+  renderedBody: string;
+  /** Notes long enough that the page shows them collapsed at first. */
+  long: boolean;
+};
+
+/** Release notes longer than this (in markdown characters), or with images, start collapsed. */
+const LONG_NOTES_CHARS = 1200;
+
+/** Section headings that get a coloured label, matched on their text. */
+const SECTION_KINDS: Array<[RegExp, string]> = [
+  [/^(added|new features?\b|features?\b)/i, "added"],
+  [/^(changed|what's changed|improve|updated?\b)/i, "changed"],
+  [/^(fix|bug ?fix)/i, "fixed"],
+  [/^(removed|deprecated|breaking)/i, "removed"],
+  [/^security\b/i, "security"],
+  [/^(known (issues|limitations)|setup notes|notes?\b|upgrad)/i, "note"],
+];
+
+/**
+ * Release headings come in every level and wording. Tag the familiar ones ("Added",
+ * "Bug fixes", …) with `data-kind` for a coloured label, and drop a heading that only repeats
+ * the version ("## v1.6.0 — 2026-07-14"), which the page already shows.
+ */
+function decorateNotes(html: string): string {
+  return html.replace(/<h([1-6])>([\s\S]*?)<\/h\1>/g, (_, level: string, inner: string) => {
+    const text = inner
+      .replace(/<[^>]+>/g, "")
+      .replace(/&#x27;|&#39;|’/g, "'")
+      .trim();
+    if (/^v?\d+(\.\d+)+\b/.test(text)) return "";
+    const kind = SECTION_KINDS.find(([re]) => re.test(text))?.[1];
+    return kind ? `<h${level} data-kind="${kind}">${inner}</h${level}>` : `<h${level}>${inner}</h${level}>`;
+  });
+}
 export type RenderedGithubChangelog = Omit<GithubChangelogResult, "entries"> & {
   entries: RenderedChangelogEntry[];
 };
+
+/**
+ * WordPress plugins publish their release notes on WordPress.org (the readme's "Changelog"
+ * section). `repo` holds the plugin slug.
+ */
+const WORDPRESS_API = "https://api.wordpress.org/plugins/info/1.2/";
+const WORDPRESS_SVN = "https://plugins.svn.wordpress.org";
+
+/**
+ * When each version was tagged, from the plugin's SVN `tags/` folder (one WebDAV request). The
+ * WordPress.org API has no per-version dates.
+ */
+async function fetchWordpressTagDates(slug: string): Promise<Map<string, string>> {
+  const dates = new Map<string, string>();
+  try {
+    const res = await fetch(`${WORDPRESS_SVN}/${encodeURIComponent(slug)}/tags/`, {
+      method: "PROPFIND",
+      headers: { Depth: "1", "Content-Type": "text/xml" },
+      body: '<?xml version="1.0"?><propfind xmlns="DAV:"><prop><getlastmodified/></prop></propfind>',
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (!res.ok) return dates;
+    const xml = await res.text();
+    for (const [, href, modified] of xml.matchAll(
+      /<[\w:]*href>([^<]+)<\/[\w:]*href>[\s\S]*?<[\w:]*getlastmodified>([^<]+)</g,
+    )) {
+      const version = decodeURIComponent(href).match(/\/tags\/([^/]+)\/?$/)?.[1];
+      const date = new Date(modified);
+      if (version && !Number.isNaN(date.getTime())) dates.set(version, date.toISOString());
+    }
+  } catch {
+    // Dates are a nicety: entries without one still list, in changelog order.
+  }
+  return dates;
+}
+
+/** Release notes of a WordPress.org plugin, one entry per version heading, newest first. */
+export async function fetchWordpressChangelog(slug: string): Promise<RenderedGithubChangelog> {
+  const url = new URL(WORDPRESS_API);
+  url.searchParams.set("action", "plugin_information");
+  url.searchParams.set("request[slug]", slug);
+  try {
+    const [res, dates] = await Promise.all([
+      fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }),
+      fetchWordpressTagDates(slug),
+    ]);
+    if (!res.ok) return { entries: [], repo: slug, error: `WordPress.org ${res.status}` };
+    const data = (await res.json()) as { sections?: { changelog?: string }; error?: string };
+    if (data.error) return { entries: [], repo: slug, error: `WordPress.org: ${data.error}` };
+    const html = data.sections?.changelog ?? "";
+    // WordPress.org renders each "= 1.2.0 =" readme heading as <h4>1.2.0</h4>.
+    const parts = html.split(/<h4>([\s\S]*?)<\/h4>/);
+    const entries: RenderedChangelogEntry[] = [];
+    for (let i = 1; i < parts.length; i += 2) {
+      const heading = parts[i].replace(/<[^>]+>/g, "").trim();
+      const version = heading.match(/\d+(?:\.\d+)+/)?.[0];
+      if (!version) continue;
+      const body = parts[i + 1].trim();
+      const headingDate = heading.match(/\d{4}-\d{2}-\d{2}/)?.[0];
+      entries.push({
+        tag: version,
+        title: version,
+        body: "",
+        date: dates.get(version) ?? (headingDate ? `${headingDate}T00:00:00Z` : null),
+        url: `https://wordpress.org/plugins/${slug}/#developers`,
+        prerelease: false,
+        source: "wordpress",
+        renderedBody: decorateNotes(body),
+        // HTML runs longer than the markdown the GitHub limit is set for.
+        long: body.length > LONG_NOTES_CHARS * 1.5 || /<img\b/i.test(body),
+      });
+    }
+    return { entries, repo: slug, error: null };
+  } catch {
+    return { entries: [], repo: slug, error: "Failed to reach WordPress.org." };
+  }
+}
 
 export type ChangelogData = {
   /** Intastellar Consents platform releases, minus those that belong to Analytics or Shield. */
@@ -323,6 +436,10 @@ export type ChangelogData = {
   consentsShopify: RenderedGithubChangelog;
   /** The Intastellar Consents cookie banner script. */
   consentsBanner: RenderedGithubChangelog;
+  /** The Intastellar Consents WordPress plugin, from WordPress.org. */
+  consentsWordpress: RenderedGithubChangelog;
+  /** The Intastellar Shield WordPress plugin, from WordPress.org. */
+  shieldWordpress: RenderedGithubChangelog;
   signinGithub: RenderedGithubChangelog;
   analytics: RenderedGithubChangelog;
   /** Intastellar Analytics ships in the Intastellar Consents repo unless a separate repo is configured. */
@@ -339,7 +456,9 @@ async function renderEntries(result: GithubChangelogResult): Promise<RenderedGit
     entries: await Promise.all(
       result.entries.map(async (e) => ({
         ...e,
-        renderedBody: e.body ? await markdownToHtml(e.body) : "",
+        renderedBody: e.body ? decorateNotes(await markdownToHtml(e.body)) : "",
+        // Screenshots make even short notes tall.
+        long: e.body.length > LONG_NOTES_CHARS || /!\[|<img\b/i.test(e.body),
       })),
     ),
   };
@@ -359,6 +478,9 @@ export function isShieldRelease(e: { title: string; tag: string }): boolean {
   return /intastellar shield/i.test(e.title) || /^shield-/i.test(e.tag);
 }
 
+const DEFAULT_CONSENTS_WORDPRESS_SLUG = "intastellar-gdpr-cookie-banner";
+const DEFAULT_SHIELD_WORDPRESS_SLUG = "intastellar-shield";
+
 const EMPTY: GithubChangelogResult = { entries: [], repo: "", error: null };
 
 function envRepo(name: string, fallback: string): string {
@@ -376,7 +498,10 @@ async function fetchChangelogData(): Promise<ChangelogData> {
   const ownAnalytics = Boolean(analyticsRepo) && analyticsRepo !== consentsRepo;
   const ownShield = Boolean(shieldRepo) && shieldRepo !== consentsRepo;
 
-  const [raw, signinNpm] = await Promise.all([
+  const consentsWpSlug = envRepo("CONSENTS_WORDPRESS_SLUG", DEFAULT_CONSENTS_WORDPRESS_SLUG);
+  const shieldWpSlug = envRepo("SHIELD_WORDPRESS_SLUG", DEFAULT_SHIELD_WORDPRESS_SLUG);
+
+  const [raw, signinNpm, consentsWordpress, shieldWordpress] = await Promise.all([
     Promise.all([
       fetchGithubChangelog(consentsRepo),
       fetchGithubCommitChangelog(shopifyRepo),
@@ -386,6 +511,8 @@ async function fetchChangelogData(): Promise<ChangelogData> {
       ownShield ? fetchGithubChangelog(shieldRepo) : EMPTY,
     ]),
     fetchNpmPackageVersions(signinNpmPackage),
+    fetchWordpressChangelog(consentsWpSlug),
+    fetchWordpressChangelog(shieldWpSlug),
   ]);
   const [platform, consentsShopify, consentsBanner, signinGithub, ownAnalyticsData, ownShieldData] =
     await Promise.all(raw.map(renderEntries));
@@ -404,6 +531,8 @@ async function fetchChangelogData(): Promise<ChangelogData> {
     ),
     consentsShopify,
     consentsBanner,
+    consentsWordpress,
+    shieldWordpress,
     signinGithub,
     analytics,
     analyticsInConsentsRepo: !ownAnalytics,
@@ -423,6 +552,8 @@ function hasUpstreamError(d: ChangelogData): boolean {
     d.consents,
     d.consentsShopify,
     d.consentsBanner,
+    d.consentsWordpress,
+    d.shieldWordpress,
     d.signinGithub,
     d.analytics,
     d.shield,
@@ -450,12 +581,15 @@ export async function getChangelogData(): Promise<ChangelogData> {
 export type ChangelogProduct = "consents" | "analytics" | "shield" | "accounts";
 
 /** Sub-tab of the Consents changelog (`source` search param); the platform when absent. */
-export type ConsentsSource = "platform" | "shopify" | "banner";
+export type ConsentsSource = "platform" | "shopify" | "banner" | "wordpress";
+
+/** Sub-tab of the Shield changelog (`source` search param). */
+export type ShieldSource = "platform" | "wordpress";
 
 export type LatestChangelogEntry = {
   product: ChangelogProduct;
-  /** Set for Consents entries that are not platform releases, to link to the right sub-tab. */
-  consentsSource?: Exclude<ConsentsSource, "platform">;
+  /** Set for entries that are not platform releases, to link to the right sub-tab. */
+  source?: "shopify" | "banner" | "wordpress";
   title: string;
   date: string;
 };
@@ -466,10 +600,11 @@ export async function getLatestChangelogEntries(limit = 3): Promise<LatestChange
   const fromGithub = (
     product: ChangelogProduct,
     r: RenderedGithubChangelog,
-    consentsSource?: LatestChangelogEntry["consentsSource"],
+    source?: LatestChangelogEntry["source"],
+    titlePrefix = "",
   ): LatestChangelogEntry[] =>
     r.entries.flatMap((e) =>
-      e.date ? [{ product, title: e.title || e.tag, date: e.date, ...(consentsSource && { consentsSource }) }] : [],
+      e.date ? [{ product, title: titlePrefix + (e.title || e.tag), date: e.date, ...(source && { source }) }] : [],
     );
   const accounts = fromGithub("accounts", d.signinGithub);
   /** npm patch releases are frequent; only use them when the repo has no dated releases. */
@@ -481,15 +616,15 @@ export async function getLatestChangelogEntries(limit = 3): Promise<LatestChange
           : [],
       );
   /** The Shopify app commits most days: show only its latest day so releases stay visible. */
-  const shopify = fromGithub("consents", d.consentsShopify, "shopify")
-    .slice(0, 1)
-    .map((e) => ({ ...e, title: `Shopify: ${e.title}` }));
+  const shopify = fromGithub("consents", d.consentsShopify, "shopify", "Shopify: ").slice(0, 1);
   const all: LatestChangelogEntry[] = [
     ...fromGithub("consents", d.consents),
     ...shopify,
     ...fromGithub("consents", d.consentsBanner, "banner"),
+    ...fromGithub("consents", d.consentsWordpress, "wordpress", "WordPress plugin "),
     ...fromGithub("analytics", d.analytics),
     ...fromGithub("shield", d.shield),
+    ...fromGithub("shield", d.shieldWordpress, "wordpress", "WordPress plugin "),
     ...accounts,
     ...accountsNpm,
   ];
