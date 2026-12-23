@@ -56,8 +56,8 @@ function pathTrail(href: string): string {
 }
 
 /**
- * Inline search in the site header: the field covers the nav while open, and results drop down
- * underneath. Replaces the old modal; ⌘K / Ctrl K and every "search" button open it.
+ * Inline search in the site header: the field takes the nav's place (logo and account controls
+ * stay), and results drop down underneath. Replaces the old modal; ⌘K / Ctrl K and every "search" button open it.
  */
 export function HeaderSearch({
   open,
@@ -144,10 +144,11 @@ export function HeaderSearch({
         aria-hidden
         onClick={onClose}
       />
-      <div className="absolute inset-0 z-50 px-2 sm:px-4" role="search">
-        <div className="mx-auto flex h-full max-w-7xl flex-col">
-          <div className="relative flex h-full items-center">
-            <div className="flex h-11 w-full items-center gap-3 rounded-t-xl border border-b-0 border-line bg-surface px-4 shadow-sm">
+      {/* Fills the slot the header gives it, between the logo and the account controls. */}
+      <div className="relative z-50 w-full" role="search">
+        <div>
+          <div className="relative">
+            <div className="flex h-11 w-full items-center gap-3 rounded-xl border border-line bg-surface px-4 shadow-sm sm:rounded-b-none sm:border-b-0">
               <SearchIcon className="size-5 shrink-0 text-fg-subtle" />
               <input
                 ref={inputRef}
@@ -178,7 +179,8 @@ export function HeaderSearch({
               </button>
             </div>
 
-            <div className="absolute inset-x-0 top-[calc(50%+1.375rem)] overflow-hidden rounded-b-xl border border-line bg-surface shadow-2xl">
+            {/* Attached under the field from sm; on phones the field is narrow, so the results span the screen. */}
+            <div className="fixed inset-x-2 top-[3.5rem] overflow-hidden rounded-xl border border-line bg-surface shadow-2xl sm:absolute sm:inset-x-0 sm:top-full sm:rounded-t-none">
               <div className="max-h-[min(70vh,34rem)] overflow-y-auto border-t border-line">
                 {loading ? (
                   <p className="px-6 py-8 text-sm text-fg-subtle sm:px-12">{t("search.loading")}</p>

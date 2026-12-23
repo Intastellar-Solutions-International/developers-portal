@@ -414,22 +414,36 @@ function SiteHeaderInner({
           <DevelopersBrandLogo variant="header" />
         </Link>
 
-        <nav className="ml-2 hidden h-full items-stretch lg:flex xl:ml-4" aria-label={t("nav.main")}>
-          <ProductsMenu productDocsHref={productDocsHref} active={inProductDocs} />
-          <HeaderNavItem to={lp("/docs")} active={inDocs && !inProductDocs}>
-            {t("nav.docs")}
-          </HeaderNavItem>
-          <HeaderNavItem to={apiDocsHref} active={inApiDocs}>
-            {t("nav.apiReference")}
-          </HeaderNavItem>
-          <HeaderNavItem to={lp("/changelog")} active={inChangelog}>
-            {t("nav.changelog")}
-          </HeaderNavItem>
-        </nav>
+        {searchOpen ? (
+          <div className="ml-1 flex min-w-0 flex-1 items-center sm:ml-2 xl:ml-4">
+            <HeaderSearch
+              open={searchOpen}
+              onClose={onCloseSearch}
+              documents={searchDocuments}
+              loading={searchLoading}
+              onNavigate={onSearchNavigate}
+            />
+          </div>
+        ) : (
+          <nav className="ml-2 hidden h-full items-stretch lg:flex xl:ml-4" aria-label={t("nav.main")}>
+            <ProductsMenu productDocsHref={productDocsHref} active={inProductDocs} />
+            <HeaderNavItem to={lp("/docs")} active={inDocs && !inProductDocs}>
+              {t("nav.docs")}
+            </HeaderNavItem>
+            <HeaderNavItem to={apiDocsHref} active={inApiDocs}>
+              {t("nav.apiReference")}
+            </HeaderNavItem>
+            <HeaderNavItem to={lp("/changelog")} active={inChangelog}>
+              {t("nav.changelog")}
+            </HeaderNavItem>
+          </nav>
+        )}
 
-        <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
+        <div className={`flex shrink-0 items-center gap-1 sm:gap-1.5 ${searchOpen ? "" : "ml-auto"}`}>
           {/* Icon only below xl; from xl a compact pill with the shortcut. A full-width field didn't fit
-              the longer German and French nav labels. */}
+              the longer German and French nav labels. Hidden while the search field is open. */}
+          {!searchOpen ? (
+          <>
           <button
             type="button"
             onClick={onOpenSearch}
@@ -445,9 +459,11 @@ function SiteHeaderInner({
             <LanguageSwitcher idPrefix="inta-header-lang" ghost />
             <ColorSchemeIconButton />
           </div>
+          </>
+          ) : null}
 
           <div className="hidden items-center gap-2 lg:flex">
-            <span className="mx-1.5 h-5 w-px bg-line-strong" aria-hidden />
+            {!searchOpen ? <span className="mx-1.5 h-5 w-px bg-line-strong" aria-hidden /> : null}
             {signedOut ? (
               <>
                 <Link
@@ -468,6 +484,7 @@ function SiteHeaderInner({
 
           <button
             type="button"
+            hidden={searchOpen}
             className="grid size-9 place-items-center rounded-lg text-fg-muted transition-colors hover:bg-subtle hover:text-fg lg:hidden"
             aria-expanded={menuOpen}
             aria-controls={SITE_HEADER_MENU_PANEL_ID}
@@ -478,14 +495,6 @@ function SiteHeaderInner({
           </button>
         </div>
       </div>
-
-      <HeaderSearch
-        open={searchOpen}
-        onClose={onCloseSearch}
-        documents={searchDocuments}
-        loading={searchLoading}
-        onNavigate={onSearchNavigate}
-      />
 
       {menuOpen ? (
         <div
