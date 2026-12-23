@@ -6,7 +6,7 @@ import { translatePath } from "~/lib/i18n/messages";
 import { renderDocOgImage, type DocOgInput } from "~/lib/og-image.server";
 
 /**
- * Share images for docs: `/og/<page path>.png`, e.g. `/og/de/docs/cookie-banner/v1/quickstart.png`.
+ * Share images for docs: `/og/<page path>.png`, e.g. `/og/de/docs/consents/v1/quickstart.png`.
  * Rendered on demand and cached by the CDN; doc pages add `?v=<last updated>` so edits show up.
  */
 export async function loader({ params }: Route.LoaderArgs) {

@@ -1,0 +1,56 @@
+---
+title: Integraties met derden
+description: Overzicht van Intastellar Consents-integraties — GTM, GA4, Meta, HubSpot, Matomo, Segment enz.
+sidebar_label: Integraties overzicht
+order: 45
+lastUpdated: "2026-04-08"
+related:
+  - title: Quickstart
+    href: /docs/consents/quickstart
+  - title: Google Tag Manager
+    href: /docs/consents/google-tag-manager
+  - title: Debugging
+    href: /docs/consents/debugging
+---
+
+# Integraties met derden
+
+Intastellar Consents is zo opgezet dat **tags en scripts de toestemming respecteren**: niet-noodzakelijke tracking blijft geblokkeerd tot de bezoeker kiest; daarna ontvangen ondersteunde platforms een **gestructureerde toestemmingsstatus**, zodat meting onder GDPR-achtige regels verdedigbaar blijft.
+
+**Marketingoverzicht:** [Intastellar Consents — Integrations](https://intastellar.eu/integrations) op intastellar.eu blijft actueel. Hieronder heeft elk platform een **eigen ontwikkelaarsgids** op dit portaal (WordPress blijft in het eigen deel).
+
+Gemeenschappelijke installatie: [Quickstart](/docs/consents/quickstart), [`window.INTA`-referentie](/docs/consents/javascript/inta-schema), [Aanpassen](/docs/consents/javascript/customize), [Scriptlevenscyclus](/docs/consents/javascript/script-lifecycle).
+
+## Integratiegidsen
+
+| Platform | Ontwikkelaarsdocumentatie |
+| --- | --- |
+| **WordPress** | [WordPress: Aan de slag](/docs/consents/wordpress/getting-started) |
+| **Shopify** | [Shopify (officiële app)](/docs/consents/shopify) |
+| **Google Tag Manager** | [Google Tag Manager](/docs/consents/google-tag-manager) |
+| **Google Consent Mode v2** | [Google Consent Mode](/docs/consents/google-consent-mode) |
+| **Google Analytics 4** | [Google Analytics 4](/docs/consents/google-analytics-4) |
+| **Meta (Facebook) Pixel** | [Meta Pixel](/docs/consents/meta-pixel) |
+| **HubSpot** | [HubSpot](/docs/consents/hubspot) |
+| **Microsoft Clarity & UET** | [Microsoft Clarity en UET](/docs/consents/microsoft-clarity-and-uet) |
+| **Matomo** | [Matomo](/docs/consents/matomo) |
+| **Optimizely** | [Optimizely](/docs/consents/optimizely) |
+| **VWO** | [VWO](/docs/consents/vwo) |
+| **Segment** | [Segment](/docs/consents/segment) |
+| **Pinterest** | [Pinterest](/docs/consents/pinterest) |
+| **OpenAI Ads** | [OpenAI Ads](/docs/consents/openai-ads) |
+| **Platte HTML / JavaScript** | [Aan de slag (JavaScript)](/docs/consents/javascript/getting-started) |
+
+## Principes (alle integraties)
+
+1. **`window.INTA` + `uc.js` eerst** in `<head>` (of GTM **Consent Initialization**).
+2. **Analytics-, advertentie-, CRM- en experiment-tags** koppelen aan de keuze van de bezoeker — geen race met de CMP.
+3. **Na go-live in staging controleren**; de consent- en cookie-docs van leveranciers blijven gelden.
+
+## Na uitrol
+
+- **Metrics kunnen dalen** (minder hits vóór toestemming). Verwacht bij echte toestemming.
+- **Cookie Observer** (platform; [plannen en prijzen](https://intastellar.eu/pricing)) observeert **live** cookies en opslag **nadat** de banner staat — geen pre-scan. Zie [Geavanceerde functies](/docs/consents/advanced-features).
+- Problemen? [Debugging](/docs/consents/debugging).
+
+[← Documentatie](/docs/consents)

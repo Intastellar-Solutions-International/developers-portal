@@ -1,0 +1,40 @@
+---
+title: Script lifecycle
+description: Laadvolgorde, blokkering en meetverwachtingen voor uc.js.
+sidebar_label: Script lifecycle
+order: 18
+lastUpdated: "2026-04-09"
+related:
+  - title: Snelstart
+    href: /docs/consents/quickstart
+  - title: Aan de slag (JavaScript)
+    href: /docs/consents/javascript/getting-started
+  - title: Google Tag Manager
+    href: /docs/consents/google-tag-manager
+---
+
+# Script lifecycle (JavaScript)
+
+Volg eerst [Snelstart](/docs/consents/quickstart) voor een minimale installatie.
+
+## Laadvolgorde
+
+1. Definieer **`window.INTA`** in een inline `<script>` in `<head>`.
+2. Laad **`https://cdn.intastellar.eu/uc.js`** direct daarna (zie [Snelstart](/docs/consents/quickstart) of [Aan de slag](/docs/consents/javascript/getting-started)).
+
+Beide **vroeg in `<head>`** plaatsen verkleint de kans dat analyse- of marketingtags vóór CMP-initialisatie draaien.
+
+## Blokkering en toestemming
+
+Niet-essentiële trackers zijn **geblokkeerd tot de bezoeker een keuze maakt** (accepteren / weigeren / granulair, afhankelijk van het product). Na handhaving:
+
+- **Analyse- en advertentiemetrics kunnen dalen** vergeleken met een onbeperkte setup. Dat is **verwacht** wanneer toestemming eerlijk wordt toegepast.
+- Tags die Consent Mode respecteren (of uw GTM-triggers) moeten na de keuze nog steeds **juiste toestemmingssignalen** ontvangen zodat rapportage conform blijft.
+
+## Toestemmingsopslag en bewijs
+
+Op **betaalde / platform**-niveaus kunnen toestemmingsbeslissingen worden **gelogd** voor audit en rapportage—zie [plannen en prijzen](https://intastellar.eu/pricing) op de openbare site. De gratis banner handhaaft nog steeds UI en blokkering; retentie en export hangen van uw plan af.
+
+## Openbare JavaScript-API
+
+Voor **GTM** pusht de banner bij wijziging van toestemming **`cookie_consent_update`** naar **`dataLayer`**—zie [Gebeurtenissen en API](/docs/consents/javascript/events-and-api). Voor andere benoemde hooks of een volledig programmatisch API-oppervlak: bevestig de nieuwste referentie voor uw deployment. Deze pagina documenteert **configuratie** (`window.INTA`) en **laadvolgorde**; er is hier geen gedocumenteerde globale `window.IntastellarConsents.*`.

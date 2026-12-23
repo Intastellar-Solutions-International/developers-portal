@@ -1,0 +1,56 @@
+---
+title: Intégrations tierces
+description: Répertoire des intégrations Intastellar Consents — GTM, GA4, Meta, HubSpot, Matomo, Segment, etc.
+sidebar_label: Vue d’ensemble des intégrations
+order: 45
+lastUpdated: "2026-04-08"
+related:
+  - title: Quickstart
+    href: /docs/consents/quickstart
+  - title: Google Tag Manager
+    href: /docs/consents/google-tag-manager
+  - title: Debugging
+    href: /docs/consents/debugging
+---
+
+# Intégrations tierces
+
+Intastellar Consents est conçu pour que **les tags et scripts respectent le consentement** : le suivi non essentiel reste bloqué jusqu’au choix du visiteur ; ensuite, les plateformes prises en charge reçoivent un **état de consentement structuré**, afin que la mesure reste défendable sous des règles de type RGPD.
+
+**Vue marketing :** la page [Intastellar Consents — Integrations](https://intastellar.eu/integrations) sur intastellar.eu reste à jour lorsque les éditeurs évoluent. Ci-dessous, chaque plateforme a un **guide développeur dédié** sur ce portail (WordPress reste dans sa section).
+
+Câblage commun : [Quickstart](/docs/consents/quickstart), [référence `window.INTA`](/docs/consents/javascript/inta-schema), [Personnaliser](/docs/consents/javascript/customize), [Cycle de vie du script](/docs/consents/javascript/script-lifecycle).
+
+## Guides d’intégration
+
+| Plateforme | Documentation développeur |
+| --- | --- |
+| **WordPress** | [WordPress : Premiers pas](/docs/consents/wordpress/getting-started) |
+| **Shopify** | [Shopify (application officielle)](/docs/consents/shopify) |
+| **Google Tag Manager** | [Google Tag Manager](/docs/consents/google-tag-manager) |
+| **Google Consent Mode v2** | [Google Consent Mode](/docs/consents/google-consent-mode) |
+| **Google Analytics 4** | [Google Analytics 4](/docs/consents/google-analytics-4) |
+| **Pixel Meta (Facebook)** | [Meta Pixel](/docs/consents/meta-pixel) |
+| **HubSpot** | [HubSpot](/docs/consents/hubspot) |
+| **Microsoft Clarity & UET** | [Microsoft Clarity et UET](/docs/consents/microsoft-clarity-and-uet) |
+| **Matomo** | [Matomo](/docs/consents/matomo) |
+| **Optimizely** | [Optimizely](/docs/consents/optimizely) |
+| **VWO** | [VWO](/docs/consents/vwo) |
+| **Segment** | [Segment](/docs/consents/segment) |
+| **Pinterest** | [Pinterest](/docs/consents/pinterest) |
+| **OpenAI Ads** | [OpenAI Ads](/docs/consents/openai-ads) |
+| **HTML / JavaScript seuls** | [Premiers pas (JavaScript)](/docs/consents/javascript/getting-started) |
+
+## Principes (toutes intégrations)
+
+1. **`window.INTA` + `uc.js` en premier** dans le `<head>` (ou GTM **Consent Initialization**).
+2. **Conditionner** analytics, pubs, CRM et expérimentation au choix du visiteur — pas de course avec la CMP.
+3. **Vérifier en staging** après mise en prod ; la doc Consent Mode / cookies de chaque éditeur s’applique toujours.
+
+## Après déploiement
+
+- **Les métriques peuvent baisser** (moins de hits avant consentement). C’est **normal** si le consentement est réel.
+- **Cookie Observer** (offre plateforme ; [offres et tarifs](https://intastellar.eu/pricing)) observe en **temps réel** après installation du bandeau — pas de scan préalable. Voir [Fonctionnalités avancées](/docs/consents/advanced-features).
+- Problème ? [Debugging](/docs/consents/debugging).
+
+[← Documentation](/docs/consents)

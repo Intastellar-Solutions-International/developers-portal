@@ -7,18 +7,18 @@ import { CloseIcon, SearchIcon } from "~/components/ui/icons";
 
 /** Shown before anything is typed: the first page people usually need for each product. */
 const SUGGESTED_SUFFIXES = [
-  "/cookie-banner/v1/quickstart",
-  "/cookie-banner/v1/javascript/getting-started",
+  "/consents/v1/quickstart",
+  "/consents/v1/javascript/getting-started",
   "/analytics/v1/getting-started",
   "/shield/v1/getting-started",
   "/accounts-sign-in/v1/web/getting-started",
   "/api/v1/authentication",
-  "/cookie-banner/v1/google-consent-mode",
-  "/cookie-banner/v1/wordpress/getting-started",
+  "/consents/v1/google-consent-mode",
+  "/consents/v1/wordpress/getting-started",
 ];
 
 const PRODUCT_NAME_KEYS: Record<string, string> = {
-  "cookie-banner": "nav.intastellarConsents",
+  "consents": "nav.intastellarConsents",
   analytics: "nav.intastellarAnalytics",
   shield: "nav.intastellarShield",
   "accounts-sign-in": "nav.intastellarAccounts",

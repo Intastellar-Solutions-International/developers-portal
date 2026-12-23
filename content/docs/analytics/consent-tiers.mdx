@@ -23,7 +23,7 @@ The embed checks consent state on every event — not only on page load. If a vi
 Consent state is resolved from two sources, checked in this order:
 
 1. **`window.intaCookieConsents`** — if you manage consent with your own CMP and set this object before the analytics script runs, the embed reads from it directly.
-2. **`IntastellarConsentSolution` cookie** — the cookie written by [Intastellar Consents](/docs/cookie-banner/v1). If both sources are present, `window.intaCookieConsents` takes precedence.
+2. **`IntastellarConsentSolution` cookie** — the cookie written by [Intastellar Consents](/docs/consents/v1). If both sources are present, `window.intaCookieConsents` takes precedence.
 
 ### Using your own CMP
 

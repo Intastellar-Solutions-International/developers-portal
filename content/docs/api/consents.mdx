@@ -5,9 +5,9 @@ order: 10
 lastUpdated: "2026-12-06"
 related:
   - title: window.INTA (JSON Schema)
-    href: /docs/cookie-banner/javascript/inta-schema
+    href: /docs/consents/javascript/inta-schema
   - title: Events and API
-    href: /docs/cookie-banner/javascript/events-and-api
+    href: /docs/consents/javascript/events-and-api
 ---
 
 # Intastellar Consents
@@ -20,7 +20,7 @@ Intastellar Consents runs in the browser. Today you integrate it through a scrip
 GET https://cdn.intastellar.eu/uc.js
 ```
 
-Load it once, at the top of `<head>`, right after `window.INTA` ([Quickstart](/docs/cookie-banner/quickstart)).
+Load it once, at the top of `<head>`, right after `window.INTA` ([Quickstart](/docs/consents/quickstart)).
 
 ## Configuration: `window.INTA`
 
@@ -29,12 +29,12 @@ Load it once, at the top of `<head>`, right after `window.INTA` ([Quickstart](/d
 | `policy_link` | string | Privacy policy URL (required, must be reachable) |
 | `settings.rootDomain` | string | Cookie domain, e.g. `example.com` |
 | `settings.company` | string | Name shown in the banner |
-| `settings.gtagId` | string | Google tag ID for [Consent Mode v2](/docs/cookie-banner/google-consent-mode) |
+| `settings.gtagId` | string | Google tag ID for [Consent Mode v2](/docs/consents/google-consent-mode) |
 | `settings.color`, `settings.logo`, `settings.design`, `settings.arrange` | string | Appearance |
 | `settings.requiredCookies` | string[] | Strictly necessary cookie names |
 | `settings.keepInLocalStorage` | string[] | localStorage keys preserved across consent flows |
 
-Full reference, with a downloadable JSON Schema: [`window.INTA`](/docs/cookie-banner/javascript/inta-schema).
+Full reference, with a downloadable JSON Schema: [`window.INTA`](/docs/consents/javascript/inta-schema).
 
 ## Event: `cookie_consent_update`
 
@@ -44,6 +44,6 @@ Pushed to `window.dataLayer` whenever the visitor changes consent:
 window.dataLayer.push({ event: "cookie_consent_update", /* consent fields */ });
 ```
 
-Use it as a GTM **Custom Event** trigger. Field details: [Events and API](/docs/cookie-banner/javascript/events-and-api).
+Use it as a GTM **Custom Event** trigger. Field details: [Events and API](/docs/consents/javascript/events-and-api).
 
 {/* TODO(Felix): list any server-side Consents endpoints (for example consent log export, banner configuration, or domain management), each with method, path, authentication, request, and response. None are defined in this repository. */}

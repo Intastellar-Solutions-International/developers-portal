@@ -24,7 +24,7 @@ import { ShortcutHint } from "~/components/shortcut-hint";
  * sidebar, so titles come localized from the docs themselves). Missing pages are skipped.
  */
 const FEATURED: Record<string, string[]> = {
-  "cookie-banner": ["javascript/getting-started", "frameworks/nextjs", "google-tag-manager", "shopify", "wordpress/getting-started"],
+  "consents": ["javascript/getting-started", "frameworks/nextjs", "google-tag-manager", "shopify", "wordpress/getting-started"],
   analytics: ["getting-started", "custom-events", "consent-tiers", "dashboard"],
   shield: ["getting-started", "javascript-forms", "php-library", "siteverify-api"],
   "accounts-sign-in": ["web/getting-started", "web/integrating-react-and-javascript", "web/plain-html-css-js", "web/partner-sites", "web/sessions-and-cookies"],
@@ -33,7 +33,7 @@ const FEATURED: Record<string, string[]> = {
 
 /** Product marks from public/images/products (the API reference has none). */
 const PRODUCT_MARK: Record<string, string> = {
-  "cookie-banner": "/images/products/consents.svg",
+  "consents": "/images/products/consents.svg",
   analytics: "/images/products/analytics.svg",
   shield: "/images/products/shield.svg",
   "accounts-sign-in": "/images/products/accounts.svg",
@@ -238,16 +238,16 @@ export default function DocsIndex() {
   const { t } = useI18n();
   const lp = (path: string) => withLocalePrefix(path, locale);
 
-  const vCb = getDefaultVersionSlug("cookie-banner");
+  const vCb = getDefaultVersionSlug("consents");
   const productCards = cards.filter((c) => c.slug !== "api");
   const apiCard = cards.find((c) => c.slug === "api");
 
-  const debuggingHref = docHref(locale, "cookie-banner", vCb, "debugging");
+  const debuggingHref = docHref(locale, "consents", vCb, "debugging");
   const faq = [
     { q: "docs.faqBannerQ", a: "docs.faqBannerA", link: "docs.faqBannerLink", href: `${debuggingHref}#${DEBUGGING_ANCHORS[locale].banner}` },
     { q: "docs.faqPersistQ", a: "docs.faqPersistA", link: "docs.faqPersistLink", href: `${debuggingHref}#${DEBUGGING_ANCHORS[locale].persist}` },
-    { q: "docs.faqSpaQ", a: "docs.faqSpaA", link: "docs.faqSpaLink", href: docHref(locale, "cookie-banner", vCb, "javascript/spa-and-ssr") },
-    { q: "docs.faqGcmQ", a: "docs.faqGcmA", link: "docs.faqGcmLink", href: docHref(locale, "cookie-banner", vCb, "google-consent-mode") },
+    { q: "docs.faqSpaQ", a: "docs.faqSpaA", link: "docs.faqSpaLink", href: docHref(locale, "consents", vCb, "javascript/spa-and-ssr") },
+    { q: "docs.faqGcmQ", a: "docs.faqGcmA", link: "docs.faqGcmLink", href: docHref(locale, "consents", vCb, "google-consent-mode") },
     { q: "docs.faqHelpQ", a: "docs.faqHelpA", link: "docs.faqHelpLink", href: "https://help.intastellar.eu/" },
   ] as const;
 

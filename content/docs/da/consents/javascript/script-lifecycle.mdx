@@ -1,0 +1,40 @@
+---
+title: Script lifecycle
+description: Indlæsningsrækkefølge, blokering og målingsforventninger for uc.js.
+sidebar_label: Script lifecycle
+order: 18
+lastUpdated: "2026-04-09"
+related:
+  - title: Hurtigstart
+    href: /docs/consents/quickstart
+  - title: Kom i gang (JavaScript)
+    href: /docs/consents/javascript/getting-started
+  - title: Google Tag Manager
+    href: /docs/consents/google-tag-manager
+---
+
+# Script lifecycle (JavaScript)
+
+Følg [Hurtigstart](/docs/consents/quickstart) først til en minimal installation.
+
+## Indlæsningsrækkefølge
+
+1. Definér **`window.INTA`** i et inline `<script>` i `<head>`.
+2. Indlæs **`https://cdn.intastellar.eu/uc.js`** umiddelbart efter (se [Hurtigstart](/docs/consents/quickstart) eller [Kom i gang](/docs/consents/javascript/getting-started)).
+
+At placere begge **tidligt i `<head>`** mindsker risikoen for, at analyse- eller marketing-tags kører før CMP initialiseres.
+
+## Blokering og samtykke
+
+Ikke-væsentlige trackere er **blokeret, indtil besøgenden træffer et valg** (accept / afvisning / granulært, efter produktadfærd). Efter håndhævelse:
+
+- **Analyse- og annoncemetrics kan falde** sammenlignet med et ubegrænset setup. Det er **forventet**, når samtykke anvendes ærligt.
+- Tags, der respekterer Consent Mode (eller jeres GTM-triggers), bør stadig modtage **korrekte samtykkesignaler** efter valg, så rapportering forbliver i overensstemmelse.
+
+## Samtykkelagring og bevis
+
+På **betalte / platform**-niveauer kan samtykkebeslutninger **logges** til revision og rapportering—se [planer og priser](https://intastellar.eu/pricing) på den offentlige side. Det gratis banner håndhæver stadig UI og blokering; opbevaring og eksport afhænger af jeres plan.
+
+## Offentlig JavaScript-API
+
+Til **GTM** pusher banneret **`cookie_consent_update`** til **`dataLayer`**, når samtykke ændres—se [Begivenheder og API](/docs/consents/javascript/events-and-api). Til andre navngivne hooks eller en fuld programmatisk API-overflade: bekræft den nyeste reference for jeres deployment. Denne side dokumenterer **konfiguration** (`window.INTA`) og **indlæsningsrækkefølge**; der er ingen dokumenteret global `window.IntastellarConsents.*` her.

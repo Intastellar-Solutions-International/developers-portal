@@ -1,0 +1,40 @@
+---
+title: Script lifecycle
+description: Ordem de carregamento, comportamento de bloqueio e expectativas de medição para uc.js.
+sidebar_label: Script lifecycle
+order: 18
+lastUpdated: "2026-04-09"
+related:
+  - title: Início rápido
+    href: /docs/consents/quickstart
+  - title: Primeiros passos (JavaScript)
+    href: /docs/consents/javascript/getting-started
+  - title: Google Tag Manager
+    href: /docs/consents/google-tag-manager
+---
+
+# Script lifecycle (JavaScript)
+
+Para uma instalação mínima, siga primeiro o [Início rápido](/docs/consents/quickstart).
+
+## Ordem de carregamento
+
+1. Defina **`window.INTA`** em um `<script>` inline no `<head>`.
+2. Carregue **`https://cdn.intastellar.eu/uc.js`** logo em seguida (veja [Início rápido](/docs/consents/quickstart) ou [Primeiros passos](/docs/consents/javascript/getting-started)).
+
+Colocar ambos **cedo no `<head>`** reduz a chance de tags de análise ou marketing rodarem antes da CMP inicializar.
+
+## Bloqueio e consentimento
+
+Rastreadores não essenciais ficam **bloqueados até o visitante fazer uma escolha** (aceitar / recusar / granular, conforme o produto). Após a aplicação:
+
+- **Métricas de análise e anúncios podem diminuir** em comparação com um setup sem restrições. Isso é **esperado** quando o consentimento é aplicado de forma honesta.
+- Tags que respeitam o Consent Mode (ou seus triggers GTM) ainda devem receber **sinais de consentimento corretos** após a escolha para que o relatório permaneça em conformidade.
+
+## Armazenamento de consentimento e prova
+
+Em níveis **pagos / plataforma**, decisões de consentimento podem ser **registradas** para auditoria e relatórios—veja [planos e preços](https://intastellar.eu/pricing) no site público. O banner gratuito ainda aplica UI e bloqueio; retenção e exportação dependem do seu plano.
+
+## API JavaScript pública
+
+Para **GTM**, o banner envia **`cookie_consent_update`** para **`dataLayer`** quando o consentimento muda—veja [Eventos e API](/docs/consents/javascript/events-and-api). Para outros hooks nomeados ou uma superfície API programática completa, confirme a referência mais recente do seu deployment. Esta página documenta **configuração** (`window.INTA`) e **ordem de carregamento**; não há global documentado `window.IntastellarConsents.*` aqui.

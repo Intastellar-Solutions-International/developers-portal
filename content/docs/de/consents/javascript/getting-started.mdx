@@ -1,0 +1,66 @@
+---
+title: Erste Schritte
+description: Vollständige JavaScript-Installation—Snippet mit gängigen Optionen, Datenschutz-URL und Links zu Schnellstart und Schema.
+order: 10
+lastUpdated: "2026-04-08"
+related:
+  - title: Schnellstart
+    href: /docs/consents/quickstart
+  - title: window.INTA JSON Schema
+    href: /docs/consents/javascript/inta-schema
+  - title: SPAs und SSR
+    href: /docs/consents/javascript/spa-and-ssr
+  - title: Skript-Lebenszyklus
+    href: /docs/consents/javascript/script-lifecycle
+  - title: Integrationsübersicht
+    href: /docs/consents/integrations-overview
+  - title: Darstellung und Verhalten anpassen
+    href: /docs/consents/javascript/customize
+---
+
+# Erste Schritte (JavaScript)
+
+Für eine **minimale Ersteinrichtung** (~2 Minuten) nutzen Sie den **[Schnellstart](/docs/consents/quickstart)** — kleines Snippet, klare Prüfschritte.
+
+Diese Seite ist die **vollständige** Installationsreferenz: gängige `settings`-Felder, optionales `gtagId` und Platzhalter für Branding. Dieselbe Konfigurationsform finden Sie auf der öffentlichen [Intastellar Consents](https://intastellar.eu/consents)-Übersicht. [Pläne und Preise](https://intastellar.eu/pricing) stehen auf der Produktseite.
+
+**Frameworks:** [SPAs und SSR (Next.js usw.)](/docs/consents/javascript/spa-and-ssr)
+
+```html
+<script>
+  window.INTA = {
+    policy_link: "https://yourdomain.com/privacy-policy",
+    settings: {
+      rootDomain: "yourdomain.com",
+      company: "yourcompany",
+      arrange: "ltr",
+      color: "#000000",
+      logo: "https://yourdomain.com/logo.png",
+      design: "overlay",
+      gtagId: "G-XXXXXXXXXX",
+      requiredCookies: [],
+      keepInLocalStorage: [],
+    },
+  };
+</script>
+<script src="https://cdn.intastellar.eu/uc.js"></script>
+```
+
+Ersetzen Sie Platzhalter durch Domain, Firmenname, Farben, Logo-URL und Mess-IDs. Lassen Sie `gtagId` weg, bis Sie Google-Tags nutzen; siehe [Schnellstart](/docs/consents/quickstart) Schritt 2.
+
+## URL der Datenschutzerklärung
+
+Tragen Sie eine erreichbare Datenschutz-URL ein. Nutzen Sie `policy_link` und/oder `settings.privacy_policy` auf `window.INTA`. Fehlende oder ungültige URLs sind ein häufiger Grund, warum das Banner unsichtbar bleibt — siehe [FAQ](/docs#faq) auf der Dokumentations-Startseite.
+
+## Verwandt
+
+- [Schnellstart](/docs/consents/quickstart)
+- [`window.INTA`-Referenz (JSON Schema)](/docs/consents/javascript/inta-schema)
+- [Skript-Lebenszyklus](/docs/consents/javascript/script-lifecycle)
+- [Ereignisse und API](/docs/consents/javascript/events-and-api)
+- [Integrationsübersicht](/docs/consents/integrations-overview)
+- [Google Consent Mode](/docs/consents/google-consent-mode)
+- [Anpassen](/docs/consents/javascript/customize)
+- [iFrames](/docs/consents/javascript/iframes)
+- [Logo hinzufügen](/docs/consents/javascript/logo)
+- [Ausprobieren](/docs/consents/javascript/try-out)

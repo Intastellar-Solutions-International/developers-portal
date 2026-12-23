@@ -5,7 +5,7 @@ export type DocsVersion = { slug: string; label: string };
 
 /** Per-product doc versions (URL segment after /docs/:product/). */
 export const DOCS_PRODUCT_VERSIONS: Record<string, DocsVersion[]> = {
-  "cookie-banner": [{ slug: "v1", label: "v1" }],
+  "consents": [{ slug: "v1", label: "v1" }],
   "accounts-sign-in": [{ slug: "v1", label: "v1" }],
 };
 

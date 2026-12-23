@@ -1,0 +1,40 @@
+---
+title: Skript-Lebenszyklus
+description: Ladereihenfolge, Blockierverhalten und Messerwartungen für uc.js.
+sidebar_label: Skript-Lebenszyklus
+order: 18
+lastUpdated: "2026-04-09"
+related:
+  - title: Schnellstart
+    href: /docs/consents/quickstart
+  - title: Erste Schritte (JavaScript)
+    href: /docs/consents/javascript/getting-started
+  - title: Google Tag Manager
+    href: /docs/consents/google-tag-manager
+---
+
+# Skript-Lebenszyklus (JavaScript)
+
+Für eine minimale Installation zuerst den [Schnellstart](/docs/consents/quickstart) befolgen.
+
+## Ladereihenfolge
+
+1. **`window.INTA`** in einem Inline-`<script>` im `<head>` definieren.
+2. Direkt danach **`https://cdn.intastellar.eu/uc.js`** laden (siehe [Schnellstart](/docs/consents/quickstart) oder [Erste Schritte](/docs/consents/javascript/getting-started)).
+
+Beides **früh im `<head>`** zu platzieren verringert das Risiko, dass Analytics- oder Marketing-Tags vor der CMP-Initialisierung laufen.
+
+## Blockierung und Einwilligung
+
+Nicht notwendige Tracker sind **bis zur Besucherentscheidung blockiert** (Akzeptieren / Ablehnen / granular, je nach Produkt). Nach Durchsetzung:
+
+- **Analytics- und Werbe-KPIs können** im Vergleich zu einem uneingeschränkten Setup **sinken**. Das ist bei ehrlicher Einwilligung **erwartbar**.
+- Tags, die den Consent Mode respektieren (oder Ihre GTM-Trigger), sollten nach der Wahl weiterhin **korrekte Einwilligungssignale** erhalten, damit Reporting konform bleibt.
+
+## Speicherung und Nachweis
+
+In **kostenpflichtigen / Plattform**-Tarifen können Einwilligungsentscheidungen für Audit und Reporting **protokolliert** werden — siehe [Pläne und Preise](https://intastellar.eu/pricing) auf der öffentlichen Seite. Das kostenlose Banner setzt UI und Blockierung um; Aufbewahrung und Export hängen vom Tarif ab.
+
+## Öffentliche JavaScript-API
+
+Für **GTM** pusht das Banner bei Einwilligungsänderung **`cookie_consent_update`** in **`dataLayer`** — siehe [Ereignisse und API](/docs/consents/javascript/events-and-api). Für andere benannte Hooks oder eine vollständige programmatische API-Oberfläche bestätigen Sie die aktuelle Referenz Ihres Deployments. Diese Seite dokumentiert **Konfiguration** (`window.INTA`) und **Ladereihenfolge**; hier gibt es kein dokumentiertes globales `window.IntastellarConsents.*`.

@@ -77,7 +77,7 @@ export function buildGlobalSeoJsonLdMeta(): MetaDescriptor[] {
         "@type": "SoftwareApplication",
         "@id": consentsSoftwareId,
         name: "Intastellar Consents",
-        url: absoluteUrl("/docs/cookie-banner"),
+        url: absoluteUrl("/docs/consents"),
         applicationCategory: "Consent Management Platform",
         provider: {
           "@type": "Organization",

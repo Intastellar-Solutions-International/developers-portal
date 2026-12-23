@@ -1,0 +1,54 @@
+---
+title: Shopify
+description: Installieren Sie Intastellar Consents auf Shopify mit der offiziellen App aus dem Shopify App Store – ganz ohne Theme-Code.
+order: 70
+lastUpdated: "2026-12-07"
+related:
+  - title: Integrationen mit Drittanbietern
+    href: /docs/consents/integrations-overview
+  - title: Google Consent Mode
+    href: /docs/consents/google-consent-mode
+---
+
+# Shopify
+
+Intastellar Consents gibt es als **offizielle Shopify-App**. Die App fügt das Banner automatisch in Ihren Shop ein, Sie müssen also keinen Theme-Code bearbeiten.
+
+## Die Shopify-App installieren
+
+1. Öffnen Sie [Intastellar Consents im Shopify App Store](https://apps.shopify.com/intastellar-consents).
+2. Wählen Sie **Installieren** und genehmigen Sie die App für Ihren Shop.
+3. Folgen Sie der Einrichtung in der App, um die URL Ihrer Datenschutzerklärung und die Banner-Einstellungen einzugeben.
+4. Aktivieren Sie die App-Einbettung: Gehen Sie im Shopify-Adminbereich zu **Onlineshop → Themes**, wählen Sie bei Ihrem aktiven Theme **Anpassen**, öffnen Sie im Theme-Editor **App-Einbettungen** (App embeds), schalten Sie **Intastellar Consents** ein und wählen Sie **Speichern**.
+
+App-Einbettungen werden pro Theme aktiviert. Wenn Sie später ein anderes Theme veröffentlichen, aktivieren Sie die Einbettung auch dort.
+
+Die URL Ihrer Datenschutzerklärung muss eine erreichbare **HTTPS**-Seite sein, zum Beispiel die Datenschutzerklärung Ihres Shops unter **Einstellungen → Richtlinien**. Ist sie nicht erreichbar, bleibt das Banner verborgen.
+
+## Umstieg von einer manuellen Einbindung
+
+Wenn Sie das Intastellar-Snippet vor Erscheinen der App in **`theme.liquid`** eingefügt haben, entfernen Sie es nach der Installation der App:
+
+1. Gehen Sie im Shopify-Adminbereich zu **Onlineshop → Themes** und wählen Sie bei Ihrem aktiven Theme **⋯ → Code bearbeiten**.
+2. Öffnen Sie unter **Layout** die Datei **`theme.liquid`**.
+3. Löschen Sie den `window.INTA`-Skriptblock und das Tag `<script src="https://cdn.intastellar.eu/uc.js">` und speichern Sie.
+
+Zwei Kopien von `uc.js` auf einer Seite setzen die Einwilligungswahl zurück – behalten Sie also nur die App.
+
+## Checkout und Kundenkonten
+
+Die App-Einbettung läuft auf den Seiten Ihres **Onlineshop-Themes**. Shopify lädt Theme-App-Einbettungen weder im **Checkout** noch auf den neuen Seiten für **Kundenkonten**, daher erscheint das Banner dort nicht.
+
+## Prüfen, ob es funktioniert
+
+Öffnen Sie Ihren Shop in einem privaten Fenster. Das Banner sollte erscheinen, und unter DevTools → Netzwerk sollte `uc.js` genau einmal (nicht zweimal) von `cdn.intastellar.eu` laden. Akzeptieren oder ablehnen und neu laden: Die Wahl sollte bestehen bleiben. Erscheint das Banner nicht, prüfen Sie, ob die App-Einbettung für Ihr **veröffentlichtes** Theme aktiviert ist.
+
+## Datenschutzerklärung
+
+Mit der Einbindung stimmen Sie der [Datenschutzerklärung für das Cookie-Banner](https://intastellar.eu/legal/privacy) zu.
+
+## Verwandt
+
+- [Integrationen mit Drittanbietern](/docs/consents/integrations-overview)
+- [Google Consent Mode](/docs/consents/google-consent-mode)
+- [Dokumentations-Start](/docs/consents)

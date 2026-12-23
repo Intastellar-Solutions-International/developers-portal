@@ -1,0 +1,56 @@
+---
+title: Shopify
+description: Install Intastellar Consents on Shopify with the official app from the Shopify App Store — no theme code needed.
+order: 70
+lastUpdated: "2026-12-07"
+related:
+  - title: Integrations overview
+    href: /docs/consents/integrations-overview
+  - title: Google Consent Mode v2
+    href: /docs/consents/google-consent-mode
+---
+
+# Shopify
+
+Intastellar Consents is available as an **official Shopify app**. The app adds the banner to your storefront for you, so you don't need to edit your theme code.
+
+## Install the Shopify app
+
+1. Open [Intastellar Consents on the Shopify App Store](https://apps.shopify.com/intastellar-consents).
+2. Choose **Install** and approve the app for your store.
+3. Follow the setup in the app to enter your privacy policy URL and banner settings.
+4. Turn on the App embed: in Shopify admin go to **Online Store → Themes**, choose **Customize** on your live theme, open **App embeds** in the theme editor, switch on **Intastellar Consents**, and choose **Save**.
+
+{/* TODO(Felix): list which settings the app exposes (for example privacy policy URL, colours, logo, Google Consent Mode ID). */}
+
+App embeds are switched on per theme. If you publish a different theme later, turn the embed on there too.
+
+Your privacy policy URL must be a live **HTTPS** page, for example your store's privacy policy under **Settings → Policies**. If it isn't reachable, the banner stays hidden.
+
+## Moving from a manual install
+
+If you added the Intastellar snippet to **`theme.liquid`** before the app existed, remove it after you install the app:
+
+1. In Shopify admin go to **Online Store → Themes**, then choose **⋯ → Edit code** on your live theme.
+2. Under **Layout**, open **`theme.liquid`**.
+3. Delete the `window.INTA` script block and the `<script src="https://cdn.intastellar.eu/uc.js">` tag, then save.
+
+Two copies of `uc.js` on a page make the consent choice reset, so keep only the app.
+
+## Checkout and customer accounts
+
+The App embed runs on your **Online Store theme** pages. Shopify doesn’t load theme App embeds on **checkout** or on the new **customer accounts** pages, so the banner doesn’t appear there.
+
+## Verify it works
+
+Open your storefront in a private window. The banner should appear, and DevTools → Network should show `uc.js` loading from `cdn.intastellar.eu` once (not twice). Accept or reject, then reload: the choice should persist. If the banner doesn’t appear, check that the App embed is on for your **published** theme.
+
+## Privacy policy
+
+By implementing the solution you agree to the [cookie banner privacy policy](https://intastellar.eu/legal/privacy).
+
+## Related
+
+- [Integrations overview](/docs/consents/integrations-overview)
+- [Google Consent Mode v2](/docs/consents/google-consent-mode)
+- [Documentation home](/docs/consents)

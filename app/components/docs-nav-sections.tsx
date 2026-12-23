@@ -10,7 +10,7 @@ export type ExtraNavSection = {
 
 /** Product names come from i18n; unknown slugs fall back to the index page title, then a title-cased slug. */
 const PRODUCT_NAME_KEYS: Record<string, string> = {
-  "cookie-banner": "nav.intastellarConsents",
+  "consents": "nav.intastellarConsents",
   analytics: "nav.intastellarAnalytics",
   "accounts-sign-in": "nav.intastellarAccounts",
   shield: "nav.intastellarShield",
@@ -51,7 +51,7 @@ export function DocsNavSections({
   product: string;
   /** From the product's index.mdx front matter */
   productTitle?: string;
-  /** Versioned product root, e.g. /docs/cookie-banner/v1 */
+  /** Versioned product root, e.g. /docs/consents/v1 */
   productRootHref: string;
   sections: SidebarSection[];
   extraSections?: ExtraNavSection[];
