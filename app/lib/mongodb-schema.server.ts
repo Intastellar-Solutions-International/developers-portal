@@ -12,6 +12,9 @@ export const STATUS_SNAPSHOT_COLLECTION = "platform_status";
 /** Append-only cron runs for per-monitor timelines (TTL on `checkedAt`). */
 export const STATUS_HISTORY_COLLECTION = "platform_status_history";
 
+/** Hourly per-monitor summaries of cron runs (long-range timelines and uptime; TTL on `hour`). */
+export const STATUS_HOURLY_COLLECTION = "platform_status_hourly";
+
 /** Scheduled maintenance windows managed from `/internal/status-ops` (merged with env). */
 export const STATUS_MAINTENANCE_DB_COLLECTION = "status_maintenance_windows";
 
@@ -157,6 +160,19 @@ async function ensureStatusHistoryCollection(db: Db): Promise<void> {
   );
 }
 
+/** Longer than the largest STATUS_HISTORY_WINDOW_HOURS (365 days); one small document per hour. */
+const STATUS_HOURLY_TTL_SECONDS = 400 * 24 * 60 * 60;
+
+async function ensureStatusHourlyCollection(db: Db): Promise<void> {
+  if (!(await collectionExists(db, STATUS_HOURLY_COLLECTION))) {
+    await db.createCollection(STATUS_HOURLY_COLLECTION);
+  }
+  const col = db.collection(STATUS_HOURLY_COLLECTION);
+  // Upsert key, and the lock for the one-time backfill marker.
+  await col.createIndex({ hour: 1, region: 1 }, { unique: true, name: "hour_region_unique" });
+  await col.createIndex({ hour: 1 }, { name: "hour_1_ttl", expireAfterSeconds: STATUS_HOURLY_TTL_SECONDS });
+}
+
 async function ensureStatusMaintenanceDbCollection(db: Db): Promise<void> {
   if (!(await collectionExists(db, STATUS_MAINTENANCE_DB_COLLECTION))) {
     await db.createCollection(STATUS_MAINTENANCE_DB_COLLECTION);
@@ -207,6 +223,7 @@ export async function ensureMongoDbSchema(db: Db): Promise<void> {
         await ensureApiKeysCollection(db);
         await ensureStatusSnapshotCollection(db);
         await ensureStatusHistoryCollection(db);
+        await ensureStatusHourlyCollection(db);
         await ensureStatusMaintenanceDbCollection(db);
         await ensureStatusManualIncidentsCollection(db);
         await ensureStatusNotifySubscriptionsCollection(db);

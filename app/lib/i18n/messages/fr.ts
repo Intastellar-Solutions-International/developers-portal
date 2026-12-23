@@ -700,14 +700,14 @@ export const fr: MessageTree = {
     footnoteP2a: "Configurez les cibles avec",
     footnoteP2b: "(remplacement complet) ou",
     footnoteP2c:
-      "(ajout). Une vérification est considérée comme réussie lorsque le statut HTTP est strictement inférieur à 500. Le journal d’incidents liste les exécutions en échec dans cette fenêtre, avec le texte d’erreur de la sonde lorsqu’il est enregistré.",
+      "(ajout). Une vérification réussit uniquement sur une réponse HTTP 2xx après redirections. Le journal d’incidents montre les exécutions cron enregistrées où une cible a échoué, avec le message d’erreur de la sonde s’il a été enregistré.",
     footnoteP2d:
-      "Chronologies, journal d’incidents et tendances de latence partagent le même stock roulant : les {{hours}} dernières heures (UTC), jusqu’à {{maxRows}} échantillons par requête (TTL Mongo ~14 jours). Le pourcentage de disponibilité en tête utilise la même fenêtre : une exécution ne compte comme « up » que si toutes les cibles ont réussi et que l’instant est hors incidents opérateur et maintenance applicables. Réglez STATUS_HISTORY_WINDOW_HOURS et STATUS_HISTORY_MAX_ROWS. Heures en UTC. Les nouvelles lignes d’historique enregistrent par cible",
+      "Les chronologies, les tendances de latence et la disponibilité principale utilisent des synthèses horaires par moniteur sur les {{hours}} dernières heures (UTC), conservées environ 400 jours. Le journal d’incidents lit les exécutions individuelles, conservées 14 jours (jusqu’à {{maxRows}} exécutions échouées par chargement). La disponibilité principale ne compte une exécution comme « up » que si toutes les cibles ont réussi et que l’instant est hors incidents opérateur et maintenance applicables. Réglez STATUS_HISTORY_WINDOW_HOURS et STATUS_HISTORY_MAX_ROWS. Heures en UTC. Les nouvelles lignes d’historique enregistrent par cible",
     footnoteP2e:
       " ; les lignes plus anciennes alimentent encore les segments haut/bas jusqu’à expiration.",
     incidentHeading: "Journal des incidents",
     incidentEmptyBody:
-      "Un incident est une exécution cron stockée où au moins une cible était indisponible (HTTP 5xx, délai dépassé ou pas de réponse — mêmes règles que les vérifications en direct). Si tout l’historique récent a réussi, cette liste reste vide.",
+      "Un incident est une exécution cron enregistrée où au moins une cible a échoué (réponse hors 2xx, délai dépassé ou absence de réponse — mêmes règles que les vérifications en direct). Si tout l’historique récent a réussi, cette liste reste vide.",
     incidentListIntro:
       "Regroupées par moniteur. Pour chaque cible, les exécutions échouées consécutives avec le même message de sonde sont fusionnées sur une ligne avec une plage horaire UTC (groupes les plus récents en premier), dans la même fenêtre glissante que les chronologies et la disponibilité. Les messages proviennent de la sonde lorsque c’est possible ; les entrées plus anciennes peuvent n’indiquer qu’une raison générique.",
     degraded: "Dégradé",
@@ -792,20 +792,20 @@ export const fr: MessageTree = {
     trustBulletFrequency:
       "Cadence : en production environ une fois par minute (configuration cron de votre projet).",
     trustBulletPass:
-      "Un contrôle est réussi lorsque le statut HTTP est strictement inférieur à 500 ; timeouts et erreurs réseau comptent comme échecs.",
+      "Une vérification réussit uniquement sur une réponse HTTP 2xx (après redirections) ; tout autre statut, les délais dépassés et les erreurs réseau comptent comme des échecs.",
     trustBulletHistory:
-      "Chronologies, journal d’incidents, tendances de latence et pourcentage de disponibilité en tête utilisent les vérifications stockées sur les {{hours}} dernières heures (UTC), jusqu’à {{maxRows}} échantillons par chargement (TTL MongoDB ~14 jours). Les incidents opérateur et la maintenance active comptent comme indisponibilité lorsqu’ils s’appliquent.",
+      "Les chronologies, les tendances de latence et le pourcentage de disponibilité principal utilisent des synthèses horaires de toutes les vérifications des {{hours}} dernières heures (UTC). Le journal d’incidents liste les vérifications échouées des 14 derniers jours. Le chiffre principal traite aussi les incidents opérateur actifs et la maintenance planifiée (lorsqu’ils s’appliquent) comme une indisponibilité.",
     trustBulletUtc: "Toutes les heures de cette page sont en UTC.",
     manualNoticesHeading: "Messages d’exploitation",
     manualNoticesIntro:
       "Mises à jour publiées par l’équipe en cas d’incident ou de suivi (séparées de l’historique automatique des sondes ci-dessous).",
-    manualPostedBy: "Publié par {{email}}",
+    manualPostedBy: "Publié par l’équipe Intastellar",
     manualResolvedPrefix: "Résolu",
     manualSeverityInvestigating: "Analyse en cours",
     manualSeverityIdentified: "Identifié",
     manualSeverityMonitoring: "Surveillance",
     manualSeverityResolved: "Résolu",
-    manualUpdateMeta: "Mise à jour · {{atLabel}} · {{email}}",
+    manualUpdateMeta: "Mise à jour · {{atLabel}}",
     manualUpdatesHeading: "Mises à jour",
     affectedMonitorsLabel: "Surveillances",
     subscribeRss: "S’abonner (RSS)",

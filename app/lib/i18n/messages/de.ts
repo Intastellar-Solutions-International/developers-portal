@@ -705,14 +705,14 @@ export const de: MessageTree = {
     footnoteP2a: "Ziele konfigurieren mit",
     footnoteP2b: "(vollständiger Ersatz) oder",
     footnoteP2c:
-      "(anhängen). Eine Prüfung gilt als bestanden, wenn der HTTP-Status unter 500 liegt. Das Incident-Log zeigt fehlgeschlagene Cron-Läufe in diesem Fenster, inkl. Prüftext wenn gespeichert.",
+      "(anhängen). Eine Prüfung gilt nur bei einer HTTP-2xx-Antwort nach Weiterleitungen als bestanden. Das Incident-Log zeigt gespeicherte Cron-Läufe, in denen ein Ziel fehlgeschlagen ist, inkl. Prüftext wenn gespeichert.",
     footnoteP2d:
-      "Zeitlinien, Incident-Log und Latenz-Trends nutzen denselben rollierenden Speicher: die letzten {{hours}} Stunden (UTC), bis zu {{maxRows}} Einträge pro Anfrage (14-Tage-TTL in Mongo). Die Kopf-Verfügbarkeit nutzt dasselbe Fenster: Läufe zählen nur als „vollständig up“, wenn alle Ziele bestanden haben und der Zeitpunkt außerhalb zutreffender Betreiber-Hinweise und Wartung liegt. Einstellbar mit STATUS_HISTORY_WINDOW_HOURS und STATUS_HISTORY_MAX_ROWS. Zeiten sind UTC. Neue Historienzeilen speichern pro Ziel",
+      "Zeitlinien, Latenz-Trends und die Kopf-Verfügbarkeit nutzen stündliche Zusammenfassungen pro Monitor über die letzten {{hours}} Stunden (UTC), aufbewahrt für etwa 400 Tage. Das Incident-Log liest einzelne Läufe, die 14 Tage aufbewahrt werden (bis zu {{maxRows}} fehlgeschlagene Läufe pro Abruf). Die Kopf-Verfügbarkeit zählt einen Lauf nur als „vollständig up“, wenn alle Ziele bestanden haben und der Zeitpunkt außerhalb zutreffender Betreiber-Hinweise und Wartung liegt. Einstellbar mit STATUS_HISTORY_WINDOW_HOURS und STATUS_HISTORY_MAX_ROWS. Zeiten sind UTC. Neue Historienzeilen speichern pro Ziel",
     footnoteP2e:
       "; ältere Zeilen steuern weiter Hoch/Tief-Segmente bis zum Ablauf.",
     incidentHeading: "Incident-Protokoll",
     incidentEmptyBody:
-      "Ein Incident ist ein gespeicherter Cron-Lauf, in dem mindestens ein Ziel ausgefallen ist (HTTP 5xx, Timeout oder keine Antwort — dieselben Regeln wie bei Live-Prüfungen). Wenn die jüngste Historie überall bestanden hat, bleibt diese Liste leer.",
+      "Ein Incident ist ein gespeicherter Cron-Lauf, in dem mindestens ein Ziel fehlgeschlagen ist (eine Antwort außerhalb von 2xx, ein Timeout oder keine Antwort — dieselben Regeln wie bei Live-Prüfungen). Wenn die jüngste Historie überall bestanden hat, bleibt diese Liste leer.",
     incidentListIntro:
       "Gruppiert nach Ziel/Monitor. Pro Ziel werden aufeinanderfolgende fehlgeschlagene Läufe mit derselben Prüfmeldung zu einer Zeile mit UTC-Zeitfenster zusammengefasst (neueste Gruppen zuerst), im selben rollierenden Fenster wie Zeitlinien und Verfügbarkeit. Meldungen stammen von der Prüfung wenn vorhanden; ältere Historienzeilen können nur einen generischen Grund zeigen.",
     degraded: "Beeinträchtigt",
@@ -797,20 +797,20 @@ export const de: MessageTree = {
     trustBulletFrequency:
       "Zeitplan: in Produktion etwa einmal pro Minute (Cron-Konfiguration Ihres Projekts).",
     trustBulletPass:
-      "Eine Prüfung gilt als bestanden, wenn der HTTP-Status unter 500 liegt; Timeouts und Netzwerkfehler zählen als fehlgeschlagen.",
+      "Eine Prüfung gilt nur bei einer HTTP-2xx-Antwort (nach Weiterleitungen) als bestanden; jeder andere Status, Timeouts und Netzwerkfehler zählen als fehlgeschlagen.",
     trustBulletHistory:
-      "Zeitlinien, Incident-Log, Latenz-Trends und die Kopf-Verfügbarkeit nutzen gespeicherte Prüfungen der letzten {{hours}} Stunden (UTC), bis zu {{maxRows}} Messungen pro Abruf (MongoDB-TTL etwa 14 Tage). Betreiber-Hinweise und Wartung werden in der Kopfzahl wie Ausfallzeit behandelt, wenn sie zutreffen.",
+      "Zeitlinien, Latenz-Trends und die Kopf-Verfügbarkeit nutzen stündliche Zusammenfassungen aller Prüfungen der letzten {{hours}} Stunden (UTC). Das Incident-Log listet einzelne fehlgeschlagene Prüfungen der letzten 14 Tage. Betreiber-Hinweise und Wartung werden in der Kopfzahl wie Ausfallzeit behandelt, wenn sie zutreffen.",
     trustBulletUtc: "Alle Zeiten auf dieser Seite sind UTC.",
     manualNoticesHeading: "Hinweise vom Betrieb",
     manualNoticesIntro:
       "Updates vom Team zu Vorfällen oder Nachverfolgung (getrennt von der automatisierten Prüfhistorie unten).",
-    manualPostedBy: "Veröffentlicht von {{email}}",
+    manualPostedBy: "Veröffentlicht vom Intastellar-Team",
     manualResolvedPrefix: "Gelöst",
     manualSeverityInvestigating: "In Analyse",
     manualSeverityIdentified: "Identifiziert",
     manualSeverityMonitoring: "Überwachung",
     manualSeverityResolved: "Behoben",
-    manualUpdateMeta: "Aktualisierung · {{atLabel}} · {{email}}",
+    manualUpdateMeta: "Aktualisierung · {{atLabel}}",
     manualUpdatesHeading: "Aktualisierungen",
     affectedMonitorsLabel: "Monitore",
     subscribeRss: "Abonnieren (RSS)",

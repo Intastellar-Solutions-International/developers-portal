@@ -696,14 +696,14 @@ export const da: MessageTree = {
     footnoteP2a: "Konfigurér mål med",
     footnoteP2b: "(fuld erstatning) eller",
     footnoteP2c:
-      "(tilføj). Et tjek tæller som bestået når HTTP-status er under 500. Incident-loggen viser fejlede cron-kørsler i samme vindue, inkl. prober-fejltekst når gemt.",
+      "(tilføj). Et tjek består kun ved et HTTP 2xx-svar efter omdirigeringer. Hændelsesloggen viser gemte cron-kørsler, hvor et mål fejlede, inkl. fejltekst fra tjekket når den er gemt.",
     footnoteP2d:
-      "Tidslinjer, incident-log og latenstrends bruger samme rullende lager: de seneste {{hours}} timer (UTC), op til {{maxRows}} prøver pr. forespørgsel (14 dages TTL i Mongo). Top-oppetidsprocenten bruger samme vindue: kørsler tæller kun som oppe, når alle mål bestod og tidspunktet er uden for gældende driftsmeddelelser og vedligehold. Juster med STATUS_HISTORY_WINDOW_HOURS og STATUS_HISTORY_MAX_ROWS. Tider er UTC. Nye historikrækker gemmer per-mål",
+      "Tidslinjer, latenstrends og den samlede oppetidsprocent bruger timeopsummeringer pr. monitor for de seneste {{hours}} timer (UTC), gemt i ca. 400 dage. Hændelsesloggen læser enkelte kørsler, som gemmes i 14 dage (op til {{maxRows}} fejlede kørsler pr. indlæsning). Den samlede oppetid tæller kun en kørsel som oppe, når alle mål bestod og tidspunktet er uden for gældende driftsmeddelelser og vedligehold. Juster med STATUS_HISTORY_WINDOW_HOURS og STATUS_HISTORY_MAX_ROWS. Tider er UTC. Nye historikrækker gemmer per-mål",
     footnoteP2e:
       "; ældre rækker styrer stadig op/ned-segmenter indtil udløb.",
     incidentHeading: "Incident-log",
     incidentEmptyBody:
-      "Et incident er en gemt cron-kørsel hvor mindst ét mål var nede (HTTP 5xx, timeout eller intet svar — samme regler som live-tjek). Hvis al nyere historik bestod, forbliver listen tom.",
+      "En hændelse er en gemt cron-kørsel, hvor mindst ét mål fejlede (et svar uden for 2xx, timeout eller intet svar — samme regler som de løbende tjek). Hvis alt i den seneste historik bestod, forbliver listen tom.",
     incidentListIntro:
       "Grupperet efter monitor. For hvert mål flettes på hinanden følgende fejlede kørsler med samme probe-besked til én række med UTC-tidsvindue (nyeste grupper først), i samme rullende vindue som tidslinjer og oppetid. Beskeder kommer fra prober når tilgængeligt; ældre historik kan kun vise en generisk årsag.",
     degraded: "Forringet",
@@ -788,20 +788,20 @@ export const da: MessageTree = {
     trustBulletFrequency:
       "Plan: i produktion ca. én gang i minuttet (dit projekts cron-konfiguration).",
     trustBulletPass:
-      "Et tjek består, når HTTP-status er under 500; timeouts og netværksfejl tæller som fejl.",
+      "Et tjek består kun ved et HTTP 2xx-svar (efter omdirigeringer); alle andre statuskoder, timeouts og netværksfejl tæller som fejlet.",
     trustBulletHistory:
-      "Tidslinjer, incident-log, latenstrends og top-oppetidsprocent bruger gemte tjek fra de seneste {{hours}} timer (UTC), op til {{maxRows}} prøver pr. indlæsning (MongoDB TTL ca. 14 dage). Aktive driftsmeddelelser og planlagt vedligehold tæller som nedetid i top-tallet, når de gælder.",
+      "Tidslinjer, latenstrends og den samlede oppetidsprocent bruger timeopsummeringer af alle tjek fra de seneste {{hours}} timer (UTC). Hændelsesloggen viser enkelte fejlede tjek fra de seneste 14 dage. Det samlede tal behandler også aktive driftsmeddelelser og planlagt vedligehold (når de gælder) som nedetid.",
     trustBulletUtc: "Alle tidspunkter på siden er UTC.",
     manualNoticesHeading: "Driftsmeddelelser",
     manualNoticesIntro:
       "Opdateringer fra teamet om hændelser eller opfølgning (adskilt fra automatisk probe-historik nedenfor).",
-    manualPostedBy: "Skrevet af {{email}}",
+    manualPostedBy: "Skrevet af Intastellar-teamet",
     manualResolvedPrefix: "Løst",
     manualSeverityInvestigating: "Undersøger",
     manualSeverityIdentified: "Identificeret",
     manualSeverityMonitoring: "Overvåger",
     manualSeverityResolved: "Løst",
-    manualUpdateMeta: "Opdatering · {{atLabel}} · {{email}}",
+    manualUpdateMeta: "Opdatering · {{atLabel}}",
     manualUpdatesHeading: "Opdateringer",
     affectedMonitorsLabel: "Overvågninger",
     subscribeRss: "Abonner (RSS)",

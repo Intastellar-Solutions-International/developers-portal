@@ -706,14 +706,14 @@ export const en = {
     footnoteP2a: "Configure targets with",
     footnoteP2b: "(full replace) or",
     footnoteP2c:
-      "(append). A check counts as passing when the HTTP status is below 500. The incident log shows stored cron runs where any target failed in that window, including probe error text when saved.",
+      "(append). A check passes only on an HTTP 2xx response after redirects. The incident log shows stored cron runs where any target failed, including probe error text when saved.",
     footnoteP2d:
-      "Timelines, the incident log, and latency trends use the same rolling store: the last {{hours}} hours (UTC), up to {{maxRows}} samples per request (14-day TTL in Mongo). The headline uptime percentage uses the same window: runs count as up only when every target passed and the run time is outside operator notices and maintenance windows that apply (global or to those targets). Tune with STATUS_HISTORY_WINDOW_HOURS and STATUS_HISTORY_MAX_ROWS. Times on this page are UTC. New history rows store per-target",
+      "Timelines, latency trends and the headline uptime percentage use hourly summaries per monitor over the last {{hours}} hours (UTC), kept for about 400 days. The incident log reads individual runs, kept for 14 days (up to {{maxRows}} failed runs per load). The headline uptime counts a run as up only when every target passed and it falls outside operator notices and maintenance windows that apply (global or to those targets). Tune with STATUS_HISTORY_WINDOW_HOURS and STATUS_HISTORY_MAX_ROWS. Times on this page are UTC. New history rows store per-target",
     footnoteP2e:
       "; older rows still drive up/down segments until they expire.",
     incidentHeading: "Incident log",
     incidentEmptyBody:
-      "An incident is a stored cron run where at least one target was down (HTTP 5xx, timeout, or no response — same rules as the live checks). If everything in recent history passed, this list stays empty.",
+      "An incident is a stored cron run where at least one target failed (a non-2xx response, a timeout, or no response — same rules as the live checks). If everything in recent history passed, this list stays empty.",
     incidentListIntro:
       "Grouped by monitor. For each target, consecutive failed runs with the same probe message are merged into one row with a UTC time window (newest groups first), within the same rolling window as timelines and uptime. Messages come from the probe when available; older history rows may only show a generic reason.",
     degraded: "Degraded",
@@ -798,20 +798,20 @@ export const en = {
     trustBulletFrequency:
       "Schedule: production runs about once per minute (your project’s cron configuration).",
     trustBulletPass:
-      "A check passes when the HTTP status is below 500; timeouts and network errors count as failed.",
+      "A check passes only on an HTTP 2xx response (after redirects); any other status, timeouts and network errors count as failed.",
     trustBulletHistory:
-      "Timelines, incident log, latency trends, and the headline uptime percentage use stored checks from the last {{hours}} hours (UTC), up to {{maxRows}} samples per load (MongoDB TTL about 14 days). The headline figure also treats active operator notices and scheduled maintenance (when they apply) like downtime for that run.",
+      "Timelines, latency trends and the headline uptime percentage use hourly summaries of every check from the last {{hours}} hours (UTC). The incident log lists individual failed checks from the last 14 days. The headline figure also treats active operator notices and scheduled maintenance (when they apply) like downtime.",
     trustBulletUtc: "All times on this page are UTC.",
     manualNoticesHeading: "Operator notices",
     manualNoticesIntro:
       "Updates posted by the team when we communicate an issue or follow-up (separate from automated probe history below).",
-    manualPostedBy: "Posted by {{email}}",
+    manualPostedBy: "Posted by the Intastellar team",
     manualResolvedPrefix: "Resolved",
     manualSeverityInvestigating: "Investigating",
     manualSeverityIdentified: "Identified",
     manualSeverityMonitoring: "Monitoring",
     manualSeverityResolved: "Resolved",
-    manualUpdateMeta: "Update · {{atLabel}} · {{email}}",
+    manualUpdateMeta: "Update · {{atLabel}}",
     manualUpdatesHeading: "Updates",
     affectedMonitorsLabel: "Monitors",
     subscribeRss: "Subscribe (RSS)",

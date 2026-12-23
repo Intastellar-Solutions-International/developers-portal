@@ -55,7 +55,6 @@ function mapUpdatesToPublic(
   const mapped = rows.map((u) => ({
     at: u.at.toISOString(),
     atLabel: formatDateTimeMediumUtc(u.at.toISOString()),
-    authorEmail: u.authorEmail,
     fromSeverity: u.fromSeverity,
     toSeverity: u.toSeverity,
     message: u.message,
@@ -79,7 +78,6 @@ function rowToPublic(
     severity: row.severity,
     createdAt: iso,
     createdAtLabel: formatDateTimeMediumUtc(iso),
-    authorEmail: row.authorEmail,
     resolvedAt: resolvedIso,
     resolvedAtLabel: resolvedIso ? formatDateTimeMediumUtc(resolvedIso) : null,
     affectedTargetIds: ids,

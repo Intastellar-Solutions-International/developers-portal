@@ -6,9 +6,12 @@ export { resolveRegionalSlices } from "./status-probe-result";
 
 const TIMEOUT_MS = 12_000;
 
-/** Treat as up when we get an HTTP response and status is not a server error (5xx). */
+/**
+ * Up only on a 2xx after redirects. Anything below 500 used to pass, so a page answering 404
+ * (a broken deploy, a moved route) showed green.
+ */
 function httpOk(status: number): boolean {
-  return status >= 200 && status < 500;
+  return status >= 200 && status < 300;
 }
 
 export async function probeStatusTarget(target: StatusTarget): Promise<StatusProbeResult> {

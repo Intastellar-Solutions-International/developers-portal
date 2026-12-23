@@ -19,10 +19,10 @@ export type ManualIncidentUpdateNotifyPayload = {
   updateMessage: string;
 };
 
+/** Public shape: no author address (it was scraped from the page); posts read "the Intastellar team". */
 export type ManualIncidentUpdatePublic = {
   at: string;
   atLabel: string;
-  authorEmail: string;
   fromSeverity: ManualIncidentSeverity;
   toSeverity: ManualIncidentSeverity;
   /** Trimmed operator note (may be empty if only severity changed). */
@@ -36,7 +36,6 @@ export type ManualIncidentPublic = {
   severity: ManualIncidentSeverity;
   createdAt: string;
   createdAtLabel: string;
-  authorEmail: string;
   resolvedAt: string | null;
   resolvedAtLabel: string | null;
   /** Monitor IDs from status targets (may be empty). */

@@ -53,9 +53,12 @@ function pluralUnit(n: number, [one, many]: [string, string]): string {
 export function formatWindowLabel(locale: Locale, hours: number): string {
   const units = WINDOW_UNITS[locale] ?? WINDOW_UNITS.en;
   const totalMinutes = Math.max(1, Math.round(hours * 60));
+  // From three days, whole days (rounded); below that, hours, so 42 hours never reads "1 day".
+  if (totalMinutes >= 72 * 60) {
+    return pluralUnit(Math.round(totalMinutes / (24 * 60)), units.day);
+  }
   if (totalMinutes >= 24 * 60) {
-    const days = Math.floor(totalMinutes / (24 * 60));
-    return pluralUnit(days, units.day);
+    return pluralUnit(Math.round(totalMinutes / 60), units.hour);
   }
   const h = Math.floor(totalMinutes / 60);
   const m = totalMinutes % 60;
@@ -370,11 +373,11 @@ export function finalizeStatusPageCopy(
   hours: number,
   maxRows: number,
   locale: Locale,
-  options?: { uptimeNarrativeHours?: number },
+  options?: { uptimeNarrativeHours?: number; timelineHours?: number },
 ): StatusPageCopy {
   const uptimeHours = options?.uptimeNarrativeHours ?? hours;
   const windowForUptime = formatWindowLabel(locale, uptimeHours);
-  const timelineWindow = formatWindowLabel(locale, hours);
+  const timelineWindow = formatWindowLabel(locale, options?.timelineHours ?? hours);
   return {
     ...base,
     statusHistoryWindowHours: hours,

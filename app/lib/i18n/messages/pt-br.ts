@@ -701,14 +701,14 @@ export const ptBr: MessageTree = {
     footnoteP2a: "Configure alvos com",
     footnoteP2b: "(substituição total) ou",
     footnoteP2c:
-      "(acrescentar). Uma verificação conta como OK quando o status HTTP é menor que 500. O log de incidentes lista execuções com falha nessa janela, incluindo texto de erro do probe quando salvo.",
+      "(acrescentar). Uma verificação só passa com uma resposta HTTP 2xx após redirecionamentos. O registro de incidentes mostra execuções cron armazenadas em que algum alvo falhou, incluindo o texto de erro da sonda quando salvo.",
     footnoteP2d:
-      "Linhas do tempo, log de incidentes e tendências de latência compartilham o mesmo armazenamento deslizante: as últimas {{hours}} horas (UTC), até {{maxRows}} amostras por solicitação (TTL de ~14 dias no Mongo). O percentual de disponibilidade no topo usa a mesma janela: só conta como “up” se todos os alvos passaram e o instante está fora de avisos da equipe e manutenção aplicáveis. Ajuste com STATUS_HISTORY_WINDOW_HOURS e STATUS_HISTORY_MAX_ROWS. Horários em UTC. Novas linhas de histórico armazenam por alvo",
+      "Linhas do tempo, tendências de latência e a disponibilidade principal usam resumos por hora por monitor nas últimas {{hours}} horas (UTC), mantidos por cerca de 400 dias. O registro de incidentes lê execuções individuais, mantidas por 14 dias (até {{maxRows}} execuções com falha por carregamento). A disponibilidade principal só conta uma execução como “up” se todos os alvos passaram e o instante está fora de avisos da equipe e manutenção aplicáveis. Ajuste com STATUS_HISTORY_WINDOW_HOURS e STATUS_HISTORY_MAX_ROWS. Horários em UTC. Novas linhas de histórico armazenam por alvo",
     footnoteP2e:
       "; linhas antigas ainda alimentam segmentos de alta/baixa até expirarem.",
     incidentHeading: "Log de incidentes",
     incidentEmptyBody:
-      "Um incidente é uma execução cron armazenada em que pelo menos um alvo estava fora (HTTP 5xx, timeout ou sem resposta — mesmas regras das verificações ao vivo). Se todo o histórico recente passou, esta lista fica vazia.",
+      "Um incidente é uma execução cron armazenada em que pelo menos um alvo falhou (resposta fora de 2xx, timeout ou sem resposta — mesmas regras das verificações ao vivo). Se todo o histórico recente passou, esta lista fica vazia.",
     incidentListIntro:
       "Agrupadas por monitor. Para cada alvo, execuções com falha consecutivas com a mesma mensagem do probe são unidas em uma linha com intervalo em UTC (grupos mais recentes primeiro), na mesma janela deslizante das linhas do tempo e da disponibilidade. As mensagens vêm do probe quando disponíveis; histórico antigo pode mostrar apenas um motivo genérico.",
     degraded: "Degradado",
@@ -793,20 +793,20 @@ export const ptBr: MessageTree = {
     trustBulletFrequency:
       "Agenda: em produção, cerca de uma vez por minuto (configuração de cron do projeto).",
     trustBulletPass:
-      "Uma verificação passa quando o status HTTP é menor que 500; timeouts e erros de rede contam como falha.",
+      "Uma verificação só passa com uma resposta HTTP 2xx (após redirecionamentos); qualquer outro status, timeouts e erros de rede contam como falha.",
     trustBulletHistory:
-      "Linhas do tempo, log de incidentes, tendências de latência e o percentual no topo usam verificações armazenadas nas últimas {{hours}} horas (UTC), até {{maxRows}} amostras por carregamento (TTL MongoDB ~14 dias). Avisos da equipe e manutenção ativa contam como indisponibilidade quando aplicáveis.",
+      "Linhas do tempo, tendências de latência e o percentual de disponibilidade principal usam resumos por hora de todas as verificações das últimas {{hours}} horas (UTC). O registro de incidentes lista verificações com falha dos últimos 14 dias. O número principal também trata avisos da equipe ativos e manutenção programada (quando se aplicam) como indisponibilidade.",
     trustBulletUtc: "Todos os horários nesta página estão em UTC.",
     manualNoticesHeading: "Avisos da equipe",
     manualNoticesIntro:
       "Atualizações publicadas pela equipe sobre incidentes ou acompanhamento (separadas do histórico automático de probes abaixo).",
-    manualPostedBy: "Publicado por {{email}}",
+    manualPostedBy: "Publicado pela equipe Intastellar",
     manualResolvedPrefix: "Resolvido",
     manualSeverityInvestigating: "Investigando",
     manualSeverityIdentified: "Identificado",
     manualSeverityMonitoring: "Monitorando",
     manualSeverityResolved: "Resolvido",
-    manualUpdateMeta: "Atualização · {{atLabel}} · {{email}}",
+    manualUpdateMeta: "Atualização · {{atLabel}}",
     manualUpdatesHeading: "Atualizações",
     affectedMonitorsLabel: "Monitores",
     subscribeRss: "Assinar (RSS)",

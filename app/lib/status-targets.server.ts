@@ -53,15 +53,29 @@ const DEFAULT_TARGETS: StatusTarget[] = [
     method: "HEAD",
   },
   {
+    // Same id as before the move off the old analytics.intastellarsolutions.com host, so its
+    // history continues.
     id: "analytics-collect-health",
     name: "Intastellar Consents — analytics collect (health)",
-    url: "https://analytics.intastellarsolutions.com/collect?health=1",
+    url: "https://analytics.consentsmanagement.com/collect?health=1",
   },
   {
     id: "shield-widget",
     name: "Spam protection widget (shield-widget)",
     url: "https://analytics.consentsmanagement.com/api/shield-widget",
     method: "HEAD",
+  },
+  {
+    id: "help-center",
+    name: "Help Center",
+    url: "https://help.intastellar.eu/",
+    method: "HEAD",
+  },
+  {
+    // The page third-party sites send users to for "Sign in with Intastellar".
+    id: "accounts-signin",
+    name: "Intastellar Accounts — sign-in",
+    url: "https://www.intastellaraccounts.com/signin/v2/ws/oauth/oauthchooser",
   },
 ];
 

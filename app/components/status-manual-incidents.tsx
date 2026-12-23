@@ -76,10 +76,7 @@ export function StatusManualIncidents({ incidents, copy }: Props) {
                       {ev.updates.map((u, i) => (
                         <li key={`${u.at}-${i}`}>
                           <p className="text-xs text-fg-subtle">
-                            {interpolate(copy.manualUpdateMeta, {
-                              atLabel: u.atLabel,
-                              email: u.authorEmail,
-                            })}
+                            {interpolate(copy.manualUpdateMeta, { atLabel: u.atLabel })}
                             {u.fromSeverity !== u.toSeverity ? (
                               <>
                                 {" "}
@@ -107,7 +104,7 @@ export function StatusManualIncidents({ incidents, copy }: Props) {
                   </p>
                 ) : null}
                 <p className="mt-2 text-xs text-fg-subtle">
-                  {interpolate(copy.manualPostedBy, { email: ev.authorEmail })}{" "}
+                  {copy.manualPostedBy}{" "}
                   ·{" "}
                   <time dateTime={ev.createdAt}>{ev.createdAtLabel}</time>
                   {ev.resolvedAt && ev.resolvedAtLabel ? (
