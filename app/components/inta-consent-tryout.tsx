@@ -95,7 +95,7 @@ function buildDefaultInta(
       color: "#059669",
       design: "overlay",
       language: "english",
-      logo: "https://www.intastellarsolutions.com/assets/logos/intastellar-new-planet.svg",
+      logo: `${origin}/brand/logos/intastellar-new-planet.svg`,
       requiredCookies: [] as string[],
       keepInLocalStorage: [] as string[],
     },
