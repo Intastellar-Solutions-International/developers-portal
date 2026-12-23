@@ -14,9 +14,11 @@ export function searchDocuments(
 
   // Word-boundary aware: token must not be immediately preceded/followed by a
   // letter or digit. This prevents "rage" from matching inside "storage".
-  function wordRe(token: string): RegExp {
+  // The last token may still be mid-typing ("quick" → "quickstart"), so it only needs a
+  // leading boundary; earlier tokens are complete words.
+  function wordRe(token: string, prefix = false): RegExp {
     const esc = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp(`(?<![a-z0-9])${esc}(?![a-z0-9])`, "g");
+    return new RegExp(`(?<![a-z0-9])${esc}${prefix ? "" : "(?![a-z0-9])"}`, "g");
   }
 
   function countMatches(hay: string, re: RegExp): number {
@@ -51,8 +53,8 @@ export function searchDocuments(
         if (phraseRe.test(hayText)) score += 20;
       }
 
-      for (const t of tokens) {
-        const re = wordRe(t);
+      for (const [i, t] of tokens.entries()) {
+        const re = wordRe(t, i === tokens.length - 1);
 
         // Title: strongest per-token signal
         if (countMatches(hayTitle, re) > 0) score += 20;

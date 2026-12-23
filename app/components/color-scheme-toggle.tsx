@@ -94,3 +94,22 @@ export function ColorSchemeToggleMobileRow() {
     </div>
   );
 }
+
+/** One icon button that flips between light and dark; shows the theme it switches to. */
+export function ColorSchemeIconButton({ className = "" }: { className?: string }) {
+  const { setPreference } = useColorScheme();
+  const { t } = useI18n();
+  const isDark = useResolvedColorSchemeIsDark();
+  const label = isDark ? t("nav.switchToLight") : t("nav.switchToDark");
+  return (
+    <button
+      type="button"
+      onClick={() => setPreference(isDark ? "light" : "dark")}
+      aria-label={label}
+      title={label}
+      className={`grid size-9 place-items-center rounded-lg text-fg-muted transition-colors hover:bg-subtle hover:text-fg ${className}`.trim()}
+    >
+      {isDark ? <SunIcon className="size-[18px]" /> : <MoonIcon className="size-[18px]" />}
+    </button>
+  );
+}

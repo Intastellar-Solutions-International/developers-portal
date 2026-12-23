@@ -18,10 +18,9 @@ import { useResolvedRootLoaderData } from "~/lib/use-resolved-root-loader-data";
 
 import type { Route } from "./+types/root";
 import { AppToastViewport } from "./components/app-toast-viewport";
-import { NotFoundPage } from "./components/not-found-page";
-import { SearchOverlay } from "./components/search-overlay";
 import { SiteFooter } from "./components/site-footer";
 import { SiteHeader } from "./components/site-header";
+import { ErrorPage } from "./components/error-page";
 import type { SearchDocument } from "~/lib/search-index.server";
 import {
   gtagConfigScript,
@@ -376,19 +375,19 @@ function RootShell({ children }: { children: React.ReactNode }) {
     <I18nProvider initialLocale={uiLocale}>
       <>
         <div className="flex min-h-dvh flex-col">
-          <SiteHeader onOpenSearch={openSearch} />
+          <SiteHeader
+            onOpenSearch={openSearch}
+            searchOpen={searchOpen}
+            onCloseSearch={() => setSearchOpen(false)}
+            searchDocuments={documents}
+            searchLoading={loading}
+            onSearchNavigate={navigateToSearchResult}
+          />
           <main className="flex-1 pt-[3.75rem]">
             {children}
           </main>
           <SiteFooter />
         </div>
-        <SearchOverlay
-          open={searchOpen}
-          onClose={() => setSearchOpen(false)}
-          documents={documents}
-          loading={loading}
-          onNavigate={navigateToSearchResult}
-        />
         <AppToastViewport />
         <ScrollRestoration />
       </>
@@ -469,31 +468,5 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  if (isRouteErrorResponse(error) && error.status === 404) {
-    return <NotFoundPage />;
-  }
-
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
-  let stack: string | undefined;
-
-  if (isRouteErrorResponse(error)) {
-    message = "Error";
-    details = error.statusText || details;
-  } else if (import.meta.env.DEV && error && error instanceof Error) {
-    details = error.message;
-    stack = error.stack;
-  }
-
-  return (
-    <div className="container mx-auto p-4 pt-16">
-      <h1>{message}</h1>
-      <p>{details}</p>
-      {stack && (
-        <pre className="w-full overflow-x-auto p-4">
-          <code>{stack}</code>
-        </pre>
-      )}
-    </div>
-  );
+  return <ErrorPage error={error} />;
 }

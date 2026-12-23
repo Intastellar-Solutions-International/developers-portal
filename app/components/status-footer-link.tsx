@@ -14,38 +14,47 @@ type StatusJson = {
   } | null;
 };
 
-/**
- * Footer link to `/status` with a small indicator from `/api/status.json`.
- */
-export function StatusFooterLink() {
-  const { t, locale } = useI18n();
+/** One request per page load, shared by the header and footer. */
+let statusRequest: Promise<StatusJson["snapshot"]> | null = null;
+
+/** Latest status snapshot: `undefined` while loading, `null` when unavailable. */
+export function useStatusSnapshot() {
   const [snapshot, setSnapshot] = useState<StatusJson["snapshot"] | undefined>(
     undefined,
   );
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/status.json")
+    statusRequest ??= fetch("/api/status.json")
       .then((r) => r.json() as Promise<StatusJson>)
-      .then((j) => {
-        if (!cancelled) setSnapshot(j.snapshot);
-      })
+      .then((j) => j.snapshot)
       .catch(() => {
-        if (!cancelled) setSnapshot(null);
+        statusRequest = null;
+        return null;
       });
+    void statusRequest.then((snap) => {
+      if (!cancelled) setSnapshot(snap);
+    });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const dotClass =
-    snapshot === undefined
-      ? "bg-zinc-400"
-      : snapshot === null
-        ? "bg-zinc-400"
-        : snapshot.overallOk
-          ? "bg-emerald-500"
-          : "bg-red-500";
+  return snapshot;
+}
+
+export function statusDotClass(snapshot: StatusJson["snapshot"] | undefined) {
+  if (!snapshot) return "bg-zinc-400";
+  return snapshot.overallOk ? "bg-emerald-500" : "bg-red-500";
+}
+
+/**
+ * Footer link to `/status` with a small indicator from `/api/status.json`.
+ */
+export function StatusFooterLink() {
+  const { t, locale } = useI18n();
+  const snapshot = useStatusSnapshot();
+  const dotClass = statusDotClass(snapshot);
 
   return (
     <Link

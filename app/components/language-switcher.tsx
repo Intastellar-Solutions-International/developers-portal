@@ -12,6 +12,10 @@ import { ChevronDownIcon } from "~/components/ui/icons";
 const triggerClass =
   "inline-flex h-9 items-center gap-1 rounded-md border border-line bg-surface px-2 text-lg leading-none shadow-sm transition-colors hover:border-line-strong hover:bg-surface-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent";
 
+/** Borderless trigger for the site header, which groups its controls without boxes. */
+const ghostTriggerClass =
+  "inline-flex h-9 items-center gap-1 rounded-lg px-2 text-lg leading-none text-fg-muted transition-colors hover:bg-subtle hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
+
 const listClass =
   "absolute right-0 z-[100] mt-1 min-w-[8.5rem] rounded-md border border-line bg-surface py-1 shadow-lg";
 
@@ -24,8 +28,10 @@ const optionActiveClass =
 function LanguageFlagMenu({
   className = "",
   idPrefix = "lang",
+  ghost = false,
 }: {
   className?: string;
+  ghost?: boolean;
   /** Stable DOM ids for trigger/listbox (must be unique per menu instance on the page). */
   idPrefix?: string;
 }) {
@@ -86,7 +92,7 @@ function LanguageFlagMenu({
         ref={triggerRef}
         id={btnId}
         type="button"
-        className={triggerClass}
+        className={ghost ? ghostTriggerClass : triggerClass}
         aria-haspopup="listbox"
         aria-expanded={open ? "true" : "false"}
         aria-controls={listId}
@@ -147,11 +153,13 @@ function LanguageFlagMenu({
 export function LanguageSwitcher({
   className = "",
   idPrefix,
+  ghost,
 }: {
   className?: string;
   idPrefix?: string;
+  ghost?: boolean;
 }) {
-  return <LanguageFlagMenu className={className} idPrefix={idPrefix} />;
+  return <LanguageFlagMenu className={className} idPrefix={idPrefix} ghost={ghost} />;
 }
 
 /** Mobile drawer: labeled row of flag buttons (no nested menu). */
