@@ -1,4 +1,5 @@
 import type { Route } from "./+types/api.status.uptime";
+import { refreshStatusTargets } from "~/lib/status-targets.server";
 import { withLocalePrefix } from "~/lib/i18n/localized-path";
 import { interpolate, translatePath } from "~/lib/i18n/messages";
 import { resolveLocaleForApiRequest } from "~/lib/i18n/resolve-locale.server";
@@ -21,6 +22,7 @@ import {
  * Add `&theme=light` or `&theme=dark` on the badge URL to pin styling; omit for `prefers-color-scheme` (auto).
  */
 export async function loader({ request }: Route.LoaderArgs) {
+  await refreshStatusTargets();
   const locale = resolveLocaleForApiRequest(request);
   const computedAt = new Date().toISOString();
   const windowHours = getStatusHistoryWindowHours();

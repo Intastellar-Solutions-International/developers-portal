@@ -148,3 +148,15 @@ export async function listVerifiedSubscribersForTopic(
     unsubscribeToken: r.unsubscribeToken,
   }));
 }
+
+/** How many verified subscribers a notice of this kind would email (ops preview). */
+export async function countVerifiedSubscribersForTopic(
+  topic: "maintenance" | "incidents",
+): Promise<number> {
+  const col = await getCollection<StatusNotifySubscriptionRow>(
+    STATUS_NOTIFY_SUBSCRIPTIONS_COLLECTION,
+  );
+  if (!col) return 0;
+  const flag = topic === "maintenance" ? "notifyMaintenance" : "notifyIncidents";
+  return col.countDocuments({ verified: true, [flag]: true });
+}

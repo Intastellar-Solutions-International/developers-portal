@@ -60,7 +60,7 @@ import {
   getConfiguredProbeRegionLabels,
   probeRegionFromEnv,
 } from "~/lib/status-probe-regions.server";
-import { getStatusTargets } from "~/lib/status-targets.server";
+import { getStatusTargets, refreshStatusTargets } from "~/lib/status-targets.server";
 
 const NOTIFY_FLASH = new Set([
   "verified",
@@ -240,6 +240,7 @@ function StatusGlyph({ ok }: { ok: boolean }) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
+  await refreshStatusTargets();
   const locale = resolveLocaleFromRequest(request);
   const reqUrl = new URL(request.url);
   const notifyParam = reqUrl.searchParams.get("notify") ?? "";
@@ -299,15 +300,22 @@ export async function loader({ request }: Route.LoaderArgs) {
     | { variant: "dev"; percent: number };
   let uptime: UptimePayload | null = null;
   let uptimeNarrativeHours = historyWindowHours;
+  /** Hours the timelines actually cover, for their "last …" label (not the configured window). */
+  let timelineHours = historyWindowHours;
 
   if (snapshot) {
     checkedAtLabel = formatDateTimeMediumUtc(snapshot.checkedAt);
     monitorOrder = snapshot.results.map((r) => r.id);
     const ids = monitorOrder;
     if (source === "mongodb") {
-      Object.assign(timelines, await getStatusTimelines(ids));
-      incidentsByTarget = await getRecentStatusIncidentsByTarget(ids, 25);
-      const u = await getStoredOverallUptime();
+      const [tl, incidents, u] = await Promise.all([
+        getStatusTimelines(ids),
+        getRecentStatusIncidentsByTarget(ids, 25),
+        getStoredOverallUptime(),
+      ]);
+      Object.assign(timelines, tl.bars);
+      if (tl.spanHours > 0) timelineHours = tl.spanHours;
+      incidentsByTarget = incidents;
       if (u) {
         uptimeNarrativeHours = u.displayWindowHours;
         uptime = {
@@ -327,6 +335,9 @@ export async function loader({ request }: Route.LoaderArgs) {
             segmentKind: r.ok ? "up" : "probe_down",
             checkedAt: iso,
             checkedAtLabel: tip,
+            toLabel: tip,
+            runs: 1,
+            flagged: r.ok ? 0 : 1,
             latencyMs: r.latencyMs,
           },
         ];
@@ -343,7 +354,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     historyWindowHours,
     historyMaxRowsCap,
     locale,
-    { uptimeNarrativeHours },
+    { uptimeNarrativeHours, timelineHours },
   );
 
   const incidentLogHasEntries = Object.values(incidentsByTarget).some(

@@ -699,14 +699,14 @@ export const nl: MessageTree = {
     footnoteP2a: "Configureer doelen met",
     footnoteP2b: "(volledige vervanging) of",
     footnoteP2c:
-      "(toevoegen). Een controle telt als geslaagd als de HTTP-status onder 500 is. Het incidentlog toont mislukte cron-runs in dat venster, inclusief probetekst indien opgeslagen.",
+      "(toevoegen). Een controle slaagt alleen bij een HTTP 2xx-antwoord na redirects. Het incidentlog toont opgeslagen cron-runs waarin een doel mislukte, inclusief probetekst indien opgeslagen.",
     footnoteP2d:
-      "Tijdlijnen, incidentlog en latentietrends delen dezelfde rollende opslag: de laatste {{hours}} uur (UTC), tot {{maxRows}} samples per aanvraag (14 dagen TTL in Mongo). Het kop-beschikbaarheidspercentage gebruikt hetzelfde venster: een run telt alleen als up als alle doelen slaagden en het tijdstip buiten van toepassing zijnde teammeldingen en onderhoud valt. Stel in met STATUS_HISTORY_WINDOW_HOURS en STATUS_HISTORY_MAX_ROWS. Tijden zijn UTC. Nieuwe geschiedenisrijen slaan per doel",
+      "Tijdlijnen, latentietrends en het uptime-percentage bovenaan gebruiken samenvattingen per uur per monitor over de laatste {{hours}} uur (UTC), ongeveer 400 dagen bewaard. Het incidentlog leest afzonderlijke runs, die 14 dagen bewaard blijven (tot {{maxRows}} mislukte runs per laden). Het uptime-percentage telt een run alleen als up als alle doelen slaagden en het tijdstip buiten van toepassing zijnde teammeldingen en onderhoud valt. Stel in met STATUS_HISTORY_WINDOW_HOURS en STATUS_HISTORY_MAX_ROWS. Tijden zijn UTC. Nieuwe geschiedenisrijen slaan per doel",
     footnoteP2e:
       " op; oudere rijen sturen nog steeds omhoog/omlaag-segmenten tot ze verlopen.",
     incidentHeading: "Incidentlog",
     incidentEmptyBody:
-      "Een incident is een opgeslagen cron-run waarin minstens één doel uitviel (HTTP 5xx, time-out of geen antwoord — dezelfde regels als live controles). Als recente geschiedenis overal slaagde, blijft deze lijst leeg.",
+      "Een incident is een opgeslagen cron-run waarin minstens één doel mislukte (een antwoord buiten 2xx, een time-out of geen antwoord — dezelfde regels als live controles). Als recente geschiedenis overal slaagde, blijft deze lijst leeg.",
     incidentListIntro:
       "Gegroepeerd per monitor. Per doel worden opeenvolgende mislukte runs met hetzelfde probebericht samengevoegd tot één rij met een UTC-tijdsvenster (nieuwste groepen eerst), binnen hetzelfde rollende venster als tijdlijnen en uptime. Berichten komen van de probe indien beschikbaar; oudere geschiedenis kan alleen een generieke reden tonen.",
     degraded: "Verstoord",
@@ -791,20 +791,29 @@ export const nl: MessageTree = {
     trustBulletFrequency:
       "Schema: in productie ongeveer eens per minuut (cron-configuratie van uw project).",
     trustBulletPass:
-      "Een check slaagt als de HTTP-status lager is dan 500; timeouts en netwerkfouten tellen als mislukt.",
+      "Een controle slaagt alleen bij een HTTP 2xx-antwoord (na redirects); elke andere status, time-outs en netwerkfouten tellen als mislukt.",
     trustBulletHistory:
-      "Tijdlijnen, incidentlog, latentietrends en het uptime-percentage bovenaan gebruiken opgeslagen controles van de laatste {{hours}} uur (UTC), tot {{maxRows}} metingen per laden (MongoDB-TTL ongeveer 14 dagen). Actieve teammeldingen en onderhoud tellen als downtime wanneer van toepassing.",
+      "Tijdlijnen, latentietrends en het uptime-percentage bovenaan gebruiken samenvattingen per uur van alle controles van de laatste {{hours}} uur (UTC). Het incidentlog toont afzonderlijke mislukte controles van de laatste 14 dagen. Actieve teammeldingen en onderhoud tellen in het hoofdcijfer als downtime wanneer van toepassing.",
     trustBulletUtc: "Alle tijden op deze pagina zijn UTC.",
     manualNoticesHeading: "Mededelingen van het team",
     manualNoticesIntro:
       "Updates van het team bij incidenten of vervolg (los van de automatische probe-geschiedenis hieronder).",
-    manualPostedBy: "Geplaatst door {{email}}",
+    manualPostedBy: "Geplaatst door het Intastellar-team",
+    manualImpactMinor: "Kleine impact",
+    manualImpactMajor: "Grote impact",
+    manualImpactCritical: "Kritieke impact",
+    manualReportHeading: "Rapport na het incident",
+    manualReportSummary: "Wat er gebeurde",
+    manualReportRootCause: "Oorzaak",
+    manualReportResolution: "Hoe we het hebben opgelost",
+    manualReportPrevention: "Wat we veranderen",
+    manualReportPublished: "Gepubliceerd {{atLabel}}",
     manualResolvedPrefix: "Opgelost",
     manualSeverityInvestigating: "Onderzoek",
     manualSeverityIdentified: "Geïdentificeerd",
     manualSeverityMonitoring: "Monitoring",
     manualSeverityResolved: "Opgelost",
-    manualUpdateMeta: "Update · {{atLabel}} · {{email}}",
+    manualUpdateMeta: "Update · {{atLabel}}",
     manualUpdatesHeading: "Updates",
     affectedMonitorsLabel: "Monitors",
     subscribeRss: "Abonneren (RSS)",

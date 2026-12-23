@@ -14,6 +14,12 @@ import {
   type StatusMaintenanceWindow,
 } from "./status-maintenance.server";
 import { canonicalProbeRegionForHistory } from "./status-probe-regions.server";
+import {
+  hourlyTargetStats,
+  loadHourlyDocs,
+  recordHourlyRun,
+  type StatusHourlyDoc,
+} from "./status-history-hourly.server";
 
 export type StatusHistoryRow = {
   checkedAt: Date;
@@ -37,12 +43,22 @@ export type StatusTimelineSegmentKind =
   | "operator_notice"
   | "maintenance";
 
+/**
+ * One bar of a monitor timeline: a slice of the window (oldest bar first), from hourly summaries.
+ * `runs` is 0 when nothing was stored for that slice.
+ */
 export type StatusTimelinePoint = {
   ok: boolean;
+  /** Worst state in the slice. */
   segmentKind: StatusTimelineSegmentKind;
   checkedAt: string;
   /** Precomputed on the server so SSR HTML matches hydration (no client `Intl`). */
   checkedAtLabel: string;
+  toLabel: string;
+  /** Checks in the slice, and those not fully clear (failed, or under a notice / maintenance). */
+  runs: number;
+  flagged: number;
+  /** Average latency of the slice's checks. */
   latencyMs?: number;
 };
 
@@ -88,24 +104,24 @@ export function getStatusHistoryMaxPoints(): number {
   return historyMaxRowsCap();
 }
 
-function historyRowMatchesCanonicalFilter(row: StatusHistoryRow): boolean {
-  const c = canonicalProbeRegionForHistory();
-  if (!c) return true;
-  const pr = row.probeRegion ?? null;
-  return pr === null || pr === c;
-}
-
-async function loadHistoryRowsNewestFirst(): Promise<StatusHistoryRow[]> {
+/**
+ * Failed raw runs in the window, newest first, for the incident log. Raw runs expire after 14
+ * days; the region filter is part of the query so other regions' rows don't use up the cap.
+ */
+async function loadFailedRunsNewestFirst(): Promise<StatusHistoryRow[]> {
   const col = await getCollection<StatusHistoryRow>(STATUS_HISTORY_COLLECTION);
   if (!col) return [];
-  const sinceMs = Date.now() - historyWindowHours() * 60 * 60 * 1000;
-  const since = new Date(sinceMs);
-  const rows = await col
-    .find({ checkedAt: { $gte: since } })
+  const since = new Date(Date.now() - historyWindowHours() * MS_PER_HOUR);
+  const canonical = canonicalProbeRegionForHistory();
+  return col
+    .find({
+      checkedAt: { $gte: since },
+      "results.ok": false,
+      ...(canonical ? { probeRegion: { $in: [canonical, null] } } : {}),
+    })
     .sort({ checkedAt: -1 })
     .limit(historyMaxRowsCap())
     .toArray();
-  return rows.filter(historyRowMatchesCanonicalFilter);
 }
 
 export type StoredOverallUptime = {
@@ -114,8 +130,8 @@ export type StoredOverallUptime = {
   passedRuns: number;
   totalRuns: number;
   /**
-   * Use in “last N days/hours” copy: min(configured rolling window, wall span from oldest to
-   * newest stored run in that window). Never larger than the configured window.
+   * Use in “last N days/hours” copy: min(configured rolling window, span actually stored).
+   * Never larger than the configured window.
    */
   displayWindowHours: number;
 };
@@ -136,6 +152,12 @@ export function getEffectiveHistoryWindowHoursForDisplay(
   return Math.min(configuredWindowHours, spanHours);
 }
 
+type ManualIncidentRange = {
+  createdAt: Date;
+  resolvedAt: Date | null;
+  affectedTargetIds?: string[];
+};
+
 function instantInMaintenanceWindow(
   w: StatusMaintenanceWindow,
   t: Date,
@@ -147,136 +169,56 @@ function instantInMaintenanceWindow(
   return x >= startMs && x < endMs;
 }
 
-function maintenanceWindowFailsRunAt(
-  w: StatusMaintenanceWindow,
-  row: StatusHistoryRow,
-): boolean {
-  if (!instantInMaintenanceWindow(w, row.checkedAt)) return false;
-  const affected = w.affectedTargetIds;
-  if (!affected?.length) return true;
-  const ids = new Set(row.results.map((r) => r.id));
-  return affected.some((id) => ids.has(id));
-}
-
-function manualIncidentActiveAt(
-  incident: { createdAt: Date; resolvedAt: Date | null },
-  t: Date,
-): boolean {
+function manualIncidentActiveAt(incident: ManualIncidentRange, t: Date): boolean {
   if (t.getTime() < incident.createdAt.getTime()) return false;
-  if (
-    incident.resolvedAt != null &&
-    t.getTime() >= incident.resolvedAt.getTime()
-  ) {
+  if (incident.resolvedAt != null && t.getTime() >= incident.resolvedAt.getTime()) {
     return false;
   }
   return true;
 }
 
-function manualIncidentFailsRunAt(
-  incident: {
-    createdAt: Date;
-    resolvedAt: Date | null;
-    affectedTargetIds?: string[];
-  },
-  row: StatusHistoryRow,
-): boolean {
-  if (!manualIncidentActiveAt(incident, row.checkedAt)) return false;
-  const affected = incident.affectedTargetIds;
+/** Whether a window applies to a target (`null`: to a run of all `runTargets`). */
+function appliesTo(affected: string[] | undefined, targetId: string | null, runTargets: string[]): boolean {
   if (!affected?.length) return true;
-  const ids = new Set(row.results.map((r) => r.id));
-  return affected.some((id) => ids.has(id));
+  return targetId != null ? affected.includes(targetId) : affected.some((id) => runTargets.includes(id));
 }
 
-function maintenanceAppliesToTargetAt(
-  w: StatusMaintenanceWindow,
-  checkedAt: Date,
-  targetId: string,
-): boolean {
-  if (!instantInMaintenanceWindow(w, checkedAt)) return false;
-  const affected = w.affectedTargetIds;
-  if (!affected?.length) return true;
-  return affected.includes(targetId);
-}
-
-function manualNoticeAppliesToTargetAt(
-  incident: {
-    createdAt: Date;
-    resolvedAt: Date | null;
-    affectedTargetIds?: string[];
-  },
-  checkedAt: Date,
-  targetId: string,
-): boolean {
-  if (!manualIncidentActiveAt(incident, checkedAt)) return false;
-  const affected = incident.affectedTargetIds;
-  if (!affected?.length) return true;
-  return affected.includes(targetId);
-}
-
-function resolveTimelineSegmentKind(
-  probeOk: boolean,
-  checkedAt: Date,
-  targetId: string,
-  maintenance: StatusMaintenanceWindow[],
-  manualIncidents: Array<{
-    createdAt: Date;
-    resolvedAt: Date | null;
-    affectedTargetIds?: string[];
-  }>,
-): StatusTimelineSegmentKind {
-  if (!probeOk) return "probe_down";
-  if (
-    manualIncidents.some((i) =>
-      manualNoticeAppliesToTargetAt(i, checkedAt, targetId),
-    )
-  ) {
-    return "operator_notice";
-  }
-  if (
-    maintenance.some((w) => maintenanceAppliesToTargetAt(w, checkedAt, targetId))
-  ) {
-    return "maintenance";
-  }
-  return "up";
-}
+/** Instants sampled per hour to estimate how much of it a notice or maintenance window covered. */
+const SAMPLES_PER_HOUR = 12;
 
 /**
- * A stored cron run counts toward headline uptime only when every probe passed and the timestamp
- * is not inside an active operator notice or scheduled maintenance window (env + Mongo) that
- * applies to the run (global, or overlapping monitored targets in that run).
+ * Share of an hour (up to `now`) under an operator notice or maintenance window that applies,
+ * and which of the two was worse. Hourly summaries have no per-run times, so a window covering a
+ * quarter of the hour flags a quarter of that hour's passing checks.
  */
-function runCountsAsPassedForUptime(
-  row: StatusHistoryRow,
+function hourCoverage(
+  hourStart: Date,
+  now: Date,
+  targetId: string | null,
+  runTargets: string[],
   maintenance: StatusMaintenanceWindow[],
-  manualIncidents: Array<{
-    createdAt: Date;
-    resolvedAt: Date | null;
-    affectedTargetIds?: string[];
-  }>,
-): boolean {
-  if (!row.overallOk) return false;
-  for (const inc of manualIncidents) {
-    if (manualIncidentFailsRunAt(inc, row)) return false;
+  manualIncidents: ManualIncidentRange[],
+): { fraction: number; kind: StatusTimelineSegmentKind } {
+  const end = Math.min(hourStart.getTime() + MS_PER_HOUR, now.getTime());
+  const span = end - hourStart.getTime();
+  if (span <= 0) return { fraction: 0, kind: "up" };
+  let hits = 0;
+  let kind: StatusTimelineSegmentKind = "up";
+  for (let i = 0; i < SAMPLES_PER_HOUR; i++) {
+    const t = new Date(hourStart.getTime() + ((i + 0.5) / SAMPLES_PER_HOUR) * span);
+    if (manualIncidents.some((m) => manualIncidentActiveAt(m, t) && appliesTo(m.affectedTargetIds, targetId, runTargets))) {
+      hits++;
+      kind = "operator_notice";
+    } else if (maintenance.some((w) => instantInMaintenanceWindow(w, t) && appliesTo(w.affectedTargetIds, targetId, runTargets))) {
+      hits++;
+      if (kind === "up") kind = "maintenance";
+    }
   }
-  for (const w of maintenance) {
-    if (maintenanceWindowFailsRunAt(w, row)) return false;
-  }
-  return true;
+  return { fraction: hits / SAMPLES_PER_HOUR, kind };
 }
 
-/**
- * Share of stored cron runs that count as “up” in the configured time window (same rows as
- * per-monitor timelines): `overallOk` plus no overlapping operator notice / maintenance for that
- * instant (see `runCountsAsPassedForUptime`).
- */
-export async function getStoredOverallUptime(): Promise<StoredOverallUptime | null> {
-  const rows = await loadHistoryRowsNewestFirst();
-  if (rows.length === 0) return null;
-
-  const times = rows.map((r) => r.checkedAt.getTime());
-  const rangeStart = new Date(Math.min(...times));
-  const rangeEnd = new Date(Math.max(...times));
-
+/** Notices and maintenance windows overlapping the stored range (env + Mongo). */
+async function windowsOverlapping(rangeStart: Date, rangeEnd: Date) {
   const envOverlapping = filterMaintenanceWindowsOverlappingRange(
     getConfiguredMaintenanceWindows(),
     rangeStart,
@@ -286,28 +228,43 @@ export async function getStoredOverallUptime(): Promise<StoredOverallUptime | nu
     listMaintenanceWindowsOverlappingRange(rangeStart, rangeEnd),
     listManualIncidentRowsOverlappingRange(rangeStart, rangeEnd),
   ]);
-  const maintenance = mergeMaintenanceById(
-    envOverlapping,
-    mongoMaintOverlapping,
-  );
+  return {
+    maintenance: mergeMaintenanceById(envOverlapping, mongoMaintOverlapping),
+    manualIncidents: manualIncidents as ManualIncidentRange[],
+  };
+}
 
-  const passedRuns = rows.filter((r) =>
-    runCountsAsPassedForUptime(r, maintenance, manualIncidents),
-  ).length;
-  const totalRuns = rows.length;
-  const percent =
-    Math.round((passedRuns / totalRuns) * 1000) / 10;
-  const configuredWindow = historyWindowHours();
-  const displayWindowHours = getEffectiveHistoryWindowHoursForDisplay(
-    configuredWindow,
-    rangeStart,
-    rangeEnd,
-  );
+function storedTargetIds(doc: StatusHourlyDoc): string[] {
+  return Object.keys(doc.targets ?? {});
+}
+
+/**
+ * Share of cron runs in the window that count as “up”: every target passed, outside operator
+ * notices and maintenance windows that apply (global, or to a monitored target).
+ */
+export async function getStoredOverallUptime(): Promise<StoredOverallUptime | null> {
+  const now = new Date();
+  const docs = (await loadHourlyDocs(historyWindowHours(), now)).filter((d) => d.runs > 0);
+  if (docs.length === 0) return null;
+
+  const rangeStart = docs[0]!.hour;
+  const { maintenance, manualIncidents } = await windowsOverlapping(rangeStart, now);
+
+  let totalRuns = 0;
+  let passedRuns = 0;
+  for (const d of docs) {
+    const { fraction } = hourCoverage(d.hour, now, null, storedTargetIds(d), maintenance, manualIncidents);
+    totalRuns += d.runs;
+    passedRuns += d.runsOk - Math.round(d.runsOk * fraction);
+  }
+  const percent = Math.round((passedRuns / totalRuns) * 1000) / 10;
+  const displayWindowHours = getEffectiveHistoryWindowHoursForDisplay(historyWindowHours(), rangeStart, now);
   return { percent, passedRuns, totalRuns, displayWindowHours };
 }
 
 /**
- * Record one cron run (minimal fields) for timelines. TTL on collection drops old rows.
+ * Record one cron run: the raw row (incident log, 14-day TTL) and its hour's summary (timelines
+ * and uptime over the full window).
  */
 export type AppendStatusHistoryOptions = {
   probeRegion?: string | null;
@@ -333,71 +290,80 @@ export async function appendStatusHistoryRun(
     })),
   };
   if (probeRegion) doc.probeRegion = probeRegion;
+  // Summary first: its one-time backfill reads raw rows, and must not count this run twice.
+  await recordHourlyRun(doc, probeRegion);
   await col.insertOne(doc);
   return true;
 }
 
+/** Most bars per timeline; fewer when less than this many hours are stored. */
+const TIMELINE_BARS = 60;
+
+export type StatusTimelines = {
+  /** Bars per monitor id, oldest first. */
+  bars: Record<string, StatusTimelinePoint[]>;
+  /** Hours the bars actually span (≤ configured window); 0 when nothing is stored. */
+  spanHours: number;
+};
+
 /**
- * Stored runs in the configured time window, oldest → newest per target (left-to-right timelines).
+ * Per-monitor timelines over the stored part of the window, from hourly summaries: up to 60
+ * equal slices, each coloured by its worst state, with check counts and average latency.
  */
-export async function getStatusTimelines(
-  targetIds: string[],
-): Promise<Record<string, StatusTimelinePoint[]>> {
-  const empty = (): Record<string, StatusTimelinePoint[]> =>
-    Object.fromEntries(targetIds.map((id) => [id, [] as StatusTimelinePoint[]]));
+export async function getStatusTimelines(targetIds: string[]): Promise<StatusTimelines> {
+  const bars: Record<string, StatusTimelinePoint[]> = Object.fromEntries(targetIds.map((id) => [id, []]));
+  if (targetIds.length === 0) return { bars, spanHours: 0 };
 
-  if (targetIds.length === 0) return empty();
+  const now = new Date();
+  const docs = (await loadHourlyDocs(historyWindowHours(), now)).filter((d) => d.runs > 0);
+  if (docs.length === 0) return { bars, spanHours: 0 };
 
-  const rowsNewestFirst = await loadHistoryRowsNewestFirst();
-  if (rowsNewestFirst.length === 0) return empty();
+  const rangeStart = docs[0]!.hour;
+  const spanHours = Math.max(1, Math.ceil((now.getTime() - rangeStart.getTime()) / MS_PER_HOUR));
+  const n = Math.min(TIMELINE_BARS, spanHours);
+  const sliceMs = (now.getTime() - rangeStart.getTime()) / n;
+  const { maintenance, manualIncidents } = await windowsOverlapping(rangeStart, now);
 
-  const times = rowsNewestFirst.map((r) => r.checkedAt.getTime());
-  const rangeStart = new Date(Math.min(...times));
-  const rangeEnd = new Date(Math.max(...times));
-
-  const envOverlapping = filterMaintenanceWindowsOverlappingRange(
-    getConfiguredMaintenanceWindows(),
-    rangeStart,
-    rangeEnd,
-  );
-  const [mongoMaintOverlapping, manualIncidents] = await Promise.all([
-    listMaintenanceWindowsOverlappingRange(rangeStart, rangeEnd),
-    listManualIncidentRowsOverlappingRange(rangeStart, rangeEnd),
-  ]);
-  const maintenance = mergeMaintenanceById(
-    envOverlapping,
-    mongoMaintOverlapping,
-  );
-
-  const rows = rowsNewestFirst.slice().reverse();
-
-  const out = empty();
-  for (const row of rows) {
-    const iso = row.checkedAt.toISOString();
-    const label = formatDateTimeShortUtc(iso);
-    const at = row.checkedAt;
-    for (const id of targetIds) {
-      const hit = row.results.find((r) => r.id === id);
-      // A run that didn't check this target (another runner, or one from before the target was
-      // added) says nothing about it; counting it as down halved new targets' uptime.
-      if (!hit) continue;
-      const probeOk = hit.ok;
-      out[id].push({
-        ok: probeOk,
-        segmentKind: resolveTimelineSegmentKind(
-          probeOk,
-          at,
-          id,
-          maintenance,
-          manualIncidents,
-        ),
-        checkedAt: iso,
-        checkedAtLabel: label,
-        latencyMs: hit?.latencyMs,
-      });
+  const SEVERITY: Record<StatusTimelineSegmentKind, number> = { up: 0, maintenance: 1, operator_notice: 2, probe_down: 3 };
+  for (const id of targetIds) {
+    const acc = Array.from({ length: n }, () => ({
+      runs: 0,
+      flagged: 0,
+      latencySum: 0,
+      latencyCount: 0,
+      worst: "up" as StatusTimelineSegmentKind,
+    }));
+    for (const d of docs) {
+      const t = hourlyTargetStats(d, id);
+      // An hour without this target (added later, or checked by another runner) says nothing about it.
+      if (!t || t.runs === 0) continue;
+      const i = Math.min(n - 1, Math.max(0, Math.floor((d.hour.getTime() - rangeStart.getTime()) / sliceMs)));
+      const b = acc[i]!;
+      const failed = t.runs - t.ok;
+      const cover = hourCoverage(d.hour, now, id, [], maintenance, manualIncidents);
+      const kind: StatusTimelineSegmentKind = failed > 0 ? "probe_down" : cover.kind;
+      b.runs += t.runs;
+      b.flagged += failed + Math.round(t.ok * cover.fraction);
+      b.latencySum += t.latencySum ?? 0;
+      b.latencyCount += t.latencyCount ?? 0;
+      if (SEVERITY[kind] > SEVERITY[b.worst]) b.worst = kind;
     }
+    bars[id] = acc.map((b, i) => {
+      const from = new Date(rangeStart.getTime() + i * sliceMs).toISOString();
+      const to = new Date(rangeStart.getTime() + (i + 1) * sliceMs).toISOString();
+      return {
+        ok: b.worst !== "probe_down",
+        segmentKind: b.worst,
+        checkedAt: from,
+        checkedAtLabel: formatDateTimeShortUtc(from),
+        toLabel: formatDateTimeShortUtc(to),
+        runs: b.runs,
+        flagged: b.flagged,
+        ...(b.latencyCount > 0 ? { latencyMs: Math.round(b.latencySum / b.latencyCount) } : {}),
+      };
+    });
   }
-  return out;
+  return { bars, spanHours };
 }
 
 function incidentFailureSummary(r: {
@@ -407,20 +373,20 @@ function incidentFailureSummary(r: {
   const msg = r.error?.trim();
   if (msg) return msg;
   if (r.statusCode != null) {
-    return `HTTP ${r.statusCode} — we mark 5xx and unreachable responses as a failed check.`;
+    return `HTTP ${r.statusCode} — a check passes only on a 2xx response.`;
   }
   return "No successful HTTP response (timeout, DNS, TLS, or network error).";
 }
 
 /**
- * Recent failed runs per monitor (newest first within each list), within the same history window
- * as timelines. Each entry is a single target so consecutive grouping matches that monitor only.
+ * Recent failed runs per monitor (newest first within each list), from raw runs (last 14 days).
+ * Each entry is a single target so consecutive grouping matches that monitor only.
  */
 export async function getRecentStatusIncidentsByTarget(
   targetIds: string[],
   limitPerTarget = 25,
 ): Promise<Record<string, StatusIncident[]>> {
-  const rowsNewestFirst = await loadHistoryRowsNewestFirst();
+  const rowsNewestFirst = await loadFailedRunsNewestFirst();
   const want = new Set(targetIds);
   const per: Record<string, StatusIncident[]> = Object.fromEntries(
     targetIds.map((id) => [id, [] as StatusIncident[]]),

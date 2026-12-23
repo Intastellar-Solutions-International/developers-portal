@@ -18,7 +18,7 @@ import {
   getLatestStatusSnapshot,
   saveStatusSnapshot,
 } from "~/lib/status-snapshot.server";
-import { getStatusTargets } from "~/lib/status-targets.server";
+import { getStatusTargets, refreshStatusTargets } from "~/lib/status-targets.server";
 
 function bearerFromRequest(request: Request): string | null {
   const raw = request.headers.get("Authorization")?.trim();
@@ -54,6 +54,8 @@ function cronAuthorized(request: Request): boolean {
  * object maps ids to display names, e.g. `{"eu-stockholm":"Stockholm","us-east-1":"Washington, DC"}`.
  */
 export async function loader({ request }: Route.LoaderArgs) {
+  // Always the latest list: a monitor added a moment ago is checked on this run.
+  await refreshStatusTargets(true);
   if (request.method !== "GET") {
     return new Response("Method Not Allowed", { status: 405 });
   }

@@ -1,4 +1,5 @@
 import type { Route } from "./+types/api.status.json";
+import { refreshStatusTargets } from "~/lib/status-targets.server";
 import {
   formatDateTimeMediumUtc,
 } from "~/lib/format-datetime";
@@ -11,6 +12,7 @@ import { getLatestStatusSnapshot } from "~/lib/status-snapshot.server";
 
 /** Public JSON for the status widget and integrations. */
 export async function loader(_: Route.LoaderArgs) {
+  await refreshStatusTargets();
   const mongoConfigured = isMongoConfigured();
   const [snapshot, deploy, mongoMaint, manualIncidents] = await Promise.all([
     getLatestStatusSnapshot(),

@@ -1,6 +1,7 @@
 import { data } from "react-router";
 
 import type { Route } from "./+types/api.status.subscribe";
+import { refreshStatusTargets } from "~/lib/status-targets.server";
 import { sendStatusVerifyEmail } from "~/lib/status-notify-email.server";
 import { requestStatusEmailSubscription } from "~/lib/status-notify-subscriptions.server";
 
@@ -13,6 +14,7 @@ function parseBool(v: FormDataEntryValue | null): boolean {
 
 /** POST: request email subscription (double opt-in) for maintenance and/or operator notices. */
 export async function action({ request }: Route.ActionArgs) {
+  await refreshStatusTargets();
   if (request.method !== "POST") {
     return data({ ok: false, error: "Method not allowed" }, { status: 405 });
   }

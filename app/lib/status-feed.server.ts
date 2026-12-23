@@ -88,7 +88,7 @@ export async function buildStatusRssXml(
                 ? ` ${u.fromSeverity}→${u.toSeverity}`
                 : "";
             const note = u.message.trim() ? `\n${u.message.trim()}` : "";
-            return `\n\n— ${u.atLabel} (${u.authorEmail})${sev}${note}`;
+            return `\n\n— ${u.atLabel}${sev}${note}`;
           });
         desc += parts.join("");
       }
