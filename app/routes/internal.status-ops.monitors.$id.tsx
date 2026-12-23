@@ -13,7 +13,19 @@ export function meta({ data }: Route.MetaArgs) {
 export async function loader({ request, params }: Route.LoaderArgs) {
   return opsLoader(request, async () => {
     const row = await getCustomMonitor(params.id);
-    return { monitor: row ? { id: row.id, name: row.name, url: row.url, method: row.method, paused: row.paused } : null };
+    return {
+      monitor: row
+        ? {
+            id: row.id,
+            name: row.name,
+            url: row.url,
+            method: row.method,
+            paused: row.paused,
+            expectStatus: row.expect?.status?.join(", ") ?? "",
+            expectBody: row.expect?.bodyIncludes ?? "",
+          }
+        : null,
+    };
   });
 }
 

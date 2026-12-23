@@ -15,7 +15,7 @@ export type OpsMonitor = { id: string; name: string; url: string };
 export type OpsMonitorSource = "builtin" | "env" | "custom";
 
 export type OpsMonitorState = OpsMonitor & {
-  method: "GET" | "HEAD";
+  method: "GET" | "HEAD" | "POST";
   /** builtin: in code; env: STATUS_CHECK_*_JSON; custom: added here (editable). */
   source: OpsMonitorSource;
   /** Custom monitors only: not checked, not on /status. */
@@ -149,7 +149,7 @@ export const INCIDENT_TEMPLATES: { label: string; draft: Omit<IncidentDraft, "st
       body: "The Intastellar Shield widget is not loading for some visitors, so protected forms may not submit.\n\nWe're investigating and will post an update here.",
       status: "investigating",
       impact: "major",
-      monitors: ["shield-widget"],
+      monitors: ["shield-widget", "shield-challenge"],
     },
   },
 ];
