@@ -98,6 +98,8 @@ export type StatusPageCopy = {
   storedUtc: string;
   utcOnly: string;
   httpStatus: string;
+  monitorPending: string;
+  monitorRespondingAsExpected: string;
   noResponse: string;
   footnoteAria: string;
   footnoteTitle: string;
@@ -258,6 +260,8 @@ export function buildStatusPageCopyTemplates(locale: Locale): StatusPageCopy {
     storedUtc: tp("status.storedUtc"),
     utcOnly: tp("status.utcOnly"),
     httpStatus: tp("status.httpStatus"),
+    monitorPending: tp("status.monitorPending"),
+    monitorRespondingAsExpected: tp("status.monitorRespondingAsExpected"),
     noResponse: tp("status.noResponse"),
     footnoteAria: tp("status.footnoteAria"),
     footnoteTitle: tp("status.footnoteTitle"),

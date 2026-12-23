@@ -45,7 +45,7 @@ import {
   type StatusRegionalSlice,
 } from "~/lib/status-probe-result";
 import { overallOk, runStatusProbes } from "~/lib/status-probe.server";
-import { getLatestStatusSnapshot } from "~/lib/status-snapshot.server";
+import { alignSnapshotWithTargets, getLatestStatusSnapshot } from "~/lib/status-snapshot.server";
 import { getStatusDeployPublic } from "~/lib/status-deploy.server";
 import { listFutureMaintenanceWindowsFromMongo } from "~/lib/status-maintenance-db.server";
 import { getPublicMaintenanceWindows } from "~/lib/status-maintenance.server";
@@ -137,6 +137,26 @@ function formatPercent(p: number): string {
 }
 
 /** Lives in this route module so SSR and the client share one HMR graph (avoids stale `status-monitor-*` chunks). */
+/** A monitor added since the last cron run: listed straight away, without data yet. */
+function StatusPendingMonitorRow({ m, copy }: { m: { id: string; name: string; url: string }; copy: StatusPageCopy }) {
+  return (
+    <li className="px-5 py-5 sm:px-6">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span aria-hidden="true" className="mt-[7px] size-2.5 shrink-0 rounded-full bg-fg-faint/40 ring-4 ring-fg-faint/10" />
+          <div className="min-w-0">
+            <h3 className="font-medium text-fg">{m.name}</h3>
+            <p className="mt-0.5 truncate text-xs text-fg-subtle" title={m.url}>
+              {m.url.replace(/^https?:\/\//, "")}
+            </p>
+          </div>
+        </div>
+        <p className="shrink-0 text-right text-xs text-fg-subtle">{copy.monitorPending}</p>
+      </div>
+    </li>
+  );
+}
+
 function StatusMonitorRow({
   r,
   points,
@@ -194,9 +214,13 @@ function StatusMonitorRow({
           ) : null}
           <p className="mt-0.5 text-xs tabular-nums text-fg-subtle">
             <span className={r.ok ? "" : "font-medium text-red-600 dark:text-red-400"}>
-              {r.statusCode != null
-                ? interpolate(copy.httpStatus, { code: r.statusCode })
-                : copy.noResponse}
+              {r.ok && r.statusCode != null && (r.statusCode < 200 || r.statusCode > 299)
+                ? // Passing with an expected error answer (e.g. a backend refusing a test key):
+                  // "HTTP 401" would read as a fault.
+                  copy.monitorRespondingAsExpected
+                : r.statusCode != null
+                  ? interpolate(copy.httpStatus, { code: r.statusCode })
+                  : copy.noResponse}
             </span>
             <span className="mx-1.5 text-fg-faint">·</span>
             {r.latencyMs} ms
@@ -258,7 +282,10 @@ export async function loader({ request }: Route.LoaderArgs) {
     targetList.map((t) => [t.id, t.name] as const),
   );
 
-  let snapshot = await getLatestStatusSnapshot();
+  const stored = alignSnapshotWithTargets(await getLatestStatusSnapshot(), targetList);
+  let snapshot = stored.snapshot;
+  /** Configured monitors without a stored result yet (added since the last cron run). */
+  const pendingMonitors = stored.pending;
   let source: "mongodb" | "live" | "none" = snapshot ? "mongodb" : "none";
 
   if (!snapshot && process.env.NODE_ENV !== "production") {
@@ -305,7 +332,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   if (snapshot) {
     checkedAtLabel = formatDateTimeMediumUtc(snapshot.checkedAt);
-    monitorOrder = snapshot.results.map((r) => r.id);
+    // Configuration order, new monitors included.
+    monitorOrder = targetList.map((t) => t.id);
     const ids = monitorOrder;
     if (source === "mongodb") {
       const [tl, incidents, u] = await Promise.all([
@@ -374,6 +402,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     checkedAtLabel,
     incidentsByTarget,
     monitorOrder,
+    pendingMonitors: source === "mongodb" ? pendingMonitors : [],
     incidentLogHasEntries,
     targetNames,
     uptime,
@@ -420,6 +449,7 @@ export default function StatusPage() {
     checkedAtLabel,
     incidentsByTarget,
     monitorOrder,
+    pendingMonitors,
     incidentLogHasEntries,
     targetNames,
     uptime,
@@ -575,17 +605,24 @@ export default function StatusPage() {
                 {copy.servicesHeading}
               </h2>
               <ul className="mt-4 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface shadow-card">
-                {snapshot.results.map((r) => (
-                  <StatusMonitorRow
-                    key={r.id}
-                    r={r}
-                    points={timelines[r.id] ?? []}
-                    source={source}
-                    copy={copy}
-                    probeEnvRegionId={probeEnvRegionId}
-                    probeRegionLabels={probeRegionLabels}
-                  />
-                ))}
+                {monitorOrder.map((id) => {
+                  const r = snapshot.results.find((x) => x.id === id);
+                  if (r) {
+                    return (
+                      <StatusMonitorRow
+                        key={id}
+                        r={r}
+                        points={timelines[id] ?? []}
+                        source={source}
+                        copy={copy}
+                        probeEnvRegionId={probeEnvRegionId}
+                        probeRegionLabels={probeRegionLabels}
+                      />
+                    );
+                  }
+                  const pending = pendingMonitors.find((m) => m.id === id);
+                  return pending ? <StatusPendingMonitorRow key={id} m={pending} copy={copy} /> : null;
+                })}
               </ul>
               <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-fg-subtle" aria-hidden="true">
                 <li className="flex items-center gap-1.5">

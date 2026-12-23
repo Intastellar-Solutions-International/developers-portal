@@ -690,6 +690,8 @@ export const nl: MessageTree = {
     storedUtc: " (opgeslagen, UTC)",
     utcOnly: " (UTC)",
     httpStatus: "HTTP {{code}}",
+    monitorPending: "Wacht op de eerste controle",
+    monitorRespondingAsExpected: "Reageert zoals verwacht",
     noResponse: "Geen antwoord",
     footnoteAria: "Technische details voor beheer van deze statuspagina",
     footnoteTitle: "Voetnoot — hosting en configuratie",
