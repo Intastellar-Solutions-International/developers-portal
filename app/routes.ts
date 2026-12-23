@@ -44,6 +44,8 @@ const systemRoutes: RouteConfigEntry[] = [
   route("api/status/uptime/badge", "routes/api.status.uptime-badge.tsx"),
   route("api/indexnow/publish", "routes/api.indexnow.publish.tsx"),
   route("api/shield/secret", "routes/api.shield.secret.tsx"),
+  /** Share images for doc pages (`/og/<page path>.png`). */
+  route("og/*", "routes/og.$.tsx"),
   route(
     ".well-known/indexnow/:indexnowWellKey",
     "routes/indexnow-well-known.tsx",
